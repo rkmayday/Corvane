@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Bird } from "@/components/bird/bird";
+import { RavenMark } from "@/components/brand/raven-mark";
 
-/** The bird as a mark: same drawing, small, breathing, not tracking (the hero bird does that). */
-export function LogoMark({ className = "size-8" }: { className?: string }) {
+/** The icy-black raven mark. `data-logo-mark` is where the load intro lands. */
+export function LogoMark({ className = "size-8", size = 30 }: { className?: string; size?: number }) {
   return (
-    <span className={`grid place-items-center ${className}`}>
-      <Bird size={40} track={false} title="Corvane" className="h-auto w-full" />
+    <span data-logo-mark className={`grid place-items-center ${className}`}>
+      <RavenMark size={size} />
     </span>
   );
 }

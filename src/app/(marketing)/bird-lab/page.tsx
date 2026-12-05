@@ -39,6 +39,21 @@ export default function BirdLab() {
           ))}
         </ul>
       </div>
+
+      <h2 className="eyebrow mt-20">Contact sheet</h2>
+      <ul className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+        {MOODS.map((m) => (
+          <li key={m.id} className="glass flex flex-col items-center rounded-2xl p-4">
+            <Bird mood={m.id} size={200} perch={m.id !== "flying" && m.id !== "spread"} />
+            <p className="mt-2 text-sm">{m.label}</p>
+          </li>
+        ))}
+        <li className="glass flex flex-col items-center justify-center gap-4 rounded-2xl p-4">
+          <Bird size={64} track={false} />
+          <Bird size={32} track={false} />
+          <p className="text-sm">Logo sizes</p>
+        </li>
+      </ul>
     </div>
   );
 }

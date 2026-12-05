@@ -16,8 +16,14 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
 - Look: "Obsidian". Dark obsidian ground, frosted glass (`.glass`), pointer light (`.lit`, body::before), crisp Geist
   type, brushed-metal primary controls, teal (`accent`) only for live/active state. Avoid generic AI-site tropes:
   gradient headline text, glow blobs, dot grids, neon accents, emoji.
-- The bird (`src/components/bird/`) is the brand centerpiece. Moods: idle, planning, negotiating, alert, perched,
-  spread, flying. Design lab at `/bird-lab`.
+- Brand: the icy-black minimalist raven (`src/components/brand/raven-mark.tsx`) is the logo. On the first load of a
+  session, `LogoIntro` shows the original gradient logo popping up, frosting over and turning into the raven, which
+  flies into the header. It's switched on before paint by an inline script; skipped for reduced motion; click skips.
+- The living bird (`src/components/bird/`) is the hero centerpiece, icy black. Wing rig = arm rotating at the
+  shoulder + feathers fanning around their own roots. Moods: idle, planning, negotiating, alert, perched, spread,
+  flying. Labs: `/bird-lab`, `/bird-lab/sheet`.
+- Interactive backgrounds (`src/components/backgrounds/`): canvas scenes frost, aurora, ripple, feathers behind
+  `<InteractiveBackground scene=… />`. Frost is behind the landing hero. Lab: `/backgrounds-lab`.
 
 ## Stack
 

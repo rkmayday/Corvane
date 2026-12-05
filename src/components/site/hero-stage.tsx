@@ -11,6 +11,7 @@ import type { Template } from "@/lib/templates";
 import { TOOLS } from "@/lib/tools";
 import { cn } from "@/lib/utils";
 import { PromptBar } from "./prompt-bar";
+import { InteractiveBackground } from "@/components/backgrounds/interactive-background";
 
 /** AI nodes around the hero, in flight order. Positions are % of the stage. */
 const NODES: { tool: ToolId; x: number; y: number }[] = [
@@ -146,6 +147,9 @@ export function HeroStage({ template }: { template?: Template }) {
   }, [flight, router]);
 
   return (
+    <div className="relative">
+      {/* Full-bleed interactive background behind the stage. */}
+      <InteractiveBackground scene="frost" className="[mask-image:linear-gradient(to_bottom,black_70%,transparent)]" />
     <div ref={stageRef} className="relative mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-6xl flex-col items-center px-4 pb-16 pt-10 md:px-6">
       {/* AI constellation */}
       <ul aria-label="AI tools Corvane works with" className="pointer-events-none absolute inset-0 hidden md:block">
@@ -218,6 +222,7 @@ export function HeroStage({ template }: { template?: Template }) {
       <div className="mt-10 w-full max-w-2xl" onInput={onTyping}>
         <PromptBar template={template} onLaunch={launch} launching={launching} />
       </div>
+    </div>
     </div>
   );
 }
