@@ -12,6 +12,7 @@ export function birdMoodFor(s: RunState, alerting: boolean): { mood: BirdMood; l
   const live = [...s.turns].reverse().find((t) => t.response === undefined);
   const running = s.tasks.find((t) => t.status === "running" || t.status === "verifying");
 
+  if (s.status === "awaiting") return { mood: "listening", label: "Waiting for an agent", detail: "Ready the moment one is connected." };
   if (s.status === "succeeded") return { mood: "perched", label: "Verified", detail: "Every check passed." };
   if (s.status === "failed" || s.status === "cancelled") return { mood: "listening", label: s.status === "failed" ? "Stopped" : "Cancelled", detail: s.summary };
   if (s.breaker?.status === "tripped" && pending?.kind === "loop_escalation") {

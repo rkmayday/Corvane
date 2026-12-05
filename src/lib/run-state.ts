@@ -6,7 +6,7 @@
 import type { ApprovalKind, ArtifactKind, DiffLine, RunEvent, TaskStatus, ToolId } from "./events";
 import type { Mode } from "./run-request";
 
-export type RunStatus = "connecting" | "running" | "paused" | "waiting" | "succeeded" | "failed" | "cancelled";
+export type RunStatus = "connecting" | "awaiting" | "running" | "paused" | "waiting" | "succeeded" | "failed" | "cancelled";
 
 export type TaskView = {
   id: string;

@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import type { ArtifactKind } from "@/lib/events";
 import { reduceRun, type RunState } from "@/lib/run-state";
 import { answerApproval, controlRun, isFinished, useRunStream } from "@/lib/use-run-stream";
-import { downloadRunLog } from "@/data/runs";
+import { ENGINE, downloadRunLog } from "@/data/runs";
+import { AgentPlaceholder } from "./agent-placeholder";
 import { cn } from "@/lib/utils";
 import { ApprovalCard } from "./approval-card";
 import { CodeExplorer } from "./code-explorer";
@@ -31,12 +32,14 @@ export function RunTheater({ runId }: { runId: string }) {
   const [busy, setBusy] = React.useState(false);
   const [replayAt, setReplayAt] = React.useState<number | null>(null);
 
+  // No agent connected yet: the run exists but nothing will stream until one is.
+  const awaiting = ENGINE === "none" && live.lastSeq === 1 && !isFinished(live.status);
   const done = isFinished(live.status);
   // Time-travel: rebuild the view from the first N events.
-  const state: RunState = React.useMemo(
-    () => (replayAt === null ? live : reduceRun(events.slice(0, replayAt))),
-    [replayAt, live, events],
-  );
+  const state: RunState = React.useMemo(() => {
+    const base = replayAt === null ? live : reduceRun(events.slice(0, replayAt));
+    return awaiting ? { ...base, status: "awaiting" } : base;
+  }, [replayAt, live, events, awaiting]);
   const replaying = replayAt !== null;
   const pending = replaying ? [] : live.approvals.filter((a) => !a.resolved);
   const titles = React.useMemo(() => Object.fromEntries(state.tasks.map((t) => [t.id, t.title])), [state.tasks]);
@@ -100,6 +103,7 @@ export function RunTheater({ runId }: { runId: string }) {
             })}
           </AnimatePresence>
 
+          {awaiting && <AgentPlaceholder state={state} />}
           {done && state.summary && !replaying && <Summary state={state} runId={runId} />}
 
           <div className="h-[min(72vh,820px)] min-h-[28rem]">
@@ -126,7 +130,7 @@ export function RunTheater({ runId }: { runId: string }) {
 
       <MessengerLayer turns={state.turns} enabled={!done && !replaying} />
 
-      {!done && <SteerBar runId={runId} disabled={live.status === "connecting"} paused={live.status === "paused"} onToggle={() => control(live.status === "paused" ? "resume" : "pause")} />}
+      {!done && !awaiting && <SteerBar runId={runId} disabled={live.status === "connecting"} paused={live.status === "paused"} onToggle={() => control(live.status === "paused" ? "resume" : "pause")} />}
     </div>
   );
 }

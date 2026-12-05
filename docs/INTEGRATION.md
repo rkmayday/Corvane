@@ -56,7 +56,13 @@ The bird takes a `mood` prop; map your run status to a mood and you're done:
 | All checks passed | `perched` |
 | Launch | `spread` then `flying` |
 
-## Delete when you're done
+## Engine switch
 
-Once both files talk to your backend, set `IS_PLACEHOLDER = false` in `src/data/runs.ts` (removes the
-"Placeholder run" labels) and delete `src/data/demo/`.
+`ENGINE` in `src/data/runs.ts` controls what happens after `startRun`:
+
+- `"none"` (default): no agent. The run is created and the workspace shows an "Awaiting agent" placeholder.
+  This is where your engine goes: replace the `if (ENGINE === "demo")` line in `startRun` with a call to it.
+- `"demo"`: plays the scripted run in `src/data/demo/` (labelled "Placeholder run · no AI connected") so the
+  animations can be reviewed. Opt in with `NEXT_PUBLIC_CORVANE_ENGINE=demo` in `.env.local`.
+
+Once your engine is connected, delete `src/data/demo/` and the `"demo"` branch.

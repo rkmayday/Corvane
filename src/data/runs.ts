@@ -18,10 +18,21 @@ import { toMarkdown } from "@/lib/log-format";
 import { runDemoScript } from "./demo/script";
 
 /**
- * True while runs come from the scripted placeholder in ./demo rather than a real agent.
- * The UI shows a "Placeholder" label wherever a run appears. Set to false when the real engine is connected.
+ * Which engine drives runs.
+ * - "none" (default): no agent is connected. Starting a build creates the run and the workspace waits, empty,
+ *   showing where the agent's work will appear. This is the placeholder for the partner's engine.
+ * - "demo": the scripted run in ./demo plays instead, for reviewing animations. Opt in with
+ *   NEXT_PUBLIC_CORVANE_ENGINE=demo in .env.local.
  */
-export const IS_PLACEHOLDER = true;
+export const ENGINE: "none" | "demo" = process.env.NEXT_PUBLIC_CORVANE_ENGINE === "demo" ? "demo" : "none";
+
+/** True while runs are the scripted demo (labelled in the UI so it's never mistaken for real output). */
+export const IS_PLACEHOLDER = ENGINE === "demo";
+
+/** True when a run is waiting for an agent that isn't connected yet. */
+export function isAwaitingAgent(eventCount: number) {
+  return ENGINE === "none" && eventCount <= 1;
+}
 import {
   anyListeners,
   cancelRun,
@@ -40,7 +51,8 @@ import {
 export function startRun(req: RunRequest): string {
   const run = createRun(req);
   emit(run, { type: "run.started", ...req });
-  void runDemoScript(run);
+  // Integration point: hand the run to the real agent here. Until then it waits (or plays the demo if opted in).
+  if (ENGINE === "demo") void runDemoScript(run);
   return run.id;
 }
 
@@ -110,7 +122,7 @@ function summarize(): RunSummary[] {
         goal: run.goal,
         mode: run.mode,
         createdAt: run.createdAt,
-        status: s.status,
+        status: isAwaitingAgent(run.events.length) ? "awaiting" : s.status,
         spentUsd: s.spentUsd,
         budgetUsd: s.budgetUsd,
         tasksDone: s.tasks.filter((t) => t.status === "passed").length,

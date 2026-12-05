@@ -12,6 +12,7 @@ import { cn, formatUsd } from "@/lib/utils";
 
 const STATUS: Record<RunStatus, { label: string; className: string; pulse?: boolean }> = {
   connecting: { label: "Connecting", className: "text-muted-foreground bg-muted" },
+  awaiting: { label: "Awaiting agent", className: "text-muted-foreground bg-white/[0.06]" },
   running: { label: "Running", className: "text-accent bg-accent-soft", pulse: true },
   paused: { label: "Paused", className: "text-warning bg-warning/15" },
   waiting: { label: "Needs you", className: "text-warning bg-warning/15", pulse: true },
@@ -66,7 +67,7 @@ export function RunHeader({
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill status={state.status} />
           <span className="text-xs text-muted-foreground">{mode}</span>
-          <span className="font-mono text-xs tabular-nums text-muted-foreground">{elapsed}</span>
+          {state.status !== "awaiting" && <span className="font-mono text-xs tabular-nums text-muted-foreground">{elapsed}</span>}
           <StrikeMeter breaker={state.breaker} />
           {IS_PLACEHOLDER && (
             <span
@@ -85,7 +86,7 @@ export function RunHeader({
         <SpendGauge spent={state.spentUsd} budget={state.budgetUsd} tokens={state.tokens} lockKey={state.loops.length} />
         {!done && (
           <div className="flex gap-2">
-            {state.status === "paused" ? (
+            {state.status === "awaiting" ? null : state.status === "paused" ? (
               <Button size="sm" onClick={onResume} disabled={busy}>
                 <Play /> Resume
               </Button>

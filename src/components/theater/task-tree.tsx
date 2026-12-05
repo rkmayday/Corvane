@@ -20,7 +20,7 @@ const ICON: Record<TaskStatus, { icon: React.ReactNode; ring: string }> = {
 
 export function TaskTree({ tasks }: { tasks: TaskView[] }) {
   if (tasks.length === 0) {
-    return <p className="px-1 text-sm text-muted-foreground">The planner is breaking the goal into tasks…</p>;
+    return <p className="px-1 text-sm text-muted-foreground">Subtasks appear here once planning starts.</p>;
   }
   return (
     <ol className="relative">

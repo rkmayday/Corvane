@@ -90,7 +90,7 @@ export function ConversationStream({
         className="flex-1 space-y-3 overflow-y-auto p-4"
       >
         {items.length === 0 && (
-          <p className="py-16 text-center text-sm text-muted-foreground">Waiting for the first conversation…</p>
+          <p className="py-16 text-center text-sm text-muted-foreground">Conversations between Corvane and each AI appear here.</p>
         )}
         <AnimatePresence initial={false}>
           {items.map((item) =>

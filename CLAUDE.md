@@ -6,8 +6,10 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
 
 ## Rules
 
-- The UI reads and writes data only through `src/data/runs.ts` and `src/data/vault.ts`. Today they're backed by an
-  in-browser scripted demo (`src/data/demo/`). Never add API routes or call `fetch` from components.
+- The UI reads and writes data only through `src/data/runs.ts` and `src/data/vault.ts`. No agent is connected:
+  `ENGINE = "none"` by default, so builds open an "Awaiting agent" placeholder. The scripted demo
+  (`src/data/demo/`) is opt-in via NEXT_PUBLIC_CORVANE_ENGINE=demo for reviewing animations. Rex's partner builds
+  the agent. Never add API routes or call `fetch` from components.
 - The event union in `src/lib/events.ts` is the contract with the partner's engine. Change it deliberately and update
   `docs/INTEGRATION.md` and the demo script together.
 - Visuals never own app state. Animations read props/state; cursor-driven effects read `src/design/pointer.ts` and
