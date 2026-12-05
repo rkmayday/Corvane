@@ -1,8 +1,6 @@
 /**
- * In-process run store and control primitives shared by engines.
- *
- * The mock engine runs inside the Next.js server process, so state lives on globalThis (survives dev HMR).
- * The real orchestrator (A1) replaces this with Postgres + a worker; the HTTP routes and events stay the same.
+ * DEMO ONLY. In-browser run store used by the scripted demo so the UI can be designed without a backend.
+ * Your real integration replaces this whole folder; the UI only ever talks to `src/data/runs.ts`.
  */
 
 import type { ApprovalKind, RunEvent } from "@/lib/events";
@@ -42,8 +40,7 @@ export class StopRun extends Error {
   }
 }
 
-const g = globalThis as unknown as { __corvaneRuns?: Map<string, RunRecord> };
-export const runs: Map<string, RunRecord> = (g.__corvaneRuns ??= new Map());
+export const runs: Map<string, RunRecord> = new Map();
 
 export function createRun(input: {
   goal: string;
@@ -70,9 +67,13 @@ export function createRun(input: {
   return run;
 }
 
+/** Listeners for "any run changed" (lists, counters). */
+export const anyListeners: Set<() => void> = new Set();
+
 export function emit(run: RunRecord, input: EventInput): RunEvent {
   const event = { ...input, runId: run.id, seq: run.events.length + 1, at: new Date().toISOString() } as RunEvent;
   run.events.push(event);
+  for (const notify of anyListeners) notify();
   for (const listener of run.listeners) {
     try {
       listener(event);

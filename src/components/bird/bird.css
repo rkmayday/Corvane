@@ -1,0 +1,117 @@
+/*
+ * Corvane bird: motion by mood. Only transform and opacity animate, so everything stays on the compositor.
+ * Pivots are viewBox coordinates (see geometry.ts); transform-box: view-box makes transform-origin use them.
+ * The rAF controller writes cursor tracking onto the OUTER groups; these keyframes run on the INNER groups,
+ * so tracking and mood never fight.
+ */
+
+.bird [data-part] {
+  transform-box: view-box;
+}
+.bird [data-part="body"] { transform-origin: 132px 146px; }
+.bird [data-part="head-mood"] { transform-origin: 164px 102px; }
+.bird [data-part="hackles"] { transform-origin: 177px 105px; }
+.bird [data-part="tail"] { transform-origin: 96px 134px; }
+.bird [data-part="feather"] { transform-origin: 134px 104px; }
+.bird [data-part="far-wing"] { transform-origin: 130px 102px; }
+.bird [data-part="lid"] { transform-origin: 192px 79px; transform: scaleY(0); }
+.bird [data-part="legs"],
+.bird [data-part="perch"] { transition: opacity 240ms ease; }
+
+/* ---------- idle: breathing, a slow feather ruffle, occasional blink ---------- */
+.bird [data-part="body"] { animation: bird-breathe 4.2s ease-in-out infinite; }
+.bird [data-part="feather"] { animation: bird-ruffle 5.5s ease-in-out infinite; animation-delay: calc(var(--i) * -0.6s); }
+.bird [data-part="lid"] { animation: bird-blink 5.8s ease-in-out infinite; }
+
+@keyframes bird-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.012, 1.028); }
+}
+@keyframes bird-ruffle {
+  0%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(calc(var(--i) * 0.5deg + 1deg)); }
+  55% { transform: rotate(calc(var(--i) * 0.3deg - 0.6deg)); }
+}
+@keyframes bird-blink {
+  0%, 92%, 100% { transform: scaleY(0); }
+  95% { transform: scaleY(1); }
+}
+
+/* ---------- planning: head tilts, thinking ---------- */
+.bird[data-mood="planning"] [data-part="head-mood"] { animation: bird-ponder 3.4s cubic-bezier(0.45, 0, 0.2, 1) infinite; }
+@keyframes bird-ponder {
+  0%, 100% { transform: rotate(-4deg); }
+  30%, 60% { transform: rotate(-17deg) translateY(-1px); }
+  80% { transform: rotate(-9deg); }
+}
+
+/* ---------- negotiating: half-open wings fluttering fast ---------- */
+.bird[data-mood="negotiating"] [data-part="feather"] {
+  animation: bird-flutter 0.16s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * 0.018s);
+}
+.bird[data-mood="negotiating"] [data-part="body"] { animation-duration: 1.4s; }
+.bird[data-mood="negotiating"] [data-part="head-mood"] { animation: bird-chatter 0.6s ease-in-out infinite; }
+@keyframes bird-flutter {
+  from { transform: rotate(calc(var(--spread) * 0.12deg)); }
+  to { transform: rotate(calc(var(--spread) * 0.42deg)); }
+}
+@keyframes bird-chatter {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-6deg) translateX(1px); }
+}
+
+/* ---------- alert: caught a bug. Sharp jolt, hackles up, feathers puffed. ---------- */
+.bird[data-mood="alert"] [data-part="head-mood"] { animation: bird-jolt 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.bird[data-mood="alert"] [data-part="hackles"] { transform: scaleY(1.45); transition: transform 120ms; }
+.bird[data-mood="alert"] [data-part="body"] { animation: bird-puff 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.bird[data-mood="alert"] [data-part="feather"] { animation: none; transform: rotate(calc(var(--spread) * 0.18deg)); transition: transform 160ms; }
+.bird[data-mood="alert"] .bird-eye-ring { stroke: var(--warning); }
+@keyframes bird-jolt {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(12deg) translateX(-4px); }
+  60% { transform: rotate(4deg) translateX(-2px); }
+  100% { transform: rotate(6deg) translateX(-1px); }
+}
+@keyframes bird-puff {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.06, 1.08); }
+  100% { transform: scale(1.03, 1.04); }
+}
+
+/* ---------- perched: build passed. Calm, slow breath, eyes half closed. ---------- */
+.bird[data-mood="perched"] [data-part="body"] { animation-duration: 6.5s; }
+.bird[data-mood="perched"] [data-part="feather"] { animation-duration: 9s; }
+.bird[data-mood="perched"] [data-part="lid"] { animation: none; transform: scaleY(0.55); transition: transform 600ms ease; }
+
+/* ---------- flying: full wingbeats, legs tucked, tail fanned ---------- */
+.bird[data-mood="flying"] [data-part="feather"] {
+  animation: bird-flap 0.42s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation-delay: calc(var(--i) * 0.012s);
+}
+.bird[data-mood="flying"] [data-part="far-wing"] { animation: bird-flap-far 0.42s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+.bird[data-mood="flying"] [data-part="legs"],
+.bird[data-mood="flying"] [data-part="perch"] { opacity: 0; }
+.bird[data-mood="flying"] [data-part="tail"] { transform: rotate(-6deg) scaleY(1.25); transition: transform 200ms; }
+.bird[data-mood="flying"] [data-part="body"] { animation: none; }
+@keyframes bird-flap {
+  0%, 100% { transform: rotate(calc(var(--spread) * 1deg)); }
+  50% { transform: rotate(calc(var(--down) * 1deg)); }
+}
+@keyframes bird-flap-far {
+  0%, 100% { transform: rotate(48deg) scaleY(0.8); }
+  50% { transform: rotate(-20deg) scaleY(0.8); }
+}
+
+/* Wings spread and held: the take-off pose. */
+.bird[data-mood="spread"] [data-part="feather"] {
+  animation: none;
+  transform: rotate(calc(var(--spread) * 1deg));
+  transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--i) * 30ms);
+}
+.bird[data-mood="spread"] [data-part="far-wing"] { transform: rotate(48deg) scaleY(0.8); transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bird [data-part] { animation: none !important; transition: none !important; }
+}

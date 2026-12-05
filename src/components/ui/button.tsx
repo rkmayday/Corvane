@@ -4,13 +4,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[background,color,box-shadow,transform] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-[background,color,box-shadow,transform] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
+        // Brushed metal: the one solid, bright control on an obsidian page.
         primary:
-          "bg-accent text-accent-foreground shadow-[0_1px_0_0_rgb(255_255_255/0.15)_inset,0_8px_24px_-8px_var(--accent)] hover:brightness-110",
-        secondary: "bg-muted text-foreground hover:bg-muted/70 border border-border",
+          "bg-[linear-gradient(180deg,var(--metal-3),color-mix(in_srgb,var(--metal-3)_78%,var(--metal-2)))] text-[#0b0c0e] shadow-[inset_0_1px_0_rgb(255_255_255/0.8),inset_0_-1px_0_rgb(0_0_0/0.15),0_10px_24px_-14px_rgb(0_0_0/0.9)] hover:brightness-[1.04]",
+        secondary: "glass text-foreground hover:bg-white/[0.06]",
         ghost: "text-muted-foreground hover:text-foreground hover:bg-muted",
         danger: "bg-danger text-white hover:brightness-110",
       },

@@ -4,13 +4,13 @@ import * as React from "react";
 import { Check, KeyRound, Lock, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PROVIDERS, type ProviderId, type VaultEntryView } from "@/lib/vault/providers";
-import { usePoll } from "@/lib/use-poll";
+import { connectKey, disconnect, useConnections } from "@/data/vault";
 import { FallbackMatrix } from "@/components/vault/fallback-matrix";
 
 const GROUPS = ["Model keys", "Accounts", "Infrastructure"] as const;
 
 export default function VaultPage() {
-  const { data, reload } = usePoll<VaultEntryView[]>("/api/vault", 30_000);
+  const data = useConnections();
   const byProvider = new Map((data ?? []).map((e) => [e.provider, e]));
 
   return (
@@ -22,8 +22,8 @@ export default function VaultPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Vault</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Your own keys and accounts. Encrypted on this machine with AES-256; the browser only ever sees the last four
-            characters.
+            Connect the accounts and keys Corvane routes work to. Design preview: keys aren&apos;t stored, only their last
+            four characters.
           </p>
         </div>
       </div>
@@ -33,7 +33,7 @@ export default function VaultPage() {
           <h2 className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">{group}</h2>
           <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card/60">
             {PROVIDERS.filter((p) => p.group === group).map((p) => (
-              <ProviderRow key={p.id} provider={p} entry={byProvider.get(p.id)} onChange={reload} />
+              <ProviderRow key={p.id} provider={p} entry={byProvider.get(p.id)} />
             ))}
           </ul>
         </section>
@@ -47,11 +47,9 @@ export default function VaultPage() {
 function ProviderRow({
   provider,
   entry,
-  onChange,
 }: {
   provider: (typeof PROVIDERS)[number];
   entry?: VaultEntryView;
-  onChange: () => Promise<void>;
 }) {
   const [editing, setEditing] = React.useState(false);
   const [secret, setSecret] = React.useState("");
@@ -61,27 +59,21 @@ function ProviderRow({
   async function save() {
     setBusy(true);
     setError(null);
-    const res = await fetch("/api/vault", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ provider: provider.id, secret }),
-    });
+    const res = await connectKey(provider.id, secret);
     setBusy(false);
     if (!res.ok) {
-      setError(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Couldn't save that key.");
+      setError(res.error);
       return;
     }
     setSecret("");
     setEditing(false);
-    await onChange();
   }
 
   async function remove(id: ProviderId) {
     if (!window.confirm(`Remove the ${provider.label} key?`)) return;
     setBusy(true);
-    await fetch(`/api/vault/${id}`, { method: "DELETE" });
+    await disconnect(id);
     setBusy(false);
-    await onChange();
   }
 
   return (

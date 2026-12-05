@@ -2,47 +2,65 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Corvane visual system: "Obsidian".
+ * Dark obsidian surfaces, frosted glass, hairline edges, crisp type, and one light source: the user's pointer.
+ * Color is rare and earned. Silver is the default emphasis; teal ("iris") only marks something live.
+ */
+
 :root {
-  /* Black + logo teal: light */
-  --background: #fafafa;
-  --foreground: #0a0a0b;
+  --background: #f6f6f4;
+  --foreground: #0b0c0e;
   --card: #ffffff;
   --card-foreground: var(--foreground);
-  --muted: #f0f0f2;
-  --muted-foreground: #5f636b;
-  --border: #e4e4e7;
-  --input: #d4d4d8;
-  --accent: #0b7a6f;
+  --muted: #ececea;
+  --muted-foreground: #5d6068;
+  --border: #e0e0dc;
+  --input: #d6d6d1;
+  --accent: #0d7a70;
   --accent-foreground: #ffffff;
-  --accent-soft: rgb(11 122 111 / 0.1);
-  --sheen: #6d5be0;
-  --ring: rgb(11 122 111 / 0.45);
-  --success: #0f8a5f;
-  --warning: #b26b00;
-  --danger: #c93a2e;
-  --glow: rgb(11 122 111 / 0.12);
+  --accent-soft: rgb(13 122 112 / 0.09);
+  --sheen: #5a5fd6;
+  --ring: rgb(13 122 112 / 0.45);
+  --success: #18865c;
+  --warning: #a86500;
+  --danger: #c2382c;
+  --glow: transparent;
+  --glass: rgb(255 255 255 / 0.7);
+  --glass-edge: rgb(0 0 0 / 0.07);
+  --glass-highlight: rgb(255 255 255 / 0.9);
+  --light: rgb(0 0 0 / 0.035);
+  --metal-1: #2a2d33;
+  --metal-2: #8a909b;
+  --metal-3: #f2f4f7;
   --radius: 0.875rem;
 }
 
 .dark {
-  /* Black + logo teal: dark (default) */
-  --background: #000000;
-  --foreground: #ededef;
-  --card: #0a0a0b;
+  --background: #060708;
+  --foreground: #ecedef;
+  --card: #0d0e11;
   --card-foreground: var(--foreground);
-  --muted: #141416;
-  --muted-foreground: #8a8f98;
-  --border: #232326;
-  --input: #2c2c30;
-  --accent: #2dd4bf;
-  --accent-foreground: #062a26;
-  --accent-soft: rgb(45 212 191 / 0.12);
-  --sheen: #8b7cf6;
-  --ring: rgb(45 212 191 / 0.5);
-  --success: #34d399;
-  --warning: #f5a524;
-  --danger: #f2685c;
-  --glow: rgb(45 212 191 / 0.1);
+  --muted: #15171b;
+  --muted-foreground: #8b8f98;
+  --border: rgb(255 255 255 / 0.08);
+  --input: rgb(255 255 255 / 0.12);
+  --accent: #7fd9cc;
+  --accent-foreground: #04140f;
+  --accent-soft: rgb(127 217 204 / 0.08);
+  --sheen: #a5a8ff;
+  --ring: rgb(127 217 204 / 0.45);
+  --success: #5fd49a;
+  --warning: #f0b24a;
+  --danger: #f07a6c;
+  --glow: transparent;
+  --glass: rgb(255 255 255 / 0.028);
+  --glass-edge: rgb(255 255 255 / 0.08);
+  --glass-highlight: rgb(255 255 255 / 0.07);
+  --light: rgb(255 255 255 / 0.045);
+  --metal-1: #15171b;
+  --metal-2: #6f7682;
+  --metal-3: #eef1f5;
 }
 
 @theme inline {
@@ -68,6 +86,7 @@
   --radius-md: calc(var(--radius) - 3px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 6px);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
@@ -76,6 +95,9 @@
   }
   html {
     color-scheme: light;
+    /* Pointer position, written once per frame by <PointerLight />. */
+    --px: 50vw;
+    --py: -20vh;
   }
   html.dark {
     color-scheme: dark;
@@ -84,11 +106,31 @@
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  /* The one light in the room follows the pointer. Fixed, so it costs nothing on scroll. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(42rem circle at var(--px) var(--py), var(--light), transparent 60%);
+  }
+  body > * {
+    position: relative;
+    z-index: 1;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
   ::selection {
-    background: var(--accent-soft);
+    background: rgb(127 217 204 / 0.22);
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -96,12 +138,61 @@
   }
 }
 
-/* Ambient backdrop: a faint teal glow over a fine dot grid on black. */
-.backdrop {
-  background-image:
-    radial-gradient(60rem 30rem at 50% -10%, var(--glow), transparent 70%),
-    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 0);
-  background-size: auto, 22px 22px;
+@layer components {
+  /* Frosted glass panel with a hairline edge and a top highlight. */
+  .glass {
+    background-color: var(--glass);
+    border: 1px solid var(--glass-edge);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      0 24px 48px -32px rgb(0 0 0 / 0.6);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+  }
+  /* Surfaces catch the pointer light. background-attachment: fixed keeps every panel lit from the same point. */
+  .lit {
+    background-image: radial-gradient(28rem circle at var(--px) var(--py), var(--light), transparent 55%);
+    background-attachment: fixed;
+  }
+  /* Small uppercase metadata label. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  /* Brushed-metal text for rare emphasis. */
+  .metal-text {
+    background: linear-gradient(180deg, var(--metal-3) 0%, var(--metal-2) 120%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* Range input with a brushed-metal knob (track is drawn by the component). */
+  .cap-range::-webkit-slider-runnable-track { height: 3px; background: transparent; }
+  .cap-range::-moz-range-track { height: 3px; background: transparent; }
+  .cap-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -6.5px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #f4f6f9, #8a909b);
+    box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgb(0 0 0 / 0.6);
+  }
+  .cap-range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #f4f6f9, #8a909b);
+    box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgb(0 0 0 / 0.6);
+  }
+  /* Legacy helper kept for older screens: now just the plain obsidian ground. */
+  .backdrop {
+    background: transparent;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -109,6 +200,8 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

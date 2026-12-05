@@ -95,7 +95,7 @@ function route(step: Step, mode: Mode): Route {
   return { ...ROUTES[step][mode], rationale: RATIONALE[step][mode] };
 }
 
-export async function runMockEngine(run: RunRecord) {
+export async function runDemoScript(run: RunRecord) {
   try {
     await script(run);
   } catch (err) {

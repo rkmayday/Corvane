@@ -1,22 +1,20 @@
 import Link from "next/link";
+import { Bird } from "@/components/bird/bird";
 
-export function LogoMark({ className = "size-7" }: { className?: string }) {
+/** The bird as a mark: same drawing, small, breathing, not tracking (the hero bird does that). */
+export function LogoMark({ className = "size-8" }: { className?: string }) {
   return (
-    <span
-      className={`grid place-items-center rounded-lg bg-[linear-gradient(135deg,var(--accent),var(--sheen))] text-accent-foreground shadow-[0_6px_20px_-6px_var(--accent)] ${className}`}
-    >
-      <svg viewBox="0 0 24 24" className="size-[58%]" fill="currentColor" aria-hidden>
-        <path d="M4 15c3-1 5-4 6-8 2 1 4 1 7-1-1 3-3 5-5 6l5 6c-3 0-6-1-8-3-1 1-3 1-5 0z" />
-      </svg>
+    <span className={`grid place-items-center ${className}`}>
+      <Bird size={40} track={false} title="Corvane" className="h-auto w-full" />
     </span>
   );
 }
 
 export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2.5 px-2" aria-label="Corvane home">
+    <Link href="/" className="flex items-center gap-2 px-1" aria-label="Corvane home">
       <LogoMark />
-      <span className="text-[15px] font-semibold tracking-tight">Corvane</span>
+      <span className="text-[15px] font-medium tracking-[-0.02em]">Corvane</span>
     </Link>
   );
 }

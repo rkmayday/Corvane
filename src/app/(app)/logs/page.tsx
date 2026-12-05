@@ -7,10 +7,9 @@ import { Button } from "@/components/ui/button";
 import { ToolAvatar } from "@/components/theater/tool-badge";
 import type { RunEvent, ToolId } from "@/lib/events";
 import { describeEvent } from "@/lib/log-format";
-import { usePoll } from "@/lib/use-poll";
+import { downloadRunLog, getRunEvents, useRuns } from "@/data/runs";
 import { cn } from "@/lib/utils";
 
-type RunSummary = { id: string; goal: string; createdAt: string; status: string };
 type Kind = "all" | "conversation" | "routing" | "control" | "progress";
 
 const KINDS: { id: Kind; label: string }[] = [
@@ -25,7 +24,7 @@ const eventTool = (e: RunEvent): ToolId | undefined =>
   "tool" in e && e.type !== "cost.tick" ? (e.tool as ToolId) : undefined;
 
 export default function LogsPage() {
-  const { data: runs } = usePoll<RunSummary[]>("/api/runs", 4000);
+  const runs = useRuns();
   const [runId, setRunId] = React.useState<string | null>(null);
   const [events, setEvents] = React.useState<RunEvent[] | null>(null);
   const [query, setQuery] = React.useState("");
@@ -33,20 +32,10 @@ export default function LogsPage() {
 
   const selected = runId ?? runs?.[0]?.id ?? null;
 
+  // `runs` changes whenever any run emits, so this re-reads the log as it grows.
   React.useEffect(() => {
-    if (!selected) return;
-    let alive = true;
-    const load = async () => {
-      const res = await fetch(`/api/runs/${selected}/log`, { cache: "no-store" });
-      if (res.ok && alive) setEvents(((await res.json()) as { events: RunEvent[] }).events);
-    };
-    void load();
-    const t = setInterval(load, 3000);
-    return () => {
-      alive = false;
-      clearInterval(t);
-    };
-  }, [selected]);
+    setEvents(selected ? [...(getRunEvents(selected) ?? [])] : null);
+  }, [selected, runs]);
 
   const rows = React.useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -109,10 +98,8 @@ export default function LogsPage() {
             />
           </label>
           {selected && (
-            <Button asChild variant="secondary" size="sm">
-              <a href={`/api/runs/${selected}/log?format=md`} download>
-                <Download /> Markdown
-              </a>
+            <Button variant="secondary" size="sm" onClick={() => downloadRunLog(selected)}>
+              <Download /> Markdown
             </Button>
           )}
         </div>

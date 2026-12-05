@@ -9,11 +9,11 @@ import type { ToolId } from "@/lib/events";
 import { loadPreferences } from "@/lib/preferences";
 import type { RunSummary } from "@/lib/run-summary";
 import { TOOLS } from "@/lib/tools";
-import { usePoll } from "@/lib/use-poll";
+import { useRuns } from "@/data/runs";
 import { formatUsd } from "@/lib/utils";
 
 export default function BillingPage() {
-  const { data } = usePoll<RunSummary[]>("/api/runs", 2000);
+  const data: RunSummary[] = useRuns();
   const [limit, setLimit] = React.useState<number | null>(null);
   React.useEffect(() => {
     const v = Number(loadPreferences().monthlyLimit);

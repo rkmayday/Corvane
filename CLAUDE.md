@@ -1,22 +1,30 @@
 # Corvane
 
-Autonomous multi-AI coding orchestrator. Single user (Rex). The website is built first, against a mock engine; the real agent engine replaces the mock later without UI changes.
+Website and front end for an autonomous multi-AI coding platform. **Design only: no AI, no server routes, no
+database.** Rex's partner integrates the real engine. Product source: `docs/blueprint.pdf`. Integration guide:
+`docs/INTEGRATION.md`. Build log: `docs/PLAN.md`.
 
-Source of truth: `docs/blueprint.pdf` (product, architecture, stack). Build order and status: `docs/PLAN.md`.
+## Rules
 
-## Rules from the blueprint
-
-- Keep three layers strictly apart: host web UI (`src/`), orchestration engine (later, `services/orchestrator`), tool adapters (later, `packages/adapters`). The UI talks to the engine only through the event contract in `src/lib/events.ts` and the HTTP routes under `src/app/api`.
-- Autonomous by default. Human-in-the-loop is optional: pause at any node, inject a steering note, approve credit spikes past a budget cap.
-- Loop termination safeguards are mandatory: max turns per subtask, semantic loop detection (same error repeating → change strategy, then escalate), budget caps.
-- Every run produces an execution log showing how the agent coordinated across tools.
+- The UI reads and writes data only through `src/data/runs.ts` and `src/data/vault.ts`. Today they're backed by an
+  in-browser scripted demo (`src/data/demo/`). Never add API routes or call `fetch` from components.
+- The event union in `src/lib/events.ts` is the contract with the partner's engine. Change it deliberately and update
+  `docs/INTEGRATION.md` and the demo script together.
+- Visuals never own app state. Animations read props/state; cursor-driven effects read `src/design/pointer.ts` and
+  write DOM/CSS directly in rAF, never via React state per frame.
+- Animate only transform and opacity (plus SVG attributes in rAF). Respect `prefers-reduced-motion` everywhere.
+- Look: "Obsidian". Dark obsidian ground, frosted glass (`.glass`), pointer light (`.lit`, body::before), crisp Geist
+  type, brushed-metal primary controls, teal (`accent`) only for live/active state. Avoid generic AI-site tropes:
+  gradient headline text, glow blobs, dot grids, neon accents, emoji.
+- The bird (`src/components/bird/`) is the brand centerpiece. Moods: idle, planning, negotiating, alert, perched,
+  spread, flying. Design lab at `/bird-lab`.
 
 ## Stack
 
-Next.js 15 App Router, React 19, TypeScript strict, Tailwind v4 (tokens in `src/app/globals.css`), shadcn-style components in `src/components/ui`, Lucide icons, Motion, cmdk, next-themes, zod. Live agent conversations stream over SSE. Dark-first.
+Next.js 15 App Router, React 19, TypeScript strict, Tailwind v4, Motion, Lucide, cmdk, next-themes, zod.
 
-## Commands
+## Commands (Node lives in ~/.local/node/bin)
 
-- `npm run dev`: dev server on :3000
+- `npm run dev` on :3000
 - `npm run typecheck`
-- `npm run build`
+- `npm run build` (stop the dev server first, or delete `.next` after; both share the folder)

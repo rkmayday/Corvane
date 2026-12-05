@@ -5,12 +5,12 @@ import { Inbox } from "lucide-react";
 import { ApprovalCard } from "@/components/theater/approval-card";
 import type { ApprovalView } from "@/lib/run-state";
 import { answerApproval } from "@/lib/use-run-stream";
-import { usePoll } from "@/lib/use-poll";
+import { usePendingApprovals } from "@/data/runs";
 
 type Pending = ApprovalView & { runId: string; goal: string };
 
 export default function ApprovalsPage() {
-  const { data, reload } = usePoll<Pending[]>("/api/approvals");
+  const data: Pending[] = usePendingApprovals();
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 md:px-6">
@@ -37,7 +37,6 @@ export default function ApprovalsPage() {
               approval={a}
               onAnswer={async (ok, note) => {
                 await answerApproval(a.runId, a.id, ok, note);
-                await reload();
               }}
             />
           </div>

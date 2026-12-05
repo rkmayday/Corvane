@@ -6,7 +6,8 @@ import { AnimatePresence, motion, useMotionTemplate, useMotionValue } from "moti
 import { Check, Loader2, Rocket, Workflow } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
-import { GOAL_MAX, GOAL_MIN, STACK_OPTIONS, type Mode, type RunResponse } from "@/lib/run-request";
+import { GOAL_MAX, GOAL_MIN, RunRequestSchema, STACK_OPTIONS, type Mode, type RunResponse } from "@/lib/run-request";
+import { startRun } from "@/data/runs";
 import { loadPreferences } from "@/lib/preferences";
 import type { Template } from "@/lib/templates";
 import { cn } from "@/lib/utils";
@@ -76,12 +77,10 @@ export function GoalComposer({ template }: { template?: Template }) {
     setSubmitting(true);
     setIssues([]);
     try {
-      const res = await fetch("/api/runs", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ goal, stack: [...stack], mode, budgetUsd: budget.value }),
-      });
-      const data = (await res.json()) as RunResponse;
+      const parsed = RunRequestSchema.safeParse({ goal, stack: [...stack], mode, budgetUsd: budget.value });
+      const data: RunResponse = parsed.success
+        ? { status: "accepted", runId: startRun(parsed.data) }
+        : { status: "invalid", issues: parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })) };
       if (data.status === "accepted") {
         // Particle launch: the bar compresses into an orb that shoots up into the workspace.
         setLaunching(true);

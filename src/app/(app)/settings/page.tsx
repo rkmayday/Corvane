@@ -8,6 +8,8 @@ import { BudgetField, parseBudget } from "@/components/command-center/budget-fie
 import { ModeSelector } from "@/components/command-center/mode-selector";
 import { clearPreferences, DEFAULT_PREFS, loadPreferences, savePreferences, type Preferences } from "@/lib/preferences";
 import { STACK_OPTIONS } from "@/lib/run-request";
+import { purgeAll } from "@/data/runs";
+import { clearVault } from "@/data/vault";
 import { cn } from "@/lib/utils";
 
 const ZDR: { id: keyof Preferences["zeroRetention"]; label: string }[] = [
@@ -146,13 +148,13 @@ function PurgeSection() {
 
   async function purge() {
     setBusy(true);
-    const res = await fetch("/api/purge", { method: "POST" });
-    const body = (await res.json().catch(() => ({}))) as { runsDeleted?: number };
+    const deleted = purgeAll();
+    clearVault();
     clearPreferences();
     setBusy(false);
     setOpen(false);
     setTyped("");
-    setDone(res.ok ? `Deleted ${body.runsDeleted ?? 0} projects, all logs and every stored key.` : "Purge failed. Try again.");
+    setDone(`Deleted ${deleted} projects, all logs, saved settings and connected keys.`);
   }
 
   return (

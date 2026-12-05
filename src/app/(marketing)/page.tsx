@@ -1,18 +1,24 @@
 import Link from "next/link";
-import { ArrowRight, Bot, GitBranch, Route, ShieldCheck, Workflow } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { GoalComposer } from "@/components/command-center/command-center";
-import { RoutingDemo } from "@/components/site/routing-demo";
-import { TiltStack } from "@/components/site/tilt-stack";
-import { Reveal } from "@/components/site/reveal";
+import { ArrowRight } from "lucide-react";
+import { HeroStage } from "@/components/site/hero-stage";
 import { findTemplate } from "@/lib/templates";
 
-const STAGES = [
-  { icon: Workflow, title: "Planner", text: "Turns one sentence into a PRD, a schema and a graph of subtasks." },
-  { icon: Route, title: "Router", text: "Sends each subtask to the AI that does it best, within your mode." },
-  { icon: Bot, title: "Talker", text: "Briefs each AI like a senior engineer and pushes back on half-done work." },
-  { icon: GitBranch, title: "Context Bridge", text: "Hands one tool's output to the next through a shared git repo." },
-  { icon: ShieldCheck, title: "QA Self-Healing", text: "Builds, lints and tests, then routes every failure to a fix." },
+const STEPS = [
+  {
+    n: "01",
+    title: "Plan",
+    text: "Your sentence becomes a spec, a data model and a map of small tasks with clear pass criteria.",
+  },
+  {
+    n: "02",
+    title: "Route & talk",
+    text: "Each task goes to the AI best at it. Corvane briefs it, reads every reply, and sends back anything half-done.",
+  },
+  {
+    n: "03",
+    title: "Verify",
+    text: "Builds, tests and browser checks run on every change. Failures go straight back to the right AI to fix.",
+  },
 ];
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ template?: string }> }) {
@@ -21,106 +27,74 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
 
   return (
     <>
-      <section className="relative overflow-hidden">
-        <div aria-hidden className="backdrop absolute inset-0" />
-        <div aria-hidden className="absolute left-1/2 top-[-12rem] h-[32rem] w-[60rem] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
-        <div className="relative mx-auto max-w-4xl px-4 pb-20 pt-20 text-center md:pt-28">
-          <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground backdrop-blur">
-            <span className="size-1.5 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
-            Autonomous multi-AI coding agent
-          </p>
-          <h1 className="mx-auto mt-6 max-w-3xl text-balance text-5xl font-semibold tracking-tight md:text-7xl">
-            One goal in.
-            <br />
-            <span className="bg-gradient-to-r from-accent via-accent to-sheen bg-clip-text text-transparent">Shipped software out.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-balance text-lg text-muted-foreground">
-            Corvane plans your project, hands each piece to the best AI for it, talks them through until the work is
-            real, and deploys it. You watch every word.
-          </p>
-          {template && (
-            <p className="mt-6 text-sm text-accent">
-              Template loaded: <span className="font-medium">{template.title}</span>
-            </p>
-          )}
-          <div className="mt-8">
-            <GoalComposer template={template} />
-          </div>
-        </div>
+      <section aria-label="Start a build">
+        <HeroStage template={template} />
       </section>
 
-      <section className="border-t border-border">
-        <div className="mx-auto max-w-6xl px-4 py-24 md:px-6">
-          <Reveal>
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent">Live routing preview</p>
-            <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight md:text-4xl">
-              See where your prompt goes before you sign in.
-            </h2>
-            <p className="mt-3 max-w-2xl text-muted-foreground">
-              Pick a sample goal and watch Corvane split it up and route each piece across Figma, Lovable, Base44 and
-              Claude Code.
-            </p>
-          </Reveal>
-          <div className="mt-12">
-            <RoutingDemo />
-          </div>
-        </div>
+      <section className="mx-auto max-w-6xl px-4 py-28 md:px-6">
+        <p className="eyebrow">How a build moves</p>
+        <ol className="mt-10 grid gap-x-12 gap-y-14 md:grid-cols-3">
+          {STEPS.map((s) => (
+            <li key={s.n} className="border-t border-border pt-6">
+              <span className="font-mono text-xs text-muted-foreground">{s.n}</span>
+              <h2 className="mt-4 text-2xl font-medium">{s.title}</h2>
+              <p className="mt-3 max-w-sm leading-relaxed text-muted-foreground">{s.text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <section className="border-t border-border bg-card/20">
-        <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 py-24 md:px-6 lg:grid-cols-[1fr_1.2fr]">
-          <Reveal>
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent">Agent-to-Agent Theater</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">Watch the AIs work it out.</h2>
-            <p className="mt-3 text-muted-foreground">
-              Every prompt Corvane sends and every reply it gets back streams live, side by side. When a tool leaves a
-              placeholder or a test fails, you see the correction go out in real time.
-            </p>
-            <Button asChild variant="secondary" className="mt-6">
-              <Link href="/how-it-works">
-                How it works <ArrowRight />
+      <section className="mx-auto max-w-6xl px-4 pb-32 md:px-6">
+        <div className="glass lit overflow-hidden rounded-[28px] p-8 md:p-14">
+          <div className="grid items-end gap-10 md:grid-cols-[1.2fr_1fr]">
+            <div>
+              <p className="eyebrow">The workspace</p>
+              <h2 className="mt-4 max-w-lg text-4xl font-medium leading-tight">Every task, every conversation, every change, live.</h2>
+            </div>
+            <div className="text-muted-foreground">
+              <p className="leading-relaxed">
+                Three panes: the task tree on the left, the AIs talking in the middle, and the live preview and code
+                changes on the right. Pause or steer whenever you like.
+              </p>
+              <Link href="/templates" className="mt-6 inline-flex items-center gap-1.5 text-sm text-foreground underline-offset-4 hover:underline">
+                Start from a template <ArrowRight className="size-4" />
               </Link>
-            </Button>
-          </Reveal>
-          <TiltStack />
-        </div>
-      </section>
-
-      <section className="border-t border-border">
-        <div className="mx-auto max-w-6xl px-4 py-24 md:px-6">
-          <Reveal>
-            <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Five stages, one loop, until it passes.</h2>
-          </Reveal>
-          <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {STAGES.map((s, i) => (
-              <li key={s.title}>
-                <Reveal delay={i * 0.06} className="h-full rounded-xl border border-border bg-card/50 p-5">
-                  <span className="font-mono text-xs text-muted-foreground">0{i + 1}</span>
-                  <s.icon className="mt-3 size-5 text-accent" />
-                  <h3 className="mt-3 font-medium">{s.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.text}</p>
-                </Reveal>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="border-t border-border">
-        <div className="mx-auto max-w-4xl px-4 py-24 text-center md:px-6">
-          <h2 className="text-balance text-3xl font-semibold tracking-tight md:text-5xl">Start from a template, or from a sentence.</h2>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg">
-              <Link href="/templates">
-                Browse templates <ArrowRight />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href="/pricing">See pricing</Link>
-            </Button>
+            </div>
           </div>
+          <WorkspaceSketch />
         </div>
       </section>
     </>
+  );
+}
+
+/** A quiet, static sketch of the three-pane workspace. */
+function WorkspaceSketch() {
+  const line = (w: string, o = 1) => <span className="block h-2 rounded-full bg-white/[0.08]" style={{ width: w, opacity: o }} />;
+  return (
+    <div aria-hidden className="mt-12 grid gap-3 md:grid-cols-[1fr_2fr_1.4fr]">
+      <div className="space-y-4 rounded-2xl border border-border bg-black/30 p-5">
+        {["Plan", "Design", "Scaffold", "Integrations", "Verify"].map((t, i) => (
+          <div key={t} className="flex items-center gap-3">
+            <span className={`size-2.5 rounded-full ${i < 3 ? "bg-[#eef1f5]" : i === 3 ? "bg-accent" : "bg-white/15"}`} />
+            <span className={`text-sm ${i < 4 ? "text-foreground" : "text-muted-foreground"}`}>{t}</span>
+          </div>
+        ))}
+      </div>
+      <div className="space-y-3 rounded-2xl border border-border bg-black/30 p-5">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-2 rounded-xl bg-white/[0.04] p-3">{line("90%")}{line("70%")}{line("80%", 0.6)}</div>
+          <div className="space-y-2 rounded-xl bg-white/[0.04] p-3">{line("60%")}{line("85%")}</div>
+          <div className="space-y-2 rounded-xl bg-white/[0.04] p-3">{line("75%")}{line("50%")}</div>
+          <div className="space-y-2 rounded-xl border border-warning/30 bg-warning/[0.06] p-3">{line("65%")}{line("80%")}</div>
+        </div>
+      </div>
+      <div className="space-y-2 rounded-2xl border border-border bg-black/30 p-5 font-mono text-[11px] leading-6">
+        <p className="text-muted-foreground">src/lib/billing.ts</p>
+        <p className="text-danger/80 line-through">− const price = PLANS[plan]</p>
+        <p className="text-success">+ const price = env.PRICE_ID</p>
+        <p className="text-muted-foreground">✓ 4 passed</p>
+      </div>
+    </div>
   );
 }

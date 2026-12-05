@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { ArtifactKind } from "@/lib/events";
 import { reduceRun, type RunState } from "@/lib/run-state";
 import { answerApproval, controlRun, isFinished, useRunStream } from "@/lib/use-run-stream";
+import { downloadRunLog } from "@/data/runs";
 import { cn } from "@/lib/utils";
 import { ApprovalCard } from "./approval-card";
 import { CodeExplorer } from "./code-explorer";
@@ -51,7 +52,7 @@ export function RunTheater({ runId }: { runId: string }) {
         <WifiOff className="size-6 text-muted-foreground" />
         <h1 className="mt-4 text-lg font-semibold">Project not available</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          This run isn&apos;t on the server anymore. Mock runs live in memory and reset when the dev server restarts.
+          Demo projects live in this browser tab&apos;s memory and disappear on refresh. Start a new build to see one.
         </p>
         <Button asChild variant="secondary" className="mt-6">
           <Link href="/">
@@ -163,9 +164,9 @@ function Summary({ state, runId }: { state: RunState; runId: string }) {
             <Link href="/logs" className="text-accent underline-offset-4 hover:underline">
               Open execution log
             </Link>
-            <a href={`/api/runs/${runId}/log?format=md`} download className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            <button type="button" onClick={() => downloadRunLog(runId)} className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
               Download as Markdown
-            </a>
+            </button>
           </div>
         </div>
       </div>

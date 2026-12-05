@@ -8,11 +8,11 @@ import { StatusPill } from "@/components/theater/run-header";
 import { ToolAvatar } from "@/components/theater/tool-badge";
 import { MODES } from "@/lib/run-request";
 import type { RunSummary } from "@/lib/run-summary";
-import { usePoll } from "@/lib/use-poll";
+import { useRuns } from "@/data/runs";
 import { formatUsd } from "@/lib/utils";
 
 export default function ProjectsPage() {
-  const { data } = usePoll<RunSummary[]>("/api/runs");
+  const data: RunSummary[] | null = useRuns();
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:px-6">
