@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { Check, Circle, Loader2, Pause, RefreshCw, X, Minus } from "lucide-react";
 import type { TaskStatus } from "@/lib/events";
 import type { TaskView } from "@/lib/run-state";
+import { toolColor } from "@/lib/tools";
 import { cn } from "@/lib/utils";
 import { ToolChip } from "./tool-badge";
 
@@ -34,8 +35,17 @@ export function TaskTree({ tasks }: { tasks: TaskView[] }) {
             animate={{ opacity: 1, x: 0 }}
             className="relative flex gap-3 pb-5"
           >
-            {!last && <span className="absolute left-[11px] top-6 h-[calc(100%-18px)] w-px bg-border" aria-hidden />}
-            <span className={cn("relative z-10 grid size-6 shrink-0 place-items-center rounded-full border bg-card", s.ring)}>
+            {!last && (
+              <span
+                className="absolute left-[11px] top-6 h-[calc(100%-18px)] w-px bg-border"
+                style={t.tool && t.status === "passed" ? { background: toolColor(t.tool, 0.5) } : undefined}
+                aria-hidden
+              />
+            )}
+            <span
+              className={cn("relative z-10 grid size-6 shrink-0 place-items-center rounded-full border-2 bg-card", s.ring)}
+              style={t.tool && t.status !== "pending" ? { borderColor: toolColor(t.tool, 0.85), boxShadow: t.status === "running" ? `0 0 12px ${toolColor(t.tool, 0.6)}` : undefined } : undefined}
+            >
               {s.icon}
             </span>
             <div className="min-w-0 pt-0.5">

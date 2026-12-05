@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Moon, Search } from "lucide-react";
-import { NAV } from "@/lib/nav";
+import { NAV, SITE_NAV } from "@/lib/nav";
 
 const OPEN_EVENT = "corvane:command-menu";
 
@@ -70,9 +70,19 @@ export function CommandMenu() {
                   >
                     <item.icon className="size-4 text-muted-foreground" />
                     {item.label}
-                    {item.phase && (
-                      <span className="ml-auto font-mono text-[11px] text-muted-foreground">{item.phase}</span>
-                    )}
+                  </Command.Item>
+                ))}
+              </Command.Group>
+              <Command.Group heading="Site">
+                {[...SITE_NAV, { href: "/legal", label: "Legal & Trust Center" }].map((item) => (
+                  <Command.Item
+                    key={item.href}
+                    value={`Site ${item.label}`}
+                    onSelect={() => run(() => router.push(item.href))}
+                    className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm data-[selected=true]:bg-muted"
+                  >
+                    <span className="size-4" />
+                    {item.label}
                   </Command.Item>
                 ))}
               </Command.Group>

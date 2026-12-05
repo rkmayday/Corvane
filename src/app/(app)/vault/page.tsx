@@ -5,6 +5,7 @@ import { Check, KeyRound, Lock, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PROVIDERS, type ProviderId, type VaultEntryView } from "@/lib/vault/providers";
 import { usePoll } from "@/lib/use-poll";
+import { FallbackMatrix } from "@/components/vault/fallback-matrix";
 
 const GROUPS = ["Model keys", "Accounts", "Infrastructure"] as const;
 
@@ -13,7 +14,7 @@ export default function VaultPage() {
   const byProvider = new Map((data ?? []).map((e) => [e.provider, e]));
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 md:px-6">
+    <div className="mx-auto max-w-5xl px-4 py-10 md:px-6">
       <div className="flex items-start gap-3">
         <span className="grid size-10 place-items-center rounded-xl border border-border bg-card text-accent">
           <KeyRound className="size-5" />
@@ -37,6 +38,8 @@ export default function VaultPage() {
           </ul>
         </section>
       ))}
+
+      <FallbackMatrix />
     </div>
   );
 }

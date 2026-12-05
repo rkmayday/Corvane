@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { CircleStop, Pause, Play } from "lucide-react";
+import { motion, useSpring, useTransform } from "motion/react";
+import { CircleStop, Lock, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MODES } from "@/lib/run-request";
 import { isFinished, type RunState, type RunStatus } from "@/lib/run-state";
@@ -70,7 +71,7 @@ export function RunHeader({
         </h1>
       </div>
       <div className="flex items-center gap-4">
-        <BurnMeter spent={state.spentUsd} budget={state.budgetUsd} tokens={state.tokens} />
+        <SpendGauge spent={state.spentUsd} budget={state.budgetUsd} tokens={state.tokens} lockKey={state.loops.length} />
         {!done && (
           <div className="flex gap-2">
             {state.status === "paused" ? (
@@ -92,23 +93,51 @@ export function RunHeader({
   );
 }
 
-function BurnMeter({ spent, budget, tokens }: { spent: number; budget: number | null; tokens: number }) {
-  const pct = budget ? Math.min(100, (spent / budget) * 100) : 0;
+/**
+ * Spring-loaded spend gauge: the fill springs to the new spend, turns from emerald to amber at 80% of the cap,
+ * and snaps shut with a metallic jolt whenever loop detection trips the breaker.
+ */
+function SpendGauge({ spent, budget, tokens, lockKey }: { spent: number; budget: number | null; tokens: number; lockKey: number }) {
+  const pct = budget ? Math.min(1, spent / budget) : 0;
+  const width = useSpring(0, { stiffness: 140, damping: 18 });
+  React.useEffect(() => width.set(pct * 100), [pct, width]);
+  const widthPct = useTransform(width, (v) => `${v}%`);
+  const hot = pct >= 0.8;
+
+  const [locked, setLocked] = React.useState(false);
+  React.useEffect(() => {
+    if (lockKey === 0) return;
+    setLocked(true);
+    const t = setTimeout(() => setLocked(false), 2600);
+    return () => clearTimeout(t);
+  }, [lockKey]);
+
   return (
-    <div className="w-48" aria-label="Spend">
-      <div className="flex items-baseline justify-between text-xs">
-        <span className="font-mono tabular-nums text-foreground">{formatUsd(spent)}</span>
-        <span className="text-muted-foreground">{budget ? `of ${formatUsd(budget)}` : "no cap"}</span>
+    <motion.div
+      key={lockKey}
+      animate={lockKey ? { x: [0, -3, 3, -2, 2, 0] } : undefined}
+      transition={{ duration: 0.35 }}
+      className={cn(
+        "w-52 rounded-full border px-3 py-1.5 transition-colors",
+        locked ? "border-zinc-400/60 bg-[linear-gradient(135deg,#3f3f46,#18181b,#52525b)]" : "border-border bg-card/80",
+      )}
+      aria-label={`Spend ${formatUsd(spent)}${budget ? ` of ${formatUsd(budget)}` : ""}`}
+    >
+      <div className="flex items-center justify-between gap-2 text-[11px]">
+        <span className="flex items-center gap-1 font-mono tabular-nums text-foreground">
+          {locked && <Lock className="size-3 text-zinc-300" />}
+          {formatUsd(spent)}
+        </span>
+        <span className="font-mono tabular-nums text-muted-foreground">
+          {budget ? `/ ${formatUsd(budget)}` : `${(tokens / 1000).toFixed(1)}k tok`}
+        </span>
       </div>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
-        <div
-          className={cn("h-full rounded-full transition-[width] duration-500", pct > 85 ? "bg-warning" : "bg-accent")}
-          style={{ width: budget ? `${pct}%` : "0%" }}
+      <div className="mt-1 h-1 overflow-hidden rounded-full bg-muted">
+        <motion.div
+          className="h-full rounded-full"
+          style={{ width: budget ? widthPct : "0%", background: locked ? "#a1a1aa" : hot ? "var(--warning)" : "#34d399" }}
         />
       </div>
-      <p className="mt-1 font-mono text-[11px] tabular-nums text-muted-foreground">
-        {tokens.toLocaleString()} tokens
-      </p>
-    </div>
+    </motion.div>
   );
 }

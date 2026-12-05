@@ -40,6 +40,16 @@ export function describeEvent(e: RunEvent): { kind: "conversation" | "routing" |
       return { kind: "progress", text: `${e.label} ready`, body: e.url };
     case "run.finished":
       return { kind: "control", text: `Run ${e.outcome}`, body: e.summary };
+    case "file.changed":
+      return { kind: "progress", text: `${TOOLS[e.tool].label} ${e.change} ${e.path} (+${e.additions} −${e.deletions})` };
+    case "terminal.output":
+      return { kind: "progress", text: "Sandbox terminal", body: e.lines.join("\n") };
+    case "talker.critique":
+      return { kind: "routing", text: `Quality gate: ${e.issue}`, body: `Corrective prompt sent:\n${e.correction}` };
+    case "preview.updated":
+      return { kind: "progress", text: `Preview updated: ${e.note}` };
+    case "secret.scan":
+      return { kind: "progress", text: `Secret scan ${e.status} (${e.scanned} files, ${e.findings} findings)` };
   }
 }
 

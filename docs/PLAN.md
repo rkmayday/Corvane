@@ -2,7 +2,7 @@
 
 Single user. Website first, against a mock engine that emits the same events the real engine will. Follows `docs/blueprint.pdf`.
 
-Status: W0–W6 are written but have not been run yet (no Node on the dev machine as of 2026-12-04). First run: `npm install`, `npm run typecheck`, fix, then browser-check.
+Status: W0–W6 built and verified in the browser on Node 22 (2026-12-05).
 
 ## Website
 
@@ -14,6 +14,13 @@ Status: W0–W6 are written but have not been run yet (no Node on the dev machin
 - [x] **W5 Execution log & export**: searchable log of every turn and routing decision, ZIP / GitHub push / live preview.
 - [x] **W6 Vault**: BYOK keys (Anthropic, OpenAI, Google), connected accounts (GitHub, Lovable, Base44, Figma), encrypted at rest.
 - [ ] **W7 Polish**: a11y, responsive, empty/error states, Playwright visual tests.
+
+## Full sitemap (built 2026-12-05)
+
+- Public (`src/app/(marketing)`): `/` landing + Command Center, `/how-it-works`, `/integrations`, `/pricing`, `/templates`, `/login`, `/signup` (`/auth` redirects), `/legal` + 7 legal pages.
+- App (`src/app/(app)`): `/workspace/[projectId]`, `/projects`, `/approvals`, `/logs`, `/vault`, `/billing`, `/settings`.
+- Animations: routing pulse, 3D tilt stack, critique flip, diff morphing, magnetic bar + launch orb, spring spend gauge, slide-to-deploy with scan sweep, time-travel replay.
+- Not real yet: sign-in (single user), legal pages are drafts with [PLACEHOLDERS], and charter items marked "Planned" (safety classifier, circuit-breaker pause, payment/outbound approvals, AI_BUILD_MANIFEST.md, Gitleaks, sandboxes).
 
 ## Agent (after the website)
 

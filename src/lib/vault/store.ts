@@ -89,3 +89,11 @@ export async function getSecret(provider: ProviderId): Promise<string | null> {
   decipher.setAuthTag(Buffer.from(s.tag, "base64"));
   return Buffer.concat([decipher.update(Buffer.from(s.data, "base64")), decipher.final()]).toString("utf8");
 }
+
+/** Deletes every stored credential and the encryption key file. */
+export async function purgeVault() {
+  const { rm } = await import("node:fs/promises");
+  await rm(VAULT_FILE, { force: true });
+  await rm(KEY_FILE, { force: true });
+  cachedKey = null;
+}

@@ -177,6 +177,15 @@ async function script(run: RunRecord) {
   status("design", "passed", "5 screens · tokens.json");
 
   // 3. Scaffold, with a Talker follow-up on detected placeholder
+  const term = (taskId: string, lines: string[]) => emit(run, { type: "terminal.output", taskId, lines });
+  async function addFiles(taskId: string, tool: ToolId, paths: [string, number][]) {
+    for (const [path, additions] of paths) {
+      await checkpoint(run);
+      emit(run, { type: "file.changed", taskId, tool, path, change: "added", additions, deletions: 0 });
+      await sleep(jitter(140));
+    }
+  }
+
   status("scaffold", "running");
   const scaffoldR = route("scaffold", run.mode);
   decide("scaffold", scaffoldR);
@@ -188,19 +197,60 @@ async function script(run: RunRecord) {
     5200,
     2600,
   );
+  await addFiles("scaffold", scaffoldR.tool, [
+    ["package.json", 42],
+    ["src/app/page.tsx", 118],
+    ["src/app/sign-in/page.tsx", 74],
+    ["src/app/dashboard/page.tsx", 156],
+    ["src/app/billing/page.tsx", 88],
+    ["src/app/settings/page.tsx", 12],
+    ["src/lib/supabase.ts", 31],
+    ["src/styles/tokens.css", 64],
+  ]);
+  emit(run, { type: "preview.updated", screens: ["Landing", "Sign in", "Dashboard", "Billing", "Settings"], note: "First scaffold" });
+
+  // The Talker reads the reply, spots the placeholder, and fires a correction without waiting for anyone.
+  const correction =
+    "The Settings screen is a placeholder. Implement it fully per AC-9 and AC-10: profile name, email (read-only), theme switch, and a delete-account flow with confirmation. Then re-sync to GitHub.";
   emit(run, {
-    type: "task.status",
+    type: "talker.critique",
     taskId: "scaffold",
-    status: "running",
-    note: "Talker detected a placeholder on Settings; sending a follow-up",
+    tool: scaffoldR.tool,
+    issue: "Placeholder detected: Settings is a \"Coming soon\" card, which fails AC-9 and AC-10.",
+    correction,
   });
+  emit(run, { type: "task.status", taskId: "scaffold", status: "running", note: "Quality gate: placeholder caught, correcting" });
   await talk(
     "scaffold",
     scaffoldR,
-    "The Settings screen is a placeholder. Implement it fully per AC-9 and AC-10: profile name, email (read-only), theme switch, and a delete-account flow with confirmation. Then re-sync to GitHub.",
+    correction,
     "Settings implemented: profile form, theme switch, delete-account with a confirm dialog. Synced to GitHub (42 files).",
     3100,
   );
+  emit(run, {
+    type: "file.changed",
+    taskId: "scaffold",
+    tool: scaffoldR.tool,
+    path: "src/app/settings/page.tsx",
+    change: "modified",
+    additions: 96,
+    deletions: 9,
+    hunk: [
+      { kind: "ctx", text: "export default function Settings() {" },
+      { kind: "del", text: "  return <Card title=\"Coming soon\" />;" },
+      { kind: "add", text: "  const { user } = useSession();" },
+      { kind: "add", text: "  return (" },
+      { kind: "add", text: "    <SettingsForm>" },
+      { kind: "add", text: "      <ProfileName defaultValue={user.name} />" },
+      { kind: "add", text: "      <Email value={user.email} readOnly />" },
+      { kind: "add", text: "      <ThemeSwitch />" },
+      { kind: "add", text: "      <DeleteAccount confirm />" },
+      { kind: "add", text: "    </SettingsForm>" },
+      { kind: "add", text: "  );" },
+      { kind: "ctx", text: "}" },
+    ],
+  });
+  emit(run, { type: "preview.updated", screens: ["Landing", "Sign in", "Dashboard", "Billing", "Settings"], note: "Settings implemented" });
   status("scaffold", "passed", "42 files synced to repo");
 
   // 4. Backend
@@ -215,6 +265,32 @@ async function script(run: RunRecord) {
     6800,
     2600,
   );
+  await addFiles("backend", backendR.tool, [
+    ["src/app/api/waitlist/route.ts", 58],
+    ["src/app/api/checkout/route.ts", 41],
+    ["src/app/api/stripe-webhook/route.ts", 77],
+    ["src/lib/stats.ts", 49],
+    ["src/lib/billing.test.ts", 112],
+  ]);
+  emit(run, {
+    type: "file.changed",
+    taskId: "backend",
+    tool: backendR.tool,
+    path: "src/lib/billing.ts",
+    change: "modified",
+    additions: 23,
+    deletions: 2,
+    hunk: [
+      { kind: "ctx", text: "export async function createCheckoutSession(plan: string) {" },
+      { kind: "del", text: "  throw new Error(\"not implemented\");" },
+      { kind: "add", text: "  const price = PLANS[plan].priceId;" },
+      { kind: "add", text: "  return stripe.checkout.sessions.create({" },
+      { kind: "add", text: "    mode: \"subscription\"," },
+      { kind: "add", text: "    line_items: [{ price, quantity: 1 }]," },
+      { kind: "add", text: "  });" },
+      { kind: "ctx", text: "}" },
+    ],
+  });
   status("backend", "passed", "9 diffs · 18 tests");
 
   // 5. QA with the self-healing loop and semantic loop detection
@@ -225,13 +301,20 @@ async function script(run: RunRecord) {
   decide("qa", qaR);
   const failure =
     "✗ 1 failing: e2e/checkout.spec.ts\nTypeError: Cannot read properties of undefined (reading 'priceId')\n    at createCheckoutSession (src/lib/billing.ts:41:28)";
+  term("qa", ["$ npm ci", "added 412 packages in 9s", "$ npm run build", "✓ Compiled successfully", "$ npm run lint && npm run typecheck", "✓ No issues"]);
   await talk("qa", qaR, "Run: install, build, lint, typecheck, unit tests, Playwright smoke suite.", `✓ build ✓ lint ✓ typecheck ✓ 18/18 unit\n${failure}`, 0, 2400);
+  term("qa", ["$ npx vitest run", "✓ 18 passed", "$ npx playwright test", ...failure.split("\n"), "1 failed, 3 passed"]);
   status("qa", "failed", "checkout.spec.ts failing");
 
   const fixReplies = [
     "Root cause: plan lookup can return undefined. Added a null check in createCheckoutSession.",
     "The plan map was keyed by display name. Switched to a lowercase key lookup and added a fallback plan.",
     "Wrapped the price lookup in a guard and return 400 when no plan matches.",
+  ];
+  const fixHunks: [string, string][] = [
+    ["  const price = PLANS[plan].priceId;", "  const price = PLANS[plan]?.priceId;"],
+    ["  const price = PLANS[plan]?.priceId;", "  const price = PLANS[plan.toLowerCase()]?.priceId ?? PLANS.pro.priceId;"],
+    ["  const price = PLANS[plan.toLowerCase()]?.priceId ?? PLANS.pro.priceId;", "  if (!PLANS[plan]) return Response.json({ error: \"bad plan\" }, { status: 400 });"],
   ];
   decide("qa", fixR);
   for (let attempt = 1; attempt <= 3; attempt++) {
@@ -243,6 +326,22 @@ async function script(run: RunRecord) {
       fixReplies[attempt - 1],
       2200,
     );
+    const [oldLine, newLine] = fixHunks[attempt - 1];
+    emit(run, {
+      type: "file.changed",
+      taskId: "qa",
+      tool: fixR.tool,
+      path: "src/lib/billing.ts",
+      change: "modified",
+      additions: 1,
+      deletions: 1,
+      hunk: [
+        { kind: "ctx", text: "export async function createCheckoutSession(plan: string) {" },
+        { kind: "del", text: oldLine },
+        { kind: "add", text: newLine },
+      ],
+    });
+    term("qa", ["$ npx playwright test e2e/checkout.spec.ts", ...failure.split("\n")]);
     await talk("qa", qaR, "Re-run the failing suite.", failure, 0, 1400);
   }
 
@@ -271,22 +370,62 @@ async function script(run: RunRecord) {
     "Reverted earlier guards. createCheckoutSession now reads STRIPE_TEST_PRICE_ID. Added it to .env.example and the sandbox env.",
     2600,
   );
+  emit(run, {
+    type: "file.changed",
+    taskId: "qa",
+    tool: fixR.tool,
+    path: "src/lib/billing.ts",
+    change: "modified",
+    additions: 1,
+    deletions: 1,
+    hunk: [
+      { kind: "ctx", text: "export async function createCheckoutSession(plan: string) {" },
+      { kind: "del", text: "  if (!PLANS[plan]) return Response.json({ error: \"bad plan\" }, { status: 400 });" },
+      { kind: "add", text: "  const price = process.env.STRIPE_TEST_PRICE_ID!;" },
+      { kind: "ctx", text: "  return stripe.checkout.sessions.create({" },
+    ],
+  });
+  emit(run, { type: "file.changed", taskId: "qa", tool: fixR.tool, path: ".env.example", change: "added", additions: 3, deletions: 0 });
+  term("qa", ["$ npx playwright test", "✓ 4 passed (12s)", "$ npx vitest run", "✓ 18 passed"]);
   await talk("qa", qaR, "Run the full suite.", "✓ build ✓ lint ✓ typecheck ✓ 18/18 unit ✓ 4/4 Playwright", 0, 2200);
+  emit(run, { type: "preview.updated", screens: ["Landing", "Sign in", "Dashboard", "Billing", "Settings"], note: "Checkout fixed, all tests green" });
   status("qa", "passed", "All checks green");
 
-  // 6. Ship: push, package, deploy
+  // 6. Ship: push and package, then the slide-to-deploy gate, scan, deploy
   status("ship", "running");
-  decide("ship", { ...qaR, rationale: "Package the verified build, push it, and deploy a live preview." });
+  decide("ship", { ...qaR, rationale: "Package the verified build and push it; a public deploy waits for your slide." });
   await talk(
     "ship",
     qaR,
-    "Push the repo to GitHub, build a ZIP of the final source, and deploy a preview.",
-    "Pushed to GitHub (main, 58 files).\nZIP built (1.4 MB).\nPreview deployed.",
+    "Push the repo to GitHub and build a ZIP of the final source.",
+    "Pushed to GitHub (main, 58 files).\nZIP built (1.4 MB).",
     0,
-    2400,
+    2000,
   );
   emit(run, { type: "artifact.ready", kind: "repo", label: "GitHub repository", url: `mock://${run.id}/repo` });
   emit(run, { type: "artifact.ready", kind: "zip", label: "Source ZIP", url: `mock://${run.id}/project.zip` });
+
+  status("ship", "paused", "Ready to deploy: slide to publish");
+  const deploy = await requestApproval(run, {
+    kind: "deploy_public",
+    title: "Deploy to a public URL",
+    detail: "Every check passed. Sliding publishes a live preview anyone with the link can open. A secret scan runs first.",
+  });
+  await checkpoint(run);
+  if (!deploy.approved) {
+    status("ship", "passed", "Not deployed (you declined)");
+    finishRun(run, "succeeded", "Built and tested. Repo and ZIP are ready; nothing was deployed.");
+    return;
+  }
+  status("ship", "running", "Scanning for secrets");
+  const total = 58;
+  for (let scanned = 0; scanned < total; scanned += 8) {
+    emit(run, { type: "secret.scan", status: "running", scanned, total, findings: 0 });
+    await sleep(220);
+  }
+  emit(run, { type: "secret.scan", status: "clean", scanned: total, total, findings: 0 });
+  term("ship", ["$ gitleaks detect --source .", "INF 58 files scanned", "INF no leaks found", "$ vercel deploy", "✓ Deployed"]);
+  await sleep(jitter(1400));
   emit(run, { type: "artifact.ready", kind: "preview", label: "Live preview", url: `mock://${run.id}/preview` });
   status("ship", "passed", "Live");
 

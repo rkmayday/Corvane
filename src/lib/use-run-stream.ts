@@ -8,12 +8,16 @@ import { applyEvent, initialRunState, isFinished, type RunState } from "./run-st
 export function useRunStream(runId: string) {
   const [state, dispatch] = React.useReducer(applyEvent, initialRunState);
   const [error, setError] = React.useState<string | null>(null);
+  // Raw events, kept for time-travel replay.
+  const eventsRef = React.useRef<RunEvent[]>([]);
 
   React.useEffect(() => {
     const source = new EventSource(`/api/runs/${runId}/events`);
     let finished = false;
     source.onmessage = (msg) => {
       const event = JSON.parse(msg.data) as RunEvent;
+      const last = eventsRef.current[eventsRef.current.length - 1];
+      if (!last || event.seq > last.seq) eventsRef.current.push(event);
       dispatch(event);
       if (event.type === "run.finished") {
         finished = true;
@@ -30,7 +34,7 @@ export function useRunStream(runId: string) {
     return () => source.close();
   }, [runId]);
 
-  return { state, error };
+  return { state, error, events: eventsRef.current };
 }
 
 export async function controlRun(runId: string, body: { action: "pause" | "resume" | "cancel" } | { action: "steer"; note: string }) {

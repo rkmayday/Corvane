@@ -4,7 +4,7 @@ import { z } from "zod";
 export const MODES = [
   { id: "free", label: "Free only", blurb: "Free-tier models and tools only." },
   { id: "hybrid", label: "Hybrid", blurb: "Free first, paid where it clearly earns it." },
-  { id: "paid", label: "All paid", blurb: "Best tool for every step: Claude Code, frontier models." },
+  { id: "paid", label: "Max paid", blurb: "Best tool for every step: Claude Code, frontier models." },
 ] as const;
 
 export type Mode = (typeof MODES)[number]["id"];

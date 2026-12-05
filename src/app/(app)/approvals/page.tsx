@@ -30,7 +30,7 @@ export default function ApprovalsPage() {
       <div className="mt-8 space-y-6">
         {data?.map((a) => (
           <div key={a.id}>
-            <Link href={`/runs/${a.runId}`} className="mb-2 block truncate text-xs text-muted-foreground hover:text-foreground">
+            <Link href={`/workspace/${a.runId}`} className="mb-2 block truncate text-xs text-muted-foreground hover:text-foreground">
               {a.goal}
             </Link>
             <ApprovalCard

@@ -3,6 +3,7 @@ import { RunRequestSchema, type RunResponse } from "@/lib/run-request";
 import { createRun, emit, runs } from "@/lib/engine/store";
 import { runMockEngine } from "@/lib/engine/mock";
 import { reduceRun } from "@/lib/run-state";
+import type { RunEvent } from "@/lib/events";
 
 export const dynamic = "force-dynamic";
 
@@ -52,9 +53,26 @@ export async function GET() {
         tasksDone: s.tasks.filter((t) => t.status === "passed").length,
         tasksTotal: s.tasks.length,
         pendingApprovals: s.approvals.filter((a) => !a.resolved).length,
+        turns: s.turnCount,
+        tools: s.tools,
+        tokens: s.tokens,
+        spendByTool: spendByTool(run.events),
       };
     });
   return NextResponse.json(list);
+}
+
+/** Spend per provider, from the deltas between cost ticks. */
+function spendByTool(events: RunEvent[]) {
+  const out: Record<string, number> = {};
+  let last = 0;
+  for (const e of events) {
+    if (e.type !== "cost.tick") continue;
+    const delta = e.spentUsd - last;
+    last = e.spentUsd;
+    if (delta > 0) out[e.tool] = Math.round(((out[e.tool] ?? 0) + delta) * 100) / 100;
+  }
+  return out;
 }
 
 function json(body: RunResponse, status: number) {

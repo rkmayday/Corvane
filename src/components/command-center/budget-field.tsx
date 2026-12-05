@@ -18,6 +18,20 @@ export function parseBudget(raw: string): BudgetState {
 export function BudgetField({ state, onChange }: { state: BudgetState; onChange: (raw: string) => void }) {
   return (
     <div>
+      <div className="mb-3 flex items-center gap-3">
+        <input
+          type="range"
+          min={0}
+          max={100}
+          step={1}
+          value={state.value ?? 0}
+          onChange={(e) => onChange(e.target.value === "0" ? "" : e.target.value)}
+          aria-label="Hard budget cap"
+          aria-valuetext={state.value ? `$${state.value}` : "No cap"}
+          className="h-1.5 flex-1 cursor-pointer accent-[var(--accent)]"
+        />
+        <span className="w-16 text-right font-mono text-sm tabular-nums">{state.value ? `$${state.value}` : "No cap"}</span>
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <label
           className={cn(

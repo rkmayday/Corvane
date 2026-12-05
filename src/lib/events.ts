@@ -23,7 +23,10 @@ export type TaskStatus = "pending" | "running" | "verifying" | "passed" | "faile
 
 export type ApprovalKind =
   | "budget_extension" // the next step would go past the budget cap
-  | "loop_escalation"; // loop detection fired and a strategy change didn't fix it
+  | "loop_escalation" // loop detection fired and a strategy change didn't fix it
+  | "deploy_public"; // publishing to a public URL (slide-to-deploy)
+
+export type DiffLine = { kind: "add" | "del" | "ctx"; text: string };
 
 export type ArtifactKind = "repo" | "zip" | "preview";
 
@@ -52,6 +55,22 @@ export type RunEvent = Base &
     | { type: "run.paused"; by: "user" | "engine"; reason: string }
     | { type: "run.resumed" }
     | { type: "artifact.ready"; kind: ArtifactKind; label: string; url: string }
+    | {
+        type: "file.changed";
+        taskId: string;
+        tool: ToolId;
+        path: string;
+        change: "added" | "modified" | "deleted";
+        additions: number;
+        deletions: number;
+        /** A representative hunk for the diff viewer. */
+        hunk?: DiffLine[];
+      }
+    | { type: "terminal.output"; taskId: string; lines: string[] }
+    /** The Talker caught incomplete work and fired a corrective prompt. */
+    | { type: "talker.critique"; taskId: string; tool: ToolId; issue: string; correction: string }
+    | { type: "preview.updated"; screens: string[]; note: string }
+    | { type: "secret.scan"; status: "running" | "clean" | "findings"; scanned: number; total: number; findings: number }
     | { type: "run.finished"; outcome: "succeeded" | "failed" | "cancelled"; summary: string }
   );
 

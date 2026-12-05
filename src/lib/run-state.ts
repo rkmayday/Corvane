@@ -3,7 +3,7 @@
  * so both always agree on what a run looks like.
  */
 
-import type { ApprovalKind, ArtifactKind, RunEvent, TaskStatus, ToolId } from "./events";
+import type { ApprovalKind, ArtifactKind, DiffLine, RunEvent, TaskStatus, ToolId } from "./events";
 import type { Mode } from "./run-request";
 
 export type RunStatus = "connecting" | "running" | "paused" | "waiting" | "succeeded" | "failed" | "cancelled";
@@ -20,6 +20,7 @@ export type TaskView = {
 
 export type TurnView = {
   key: string;
+  seq: number;
   taskId: string;
   tool: ToolId;
   turn: number;
@@ -41,6 +42,21 @@ export type ApprovalView = {
 };
 
 export type ArtifactView = { kind: ArtifactKind; label: string; url: string };
+
+export type FileView = {
+  path: string;
+  status: "added" | "modified" | "deleted";
+  additions: number;
+  deletions: number;
+  tool: ToolId;
+  seq: number;
+};
+
+export type DiffView = { seq: number; path: string; tool: ToolId; hunk: DiffLine[] };
+
+export type CritiqueView = { seq: number; taskId: string; tool: ToolId; issue: string; correction: string };
+
+export type ScanView = { status: "running" | "clean" | "findings"; scanned: number; total: number; findings: number };
 
 export type RunState = {
   lastSeq: number;
@@ -64,6 +80,14 @@ export type RunState = {
   loops: { taskId: string; attempts: number; diagnosis: string; nextStrategy: string; at: string }[];
   /** Routing decisions, steering, pauses: the narrative column of the Theater. */
   timeline: RunEvent[];
+  files: FileView[];
+  diffs: DiffView[];
+  terminal: string[];
+  critiques: CritiqueView[];
+  preview: { screens: string[]; note: string; version: number } | null;
+  scan: ScanView | null;
+  /** Count of Talker turns, for the projects grid. */
+  turnCount: number;
 };
 
 export const initialRunState: RunState = {
@@ -82,6 +106,13 @@ export const initialRunState: RunState = {
   artifacts: [],
   loops: [],
   timeline: [],
+  files: [],
+  diffs: [],
+  terminal: [],
+  critiques: [],
+  preview: null,
+  scan: null,
+  turnCount: 0,
 };
 
 const TIMELINE_TYPES = new Set<RunEvent["type"]>([
@@ -94,6 +125,7 @@ const TIMELINE_TYPES = new Set<RunEvent["type"]>([
   "run.paused",
   "run.resumed",
   "artifact.ready",
+  "talker.critique",
   "run.finished",
 ]);
 
@@ -123,10 +155,11 @@ export function applyEvent(state: RunState, e: RunEvent): RunState {
     case "turn.sent":
       s.turns = [
         ...s.turns,
-        { key: `${e.taskId}:${e.tool}:${e.turn}`, taskId: e.taskId, tool: e.tool, turn: e.turn, prompt: e.prompt, sentAt: e.at },
+        { key: `${e.taskId}:${e.tool}:${e.turn}`, seq: e.seq, taskId: e.taskId, tool: e.tool, turn: e.turn, prompt: e.prompt, sentAt: e.at },
       ];
       if (!s.tools.includes(e.tool)) s.tools = [...s.tools, e.tool];
       s.activeTool = e.tool;
+      s.turnCount = s.turnCount + 1;
       break;
     case "turn.received": {
       const key = `${e.taskId}:${e.tool}:${e.turn}`;
@@ -166,6 +199,31 @@ export function applyEvent(state: RunState, e: RunEvent): RunState {
       break;
     case "run.finished":
       s = { ...s, status: e.outcome, summary: e.summary, finishedAt: e.at, activeTool: undefined };
+      break;
+    case "file.changed": {
+      const file: FileView = { path: e.path, status: e.change, additions: e.additions, deletions: e.deletions, tool: e.tool, seq: e.seq };
+      const existing = s.files.find((f) => f.path === e.path);
+      s.files = existing
+        ? s.files.map((f) =>
+            f.path === e.path
+              ? { ...file, status: f.status === "added" && e.change === "modified" ? "added" : e.change, additions: f.additions + e.additions, deletions: f.deletions + e.deletions }
+              : f,
+          )
+        : [...s.files, file];
+      if (e.hunk) s.diffs = [...s.diffs, { seq: e.seq, path: e.path, tool: e.tool, hunk: e.hunk }];
+      break;
+    }
+    case "terminal.output":
+      s.terminal = [...s.terminal, ...e.lines].slice(-400);
+      break;
+    case "talker.critique":
+      s.critiques = [...s.critiques, { seq: e.seq, taskId: e.taskId, tool: e.tool, issue: e.issue, correction: e.correction }];
+      break;
+    case "preview.updated":
+      s.preview = { screens: e.screens, note: e.note, version: (s.preview?.version ?? 0) + 1 };
+      break;
+    case "secret.scan":
+      s.scan = { status: e.status, scanned: e.scanned, total: e.total, findings: e.findings };
       break;
     case "user.steered":
       break;
