@@ -1,66 +1,46 @@
 "use client";
 
-import { BUDGET_MAX, type Mode } from "@/lib/run-request";
 import { cn } from "@/lib/utils";
 
 const PRESETS = [5, 20, 50];
 
 export type BudgetState = { raw: string; value: number | null; error: string | null };
 
-export function parseBudget(raw: string, mode: Mode): BudgetState {
-  if (raw.trim() === "") return { raw, value: null, error: "Set a budget cap to start." };
+/** Blank means no cap. */
+export function parseBudget(raw: string): BudgetState {
+  if (raw.trim() === "") return { raw, value: null, error: null };
   const value = Number(raw);
-  if (!Number.isFinite(value) || value < 0) return { raw, value: null, error: "Enter a dollar amount." };
-  if (value > BUDGET_MAX) return { raw, value: null, error: `Cap is limited to $${BUDGET_MAX} per run.` };
-  if (mode !== "free" && value <= 0) return { raw, value: null, error: "Paid modes need a cap above $0." };
+  if (!Number.isFinite(value) || value <= 0) return { raw, value: null, error: "Enter a dollar amount above $0, or leave it blank." };
+  if (value > 10_000) return { raw, value: null, error: "That's above the $10,000 limit." };
   return { raw, value, error: null };
 }
 
-export function BudgetField({
-  state,
-  mode,
-  onChange,
-  showError,
-}: {
-  state: BudgetState;
-  mode: Mode;
-  onChange: (raw: string) => void;
-  showError: boolean;
-}) {
+export function BudgetField({ state, onChange }: { state: BudgetState; onChange: (raw: string) => void }) {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
         <label
           className={cn(
             "flex h-9 items-center rounded-md border bg-background pl-3 transition-colors focus-within:border-accent",
-            showError && state.error ? "border-danger" : "border-input",
+            state.error ? "border-danger" : "border-input",
           )}
         >
           <span className="text-sm text-muted-foreground">$</span>
           <input
             inputMode="decimal"
             aria-label="Budget cap in US dollars"
-            aria-invalid={Boolean(showError && state.error)}
-            placeholder={mode === "free" ? "0" : "20"}
+            aria-invalid={Boolean(state.error)}
+            placeholder="No cap"
             value={state.raw}
             onChange={(e) => onChange(e.target.value.replace(/[^\d.]/g, ""))}
             className="h-full w-20 bg-transparent px-1.5 text-sm tabular-nums outline-none placeholder:text-muted-foreground/60"
           />
         </label>
-        {mode === "free" && (
-          <button
-            type="button"
-            onClick={() => onChange("0")}
-            className="h-9 rounded-md border border-border px-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            $0
-          </button>
-        )}
         {PRESETS.map((p) => (
           <button
             key={p}
             type="button"
-            onClick={() => onChange(String(p))}
+            onClick={() => onChange(state.value === p ? "" : String(p))}
             className={cn(
               "h-9 rounded-md border px-3 text-sm tabular-nums transition-colors",
               state.value === p
@@ -72,10 +52,8 @@ export function BudgetField({
           </button>
         ))}
       </div>
-      <p className={cn("mt-2 text-xs", showError && state.error ? "text-danger" : "text-muted-foreground")}>
-        {showError && state.error
-          ? state.error
-          : "Hard ceiling. The run pauses and asks you before it would go over."}
+      <p className={cn("mt-2 text-xs", state.error ? "text-danger" : "text-muted-foreground")}>
+        {state.error ?? "Optional. With a cap set, Corvane asks you before spending past it."}
       </p>
     </div>
   );

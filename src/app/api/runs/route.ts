@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { RunRequestSchema, type RunResponse } from "@/lib/run-request";
-import { CATEGORY_LABELS, screenGoal } from "@/lib/safety/screen";
+import { createRun, emit, runs } from "@/lib/engine/store";
+import { runMockEngine } from "@/lib/engine/mock";
+import { reduceRun } from "@/lib/run-state";
 
-/**
- * Start a run. Policy gates are enforced here, on the server, not just in the UI:
- * budget cap present, paid opt-in confirmed, safety screen passed.
- */
+export const dynamic = "force-dynamic";
+
+/** Start a run. */
 export async function POST(req: Request) {
   let body: unknown;
   try {
@@ -25,14 +26,35 @@ export async function POST(req: Request) {
     );
   }
 
-  const verdict = screenGoal(parsed.data.goal);
-  if (verdict.decision === "refuse") {
-    return json({ status: "refused", category: CATEGORY_LABELS[verdict.category], reason: verdict.reason }, 200);
-  }
+  const { goal, stack, mode, budgetUsd } = parsed.data;
+  const run = createRun({ goal, stack, mode, budgetUsd });
+  emit(run, { type: "run.started", goal, stack, mode, budgetUsd });
+  // Fire and forget: the engine streams its progress as events. A1 swaps this for the real orchestrator.
+  void runMockEngine(run);
 
-  // W2 hands this to the mock engine; A1 hands it to the real orchestrator.
-  const runId = crypto.randomUUID();
-  return json({ status: "accepted", runId, sandboxOnly: verdict.decision === "allow_sandbox_only" }, 201);
+  return json({ status: "accepted", runId: run.id }, 201);
+}
+
+/** List runs, newest first. */
+export async function GET() {
+  const list = [...runs.values()]
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map((run) => {
+      const s = reduceRun(run.events);
+      return {
+        id: run.id,
+        goal: run.goal,
+        mode: run.mode,
+        createdAt: run.createdAt,
+        status: s.status,
+        spentUsd: s.spentUsd,
+        budgetUsd: s.budgetUsd,
+        tasksDone: s.tasks.filter((t) => t.status === "passed").length,
+        tasksTotal: s.tasks.length,
+        pendingApprovals: s.approvals.filter((a) => !a.resolved).length,
+      };
+    });
+  return NextResponse.json(list);
 }
 
 function json(body: RunResponse, status: number) {

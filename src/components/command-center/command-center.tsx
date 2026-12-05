@@ -3,20 +3,18 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUp, Check, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowUp, Check, Loader2, Workflow } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { GOAL_MAX, GOAL_MIN, STACK_OPTIONS, type Mode, type RunResponse } from "@/lib/run-request";
 import { cn } from "@/lib/utils";
 import { BudgetField, parseBudget } from "./budget-field";
 import { ModeSelector } from "./mode-selector";
-import { PaidOptInDialog } from "./paid-opt-in-dialog";
-import { RefusalPanel } from "./refusal-panel";
 
 type Stack = (typeof STACK_OPTIONS)[number];
 
 const EXAMPLES = [
-  "A SaaS waitlist app with Stripe billing and a dark-mode admin dashboard",
+  "Build and deploy a SaaS waitlist app with Stripe billing and a dark-mode dashboard",
   "A habit tracker with streaks, reminders and a weekly summary chart",
   "A FastAPI service that turns uploaded CSVs into clean, typed JSON",
 ];
@@ -27,35 +25,22 @@ export function CommandCenter() {
 
   const [goal, setGoal] = React.useState("");
   const [stack, setStack] = React.useState<Set<Stack>>(new Set());
-  const [mode, setMode] = React.useState<Mode>("free");
-  const [paidOptIn, setPaidOptIn] = React.useState(false);
-  const [pendingMode, setPendingMode] = React.useState<Exclude<Mode, "free"> | null>(null);
+  const [mode, setMode] = React.useState<Mode>("hybrid");
   const [budgetRaw, setBudgetRaw] = React.useState("");
   const [attempted, setAttempted] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
-  const [result, setResult] = React.useState<RunResponse | null>(null);
+  const [issues, setIssues] = React.useState<string[]>([]);
 
-  const budget = parseBudget(budgetRaw, mode);
+  const budget = parseBudget(budgetRaw);
   const goalOk = goal.trim().length >= GOAL_MIN;
   const canStart = goalOk && budget.error === null && !submitting;
 
-  // Auto-grow the goal box.
   React.useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 320)}px`;
   }, [goal]);
-
-  function requestMode(next: Mode) {
-    if (next === mode) return;
-    if (next === "free") {
-      setMode("free");
-      setPaidOptIn(false);
-    } else {
-      setPendingMode(next);
-    }
-  }
 
   function toggleStack(s: Stack) {
     setStack((prev) => {
@@ -68,23 +53,23 @@ export function CommandCenter() {
 
   async function start() {
     setAttempted(true);
-    if (!canStart || budget.value === null) return;
+    if (!canStart) return;
     setSubmitting(true);
-    setResult(null);
+    setIssues([]);
     try {
       const res = await fetch("/api/runs", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ goal, stack: [...stack], mode, budgetUsd: budget.value, paidOptIn }),
+        body: JSON.stringify({ goal, stack: [...stack], mode, budgetUsd: budget.value }),
       });
       const data = (await res.json()) as RunResponse;
       if (data.status === "accepted") {
         router.push(`/runs/${data.runId}`);
         return;
       }
-      setResult(data);
+      setIssues(data.issues.map((i) => i.message));
     } catch {
-      setResult({ status: "invalid", issues: [{ path: "", message: "Couldn't reach the server. Try again." }] });
+      setIssues(["Couldn't reach the server. Try again."]);
     } finally {
       setSubmitting(false);
     }
@@ -101,8 +86,8 @@ export function CommandCenter() {
           What should Corvane build?
         </h1>
         <p className="mx-auto mt-4 max-w-lg text-balance text-center text-muted-foreground">
-          One goal in. Corvane plans it, routes each piece to the right AI, tests the result and shows you every
-          step.
+          One goal in. Corvane plans it, hands each piece to the right AI, talks it through until it works, and
+          ships it.
         </p>
       </motion.div>
 
@@ -157,18 +142,18 @@ export function CommandCenter() {
         <div className="space-y-5 border-t border-border px-5 py-5">
           <section>
             <h2 className="mb-2 text-xs font-medium text-muted-foreground">Mode</h2>
-            <ModeSelector value={mode} onRequest={requestMode} />
+            <ModeSelector value={mode} onChange={setMode} />
           </section>
           <section>
-            <h2 className="mb-2 text-xs font-medium text-muted-foreground">Budget cap (required)</h2>
-            <BudgetField state={budget} mode={mode} onChange={setBudgetRaw} showError={attempted || budgetRaw !== ""} />
+            <h2 className="mb-2 text-xs font-medium text-muted-foreground">Budget cap</h2>
+            <BudgetField state={budget} onChange={setBudgetRaw} />
           </section>
         </div>
 
         <div className="flex items-center justify-between gap-3 rounded-b-xl border-t border-border bg-muted/40 px-5 py-3">
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <ShieldCheck className="size-3.5 text-success" />
-            Safety-checked before planning. Deploys and payments always ask you first.
+            <Workflow className="size-3.5 text-accent" />
+            Runs on its own. Pause or steer it any time.
           </p>
           <div className="flex items-center gap-3">
             <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
@@ -188,18 +173,16 @@ export function CommandCenter() {
       )}
 
       <AnimatePresence>
-        {result?.status === "refused" && (
-          <RefusalPanel key="refused" category={result.category} reason={result.reason} onDismiss={() => setResult(null)} />
-        )}
-        {result?.status === "invalid" && (
-          <motion.ul key="invalid"
+        {issues.length > 0 && (
+          <motion.ul
+            key="issues"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="mt-4 rounded-xl border border-danger/40 bg-danger/8 p-4 text-sm text-danger"
+            className="mt-4 rounded-xl border border-danger/40 bg-danger/10 p-4 text-sm text-danger"
           >
-            {result.issues.map((i, n) => (
-              <li key={n}>{i.message}</li>
+            {issues.map((m, n) => (
+              <li key={n}>{m}</li>
             ))}
           </motion.ul>
         )}
@@ -225,18 +208,6 @@ export function CommandCenter() {
           </div>
         </div>
       )}
-
-      <PaidOptInDialog
-        mode={pendingMode}
-        onCancel={() => setPendingMode(null)}
-        onConfirm={() => {
-          if (pendingMode) {
-            setMode(pendingMode);
-            setPaidOptIn(true);
-          }
-          setPendingMode(null);
-        }}
-      />
     </div>
   );
 }

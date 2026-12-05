@@ -1,22 +1,22 @@
 # Corvane build plan
 
-Single user. Website first, against a mock engine that emits the same events the real engine will. The policy (`docs/policy.pdf`) applies throughout.
+Single user. Website first, against a mock engine that emits the same events the real engine will. Follows `docs/blueprint.pdf`.
 
 ## Website
 
-- [~] **W0 Foundation**: repo, design tokens, light/dark, app shell, ⌘K command menu.
-- [~] **W1 Command Center**: goal box, stack preferences, Free/Hybrid/Paid switch, required budget cap, paid opt-in confirm, server-side safety pre-check with refusal screen.
-- [ ] **W2 Mock engine**: event contract (`src/lib/events.ts`), SSE route, scripted runs (success, 3-failure circuit breaker, deploy approval, refusal).
-- [ ] **W3 Run Theater**: split panes per tool conversation, live task tree (React Flow), timeline, cost meter vs cap.
-- [ ] **W4 Human control**: pause/steer, approval cards (deploy, live keys, outbound email/webhooks, tier change), circuit-breaker card.
-- [ ] **W5 Audit & export**: searchable audit log, secret-scan + license results, `AI_BUILD_MANIFEST.md` viewer, ZIP / GitHub / preview.
-- [ ] **W6 Vault & settings**: BYOK keys (last-4 only), OAuth connections, per-provider zero-retention toggle, purge everything.
+- [x] **W0 Foundation**: repo, design tokens, light/dark, app shell, ⌘K command menu.
+- [x] **W1 Command Center**: goal box, stack preferences, Free / Hybrid / Paid mode toggle, optional budget cap.
+- [~] **W2 Mock engine**: event contract (`src/lib/events.ts`), SSE stream, scripted run (plan → design → scaffold → API → QA self-healing → deploy).
+- [~] **W3 Agent-to-Agent Theater**: split panes per tool conversation, live task tree, timeline, token/credit burn counter.
+- [~] **W4 Human-in-the-loop**: pause, steer, approve credit spikes and loop escalations.
+- [ ] **W5 Execution log & export**: searchable log of every turn and routing decision, ZIP / GitHub push / live preview.
+- [ ] **W6 Vault**: BYOK keys (Anthropic, OpenAI, Google), connected accounts (GitHub, Lovable, Base44, Figma), encrypted at rest.
 - [ ] **W7 Polish**: a11y, responsive, empty/error states, Playwright visual tests.
 
 ## Agent (after the website)
 
-- [ ] **A1** Planner + Claude Code in sandbox + QA gate + fix loop, all behind `SafetyAndBudgetInterceptor`.
-- [ ] **A2** Checkpointing, real circuit breaker, resume after crash.
-- [ ] **A3** Multi-model routing (OpenAI, Gemini, OSS) with zero-retention where supported.
-- [ ] **A4** Gitleaks, license check, manifest, approval-gated deploys.
-- [ ] **A5** Figma, Lovable via GitHub sync; web-only builders only via official APIs or honest automation.
+- [ ] **A1** Planner (PRD + schema + task DAG) + Claude Code in an E2B/Docker sandbox + QA gate + self-healing fix loop.
+- [ ] **A2** Durable runs (LangGraph + Postgres checkpoints), turn limits, semantic loop detection, budget caps.
+- [ ] **A3** Routing matrix across OpenAI, Gemini, open-source models.
+- [ ] **A4** Cross-tool handoff via git; export, GitHub push, deploy.
+- [ ] **A5** Figma tokens, Lovable via GitHub sync, Base44 and other web-only builders via Playwright adapters.

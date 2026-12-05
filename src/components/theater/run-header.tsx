@@ -1,0 +1,114 @@
+"use client";
+
+import * as React from "react";
+import { CircleStop, Pause, Play } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { MODES } from "@/lib/run-request";
+import { isFinished, type RunState, type RunStatus } from "@/lib/run-state";
+import { cn, formatUsd } from "@/lib/utils";
+
+const STATUS: Record<RunStatus, { label: string; className: string; pulse?: boolean }> = {
+  connecting: { label: "Connecting", className: "text-muted-foreground bg-muted" },
+  running: { label: "Running", className: "text-accent bg-accent-soft", pulse: true },
+  paused: { label: "Paused", className: "text-warning bg-warning/15" },
+  waiting: { label: "Needs you", className: "text-warning bg-warning/15", pulse: true },
+  succeeded: { label: "Succeeded", className: "text-success bg-success/15" },
+  failed: { label: "Failed", className: "text-danger bg-danger/15" },
+  cancelled: { label: "Cancelled", className: "text-muted-foreground bg-muted" },
+};
+
+export function StatusPill({ status }: { status: RunStatus }) {
+  const s = STATUS[status];
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium", s.className)}>
+      <span className={cn("size-1.5 rounded-full bg-current", s.pulse && "animate-pulse")} />
+      {s.label}
+    </span>
+  );
+}
+
+function useElapsed(start?: string, end?: string) {
+  const [now, setNow] = React.useState(() => Date.now());
+  React.useEffect(() => {
+    if (end) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [end]);
+  if (!start) return "0:00";
+  const ms = Math.max(0, (end ? Date.parse(end) : now) - Date.parse(start));
+  const total = Math.floor(ms / 1000);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
+export function RunHeader({
+  state,
+  onPause,
+  onResume,
+  onCancel,
+  busy,
+}: {
+  state: RunState;
+  onPause: () => void;
+  onResume: () => void;
+  onCancel: () => void;
+  busy: boolean;
+}) {
+  const elapsed = useElapsed(state.startedAt, state.finishedAt);
+  const done = isFinished(state.status);
+  const mode = MODES.find((m) => m.id === state.mode)?.label;
+
+  return (
+    <div className="flex flex-col gap-4 border-b border-border px-4 py-4 md:px-6 lg:flex-row lg:items-center">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusPill status={state.status} />
+          <span className="text-xs text-muted-foreground">{mode}</span>
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">{elapsed}</span>
+        </div>
+        <h1 className="mt-1.5 truncate text-lg font-semibold tracking-tight" title={state.goal}>
+          {state.goal || "Loading run…"}
+        </h1>
+      </div>
+      <div className="flex items-center gap-4">
+        <BurnMeter spent={state.spentUsd} budget={state.budgetUsd} tokens={state.tokens} />
+        {!done && (
+          <div className="flex gap-2">
+            {state.status === "paused" ? (
+              <Button size="sm" onClick={onResume} disabled={busy}>
+                <Play /> Resume
+              </Button>
+            ) : (
+              <Button size="sm" variant="secondary" onClick={onPause} disabled={busy || state.status === "connecting"}>
+                <Pause /> Pause
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" onClick={onCancel} disabled={busy} aria-label="Cancel run">
+              <CircleStop />
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function BurnMeter({ spent, budget, tokens }: { spent: number; budget: number | null; tokens: number }) {
+  const pct = budget ? Math.min(100, (spent / budget) * 100) : 0;
+  return (
+    <div className="w-48" aria-label="Spend">
+      <div className="flex items-baseline justify-between text-xs">
+        <span className="font-mono tabular-nums text-foreground">{formatUsd(spent)}</span>
+        <span className="text-muted-foreground">{budget ? `of ${formatUsd(budget)}` : "no cap"}</span>
+      </div>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
+        <div
+          className={cn("h-full rounded-full transition-[width] duration-500", pct > 85 ? "bg-warning" : "bg-accent")}
+          style={{ width: budget ? `${pct}%` : "0%" }}
+        />
+      </div>
+      <p className="mt-1 font-mono text-[11px] tabular-nums text-muted-foreground">
+        {tokens.toLocaleString()} tokens
+      </p>
+    </div>
+  );
+}
