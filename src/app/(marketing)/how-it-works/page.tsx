@@ -79,14 +79,14 @@ export default function HowItWorks() {
         <ol className="space-y-6">
           {STAGES.map((s, i) => (
             <li key={s.title}>
-              <Reveal className="rounded-2xl border border-border bg-card/50 p-6" delay={i * 0.04}>
+              <Reveal className="glass rounded-2xl p-6" delay={i * 0.04}>
                 <div className="flex items-center gap-3">
                   <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent">
                     <s.icon className="size-5" />
                   </span>
                   <div>
                     <p className="font-mono text-xs text-muted-foreground">Stage 0{i + 1}</p>
-                    <h2 className="text-lg font-semibold">{s.title}</h2>
+                    <h2 className="text-lg font-medium">{s.title}</h2>
                   </div>
                 </div>
                 <p className="mt-4 font-medium">{s.lead}</p>
@@ -112,16 +112,16 @@ export default function HowItWorks() {
         </div>
       </section>
 
-      <section className="border-t border-border bg-card/20">
+      <section className="border-t border-white/[0.06]">
         <div className="mx-auto max-w-6xl px-4 py-20 md:px-6">
           <Reveal>
-            <h2 className="text-3xl font-semibold tracking-tight">Free vs paid routing paths</h2>
+            <h2 className="text-3xl font-medium tracking-[-0.035em]">Free vs paid routing paths</h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">
               The same goal (a SaaS waitlist with Stripe billing) routed three ways. Spend figures come from Corvane&apos;s
               simulated demo run and are illustrative, not a benchmark.
             </p>
           </Reveal>
-          <div className="mt-8 overflow-x-auto rounded-xl border border-border">
+          <div className="glass mt-8 overflow-x-auto rounded-2xl">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
                 <tr>

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { MODES } from "@/lib/run-request";
 import { isFinished, type RunState, type RunStatus } from "@/lib/run-state";
 import { StrikeMeter } from "./gates";
+import { IS_PLACEHOLDER } from "@/data/runs";
 import { cn, formatUsd } from "@/lib/utils";
 
 const STATUS: Record<RunStatus, { label: string; className: string; pulse?: boolean }> = {
@@ -67,6 +68,14 @@ export function RunHeader({
           <span className="text-xs text-muted-foreground">{mode}</span>
           <span className="font-mono text-xs tabular-nums text-muted-foreground">{elapsed}</span>
           <StrikeMeter breaker={state.breaker} />
+          {IS_PLACEHOLDER && (
+            <span
+              className="rounded-full border border-dashed border-white/20 px-2 py-0.5 text-[11px] text-muted-foreground"
+              title="No AI is connected. This run is a scripted placeholder; the real agent plugs in at src/data/runs.ts."
+            >
+              Placeholder run · no AI connected
+            </span>
+          )}
         </div>
         <h1 className="mt-1.5 truncate text-lg font-semibold tracking-tight" title={state.goal}>
           {state.goal || "Loading run…"}

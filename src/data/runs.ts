@@ -16,6 +16,12 @@ import { reduceRun, type ApprovalView } from "@/lib/run-state";
 import type { RunSummary } from "@/lib/run-summary";
 import { toMarkdown } from "@/lib/log-format";
 import { runDemoScript } from "./demo/script";
+
+/**
+ * True while runs come from the scripted placeholder in ./demo rather than a real agent.
+ * The UI shows a "Placeholder" label wherever a run appears. Set to false when the real engine is connected.
+ */
+export const IS_PLACEHOLDER = true;
 import {
   anyListeners,
   cancelRun,

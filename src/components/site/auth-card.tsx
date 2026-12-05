@@ -36,7 +36,7 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
     <div className="w-full max-w-sm">
       <div className="flex flex-col items-center text-center">
         <LogoMark className="size-11" />
-        <h1 className="mt-5 text-2xl font-semibold tracking-tight">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
+        <h1 className="mt-5 text-2xl font-medium tracking-[-0.03em]">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
           {mode === "login" ? "Sign in to your projects and agents." : "Then connect your AI accounts in about a minute."}
         </p>
@@ -73,7 +73,7 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-accent"
+          className="glass h-11 w-full rounded-xl px-3.5 text-sm outline-none focus:shadow-[0_0_0_1px_var(--ring)]"
         />
         <Button type="submit" className="w-full">
           <Mail /> Email me a magic link
@@ -157,12 +157,12 @@ function Onboarding({ step, setStep }: { step: number; setStep: (n: number) => v
           {step === 1 && (
             <>
               <p className="text-xs text-muted-foreground">Step 1 of 3 · optional</p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight">Connect the AIs you already use</h1>
+              <h1 className="mt-1 text-2xl font-medium tracking-[-0.03em]">Connect the AIs you already use</h1>
               <p className="mt-1.5 text-sm text-muted-foreground">Corvane uses your own accounts and keys. You can do this later in the Vault.</p>
               <ul className="mt-6 grid gap-2 sm:grid-cols-2">
                 {CONNECT.map((c) => (
                   <li key={c.name}>
-                    <Link href="/vault" className="flex items-center justify-between rounded-lg border border-border bg-card/60 px-4 py-3 text-sm hover:border-accent/50">
+                    <Link href="/vault" className="glass flex items-center justify-between rounded-xl px-4 py-3 text-sm">
                       <span>
                         <span className="font-medium">{c.name}</span>
                         <span className="block text-xs text-muted-foreground">{c.why}</span>
@@ -177,7 +177,7 @@ function Onboarding({ step, setStep }: { step: number; setStep: (n: number) => v
           {step === 2 && (
             <>
               <p className="text-xs text-muted-foreground">Step 2 of 3</p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight">How should Corvane spend?</h1>
+              <h1 className="mt-1 text-2xl font-medium tracking-[-0.03em]">How should Corvane spend?</h1>
               <p className="mt-1.5 mb-6 text-sm text-muted-foreground">Your default for new builds. Change it per build any time.</p>
               <ModeSelector value={mode} onChange={setMode} />
             </>
@@ -187,7 +187,7 @@ function Onboarding({ step, setStep }: { step: number; setStep: (n: number) => v
               <span className="mx-auto grid size-12 place-items-center rounded-full bg-success/15 text-success">
                 <Check className="size-6" />
               </span>
-              <h1 className="mt-4 text-2xl font-semibold tracking-tight">You&apos;re set</h1>
+              <h1 className="mt-4 text-2xl font-medium tracking-[-0.03em]">You&apos;re set</h1>
               <p className="mt-1.5 text-sm text-muted-foreground">Describe your first project and Corvane takes it from there.</p>
               <Button asChild className="mt-6">
                 <Link href="/">

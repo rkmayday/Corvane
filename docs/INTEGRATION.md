@@ -58,4 +58,5 @@ The bird takes a `mood` prop; map your run status to a mood and you're done:
 
 ## Delete when you're done
 
-Once both files talk to your backend, delete `src/data/demo/`.
+Once both files talk to your backend, set `IS_PLACEHOLDER = false` in `src/data/runs.ts` (removes the
+"Placeholder run" labels) and delete `src/data/demo/`.

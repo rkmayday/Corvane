@@ -25,7 +25,7 @@ export function IntegrationsGrid() {
 
   return (
     <div>
-      <div className="flex flex-col gap-4 rounded-xl border border-border bg-card/50 p-4">
+      <div className="glass flex flex-col gap-4 rounded-2xl p-4">
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex h-9 min-w-56 flex-1 items-center gap-2 rounded-md border border-input bg-background px-3 focus-within:border-accent">
             <Search className="size-4 text-muted-foreground" />
@@ -55,7 +55,7 @@ export function IntegrationsGrid() {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="flex flex-col rounded-xl border border-border bg-card/60 p-5 transition-colors hover:border-[color:var(--c)]"
+              className="flex flex-col glass lit rounded-2xl p-5 transition-transform duration-300 hover:-translate-y-0.5"
               style={{ ["--c" as string]: `${i.color}88` }}
             >
               <div className="flex items-center gap-3">

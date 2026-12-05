@@ -16,6 +16,7 @@ import { ConversationStream } from "./conversation";
 import { RunHeader } from "./run-header";
 import { SlideToDeploy } from "./slide-to-deploy";
 import { BirdStatus } from "./bird-status";
+import { MessengerLayer } from "./messenger-layer";
 import { CircuitBreakerCard, PaymentGateCard } from "./gates";
 import { TaskTree } from "./task-tree";
 
@@ -122,6 +123,8 @@ export function RunTheater({ runId }: { runId: string }) {
           </div>
         </aside>
       </div>
+
+      <MessengerLayer turns={state.turns} enabled={!done && !replaying} />
 
       {!done && <SteerBar runId={runId} disabled={live.status === "connecting"} paused={live.status === "paused"} onToggle={() => control(live.status === "paused" ? "resume" : "pause")} />}
     </div>

@@ -69,7 +69,9 @@ export function BirdStatus({ state, compact = false }: { state: RunState; compac
 
   return (
     <div className="glass lit flex flex-col items-center overflow-hidden rounded-2xl px-3 pb-4 pt-2">
-      <Bird mood={mood} size={compact ? 150 : 200} perch title={`Corvane: ${label}`} />
+      <div data-flight-origin>
+        <Bird mood={mood} size={compact ? 150 : 200} perch title={`Corvane: ${label}`} />
+      </div>
       <div className="mt-1 w-full text-center" aria-live="polite">
         <motion.p key={label} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className={`text-sm font-medium ${tone}`}>
           {label}

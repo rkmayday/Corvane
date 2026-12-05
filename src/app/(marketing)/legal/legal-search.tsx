@@ -21,7 +21,7 @@ export function LegalSearch() {
 
   return (
     <>
-      <label className="flex h-11 max-w-xl items-center gap-2 rounded-lg border border-input bg-card px-3 focus-within:border-accent">
+      <label className="glass flex h-12 max-w-xl items-center gap-2.5 rounded-full px-4 focus-within:shadow-[0_0_0_1px_var(--ring)]">
         <Search className="size-4 text-muted-foreground" />
         <input
           value={query}
@@ -37,7 +37,7 @@ export function LegalSearch() {
           <p className="text-sm text-muted-foreground">
             {hits.length} result{hits.length === 1 ? "" : "s"}
           </p>
-          <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-card/50">
+          <ul className="glass mt-4 divide-y divide-white/[0.05] overflow-hidden rounded-2xl">
             {hits.map(({ doc, section }) => (
               <li key={`${doc.slug}-${section.heading}`}>
                 <Link href={`/legal/${doc.slug}#${anchor(section.heading)}`} className="block px-5 py-4 hover:bg-muted/50">
@@ -54,11 +54,11 @@ export function LegalSearch() {
             <li key={d.slug}>
               <Link
                 href={`/legal/${d.slug}`}
-                className="group flex h-full flex-col rounded-xl border border-border bg-card/50 p-5 transition-colors hover:border-accent/50"
+                className="glass lit group flex h-full flex-col rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-0.5"
               >
-                <h2 className="font-medium">{d.title}</h2>
+                <h2 className="text-lg font-medium tracking-[-0.02em]">{d.title}</h2>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{d.summary}</p>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs text-accent">
+                <span className="mt-5 inline-flex items-center gap-1 text-xs text-foreground/80">
                   Read <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </Link>

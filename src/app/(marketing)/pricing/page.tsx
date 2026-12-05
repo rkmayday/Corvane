@@ -82,14 +82,14 @@ export default function PricingPage() {
             <div
               className={cn(
                 "flex h-full flex-col rounded-2xl border p-6",
-                p.featured ? "border-accent/60 bg-accent-soft shadow-[0_30px_80px_-40px_var(--accent)]" : "border-border bg-card/50",
+                p.featured ? "border-accent/60 bg-accent-soft shadow-[0_30px_80px_-40px_var(--accent)]" : "glass",
               )}
             >
               <div className="flex items-center justify-between">
-                <h2 className="font-semibold">{p.name}</h2>
+                <h2 className="font-medium">{p.name}</h2>
                 {p.featured && <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-medium text-accent-foreground">Most capable</span>}
               </div>
-              <p className="mt-4 text-3xl font-semibold tracking-tight">{p.price}</p>
+              <p className="mt-4 text-3xl font-medium tracking-[-0.035em]">{p.price}</p>
               <p className="text-sm text-muted-foreground">{p.cadence || " "}</p>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{p.blurb}</p>
               <ul className="mt-6 flex-1 space-y-2.5 text-sm">
@@ -110,7 +110,7 @@ export default function PricingPage() {
 
       <section className="border-t border-border">
         <div className="mx-auto max-w-3xl px-4 py-16 md:px-6">
-          <h2 className="text-2xl font-semibold tracking-tight">Questions</h2>
+          <h2 className="text-2xl font-medium tracking-[-0.03em]">Questions</h2>
           <dl className="mt-6 divide-y divide-border">
             {FAQ.map((f) => (
               <div key={f.q} className="py-5">

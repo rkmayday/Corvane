@@ -30,7 +30,7 @@ Status key: **Done** already meets the brief · **This pass** fixed now · **Nex
 | Rich depth, soft ambient shadows | **This pass** | Layered ambient shadows on panels, vignette. |
 | Subtle surface grain | **This pass** | Fixed noise layer, ~3% opacity. |
 | Optical glass panels | **This pass** | Edge refraction, top specular line, inner shade. |
-| Inner pages on the new system | Done (legal next) | Workspace, Projects, Vault, Billing, Settings, Approvals, Execution log on optical glass. Legal pages still plain. |
+| Inner pages on the new system | Done | App pages, legal hub and policies (scroll-aware contents, numbered sections), and the other public pages on optical glass. |
 
 ## Workspace and app
 
@@ -43,6 +43,8 @@ Status key: **Done** already meets the brief · **This pass** fixed now · **Nex
 | Human approval before real payments | Done | `live_payments` approval kind and a separate payment gate before deploy. |
 | Vault with keys, accounts and fallback order | Done | Restyle next. |
 | Past builds with step-by-step replay scrubber | Done (in workspace) | Projects page could preview the replay. |
+| Bird carries work between AIs in the workspace | Done | Messenger layer: one flight at a time, skipped (not queued) when busy, off in replay/hidden tabs/reduced motion. Desktop only (needs the bird card, 1024px+). |
+| AI agent | Placeholder | No AI in this repo by design: runs are a scripted placeholder, labelled in the UI. Rex's partner connects the real agent via `src/data/runs.ts`. |
 | Legal, privacy, acceptable use, AI ethics, security pages | Done | Drafts with placeholders. |
 
 ## Performance and motion
