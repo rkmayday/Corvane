@@ -343,17 +343,32 @@ async function script(run: RunRecord) {
     });
     term("qa", ["$ npx playwright test e2e/checkout.spec.ts", ...failure.split("\n")]);
     await talk("qa", qaR, "Re-run the failing suite.", failure, 0, 1400);
+    emit(run, { type: "fix.attempt", taskId: "qa", attempt, max: 3, passed: false, summary: fixReplies[attempt - 1] });
+    if (attempt < 3) status("qa", "verifying", `Strike ${attempt} of 3`);
   }
 
-  // Same stack trace three times: stop patching, step back, change strategy.
+  // Three strikes: the circuit breaker trips. Stop spending, explain in plain English, ask.
   emit(run, {
     type: "loop.detected",
     taskId: "qa",
     attempts: 3,
-    diagnosis: "The same stack trace came back after 3 fixes. Each fix guarded the symptom instead of the cause.",
-    nextStrategy: "Escalate to the planner for a root-cause diagnosis, then hand the coding tool a new approach.",
+    diagnosis:
+      "Checkout crashes because it can't find a Stripe price. All three fixes added safety checks around the crash instead of supplying the missing price, so the same test kept failing.",
+    nextStrategy: "Have the planner find the root cause, then give the coding AI one new, specific instruction.",
   });
-  status("qa", "verifying", "Loop detected, changing strategy");
+  status("qa", "paused", "Circuit breaker: paused after 3 failed fixes");
+  const breaker = await requestApproval(run, {
+    kind: "loop_escalation",
+    title: "Paused after 3 failed fixes",
+    detail:
+      "Checkout crashes because it can't find a Stripe price. All three fixes added safety checks around the crash instead of supplying the missing price. Next: the planner finds the root cause and the coding AI gets one new instruction.",
+    estimatedCostUsd: Math.round((planFixR.costPerTurn + fixR.costPerTurn) * 100) / 100,
+  });
+  await checkpoint(run);
+  if (!breaker.approved) {
+    throw new StopRun("failed", "Stopped by the circuit breaker after 3 failed fixes. Everything up to the failing checkout test is in the repo.");
+  }
+  status("qa", "verifying", "Trying the new approach");
   decide("qa", { ...planFixR, rationale: "Loop detected: the planner diagnoses root cause before another fix attempt." });
   await talk(
     "qa",
@@ -388,6 +403,7 @@ async function script(run: RunRecord) {
   emit(run, { type: "file.changed", taskId: "qa", tool: fixR.tool, path: ".env.example", change: "added", additions: 3, deletions: 0 });
   term("qa", ["$ npx playwright test", "✓ 4 passed (12s)", "$ npx vitest run", "✓ 18 passed"]);
   await talk("qa", qaR, "Run the full suite.", "✓ build ✓ lint ✓ typecheck ✓ 18/18 unit ✓ 4/4 Playwright", 0, 2200);
+  emit(run, { type: "fix.attempt", taskId: "qa", attempt: 4, max: 3, passed: true, summary: "Root-cause fix: read the Stripe price from the sandbox env." });
   emit(run, { type: "preview.updated", screens: ["Landing", "Sign in", "Dashboard", "Billing", "Settings"], note: "Checkout fixed, all tests green" });
   status("qa", "passed", "All checks green");
 
@@ -404,6 +420,17 @@ async function script(run: RunRecord) {
   );
   emit(run, { type: "artifact.ready", kind: "repo", label: "GitHub repository", url: `mock://${run.id}/repo` });
   emit(run, { type: "artifact.ready", kind: "zip", label: "Source ZIP", url: `mock://${run.id}/project.zip` });
+
+  // Real money needs its own yes, separate from deploying.
+  status("ship", "paused", "Waiting on you: live payments");
+  const payments = await requestApproval(run, {
+    kind: "live_payments",
+    title: "Switch payments to live?",
+    detail:
+      "Checkout has only run in Stripe test mode. Going live swaps in your live Stripe keys, so real cards are charged. You can keep test mode and switch later.",
+  });
+  await checkpoint(run);
+  term("ship", payments.approved ? ["$ stripe keys use --live", "✓ Live keys set for production"] : ["Payments stay in Stripe test mode"]);
 
   status("ship", "paused", "Ready to deploy: slide to publish");
   const deploy = await requestApproval(run, {
@@ -429,7 +456,7 @@ async function script(run: RunRecord) {
   emit(run, { type: "artifact.ready", kind: "preview", label: "Live preview", url: `mock://${run.id}/preview` });
   status("ship", "passed", "Live");
 
-  finishRun(run, "succeeded", "Built, tested and deployed. Repo, ZIP and live preview are ready.");
+  finishRun(run, "succeeded", `Built, tested and deployed. Repo, ZIP and live preview are ready. Payments are in ${payments.approved ? "live" : "test"} mode.`);
 }
 
 function taskStatus(

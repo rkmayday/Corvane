@@ -33,7 +33,7 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 md:px-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+      <h1 className="text-3xl font-medium">Settings</h1>
       <p className="mt-1 text-sm text-muted-foreground">Account and sandbox preferences. Defaults apply to every new build.</p>
 
       <Card title="Build defaults">
@@ -197,7 +197,7 @@ function PurgeSection() {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-6 space-y-5 rounded-xl border border-border bg-card/60 p-5">
+    <section className="mt-6 space-y-5 glass rounded-2xl p-5">
       <h2 className="text-sm font-medium">{title}</h2>
       {children}
     </section>

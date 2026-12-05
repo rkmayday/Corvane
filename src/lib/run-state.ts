@@ -56,6 +56,16 @@ export type DiffView = { seq: number; path: string; tool: ToolId; hunk: DiffLine
 
 export type CritiqueView = { seq: number; taskId: string; tool: ToolId; issue: string; correction: string };
 
+export type BreakerView = {
+  taskId: string;
+  strikes: number;
+  max: number;
+  status: "armed" | "tripped" | "cleared";
+  diagnosis?: string;
+  nextStrategy?: string;
+  attempts: { attempt: number; passed: boolean; summary: string }[];
+};
+
 export type ScanView = { status: "running" | "clean" | "findings"; scanned: number; total: number; findings: number };
 
 export type RunState = {
@@ -86,6 +96,10 @@ export type RunState = {
   critiques: CritiqueView[];
   preview: { screens: string[]; note: string; version: number } | null;
   scan: ScanView | null;
+  /** Three-strike debugging circuit breaker for the task currently being fixed. */
+  breaker: BreakerView | null;
+  /** seq of the last moment worth a sharp reaction (critique, failed test, breaker). Drives the bird's "alert". */
+  lastAlertSeq: number;
   /** Count of Talker turns, for the projects grid. */
   turnCount: number;
 };
@@ -112,6 +126,8 @@ export const initialRunState: RunState = {
   critiques: [],
   preview: null,
   scan: null,
+  breaker: null,
+  lastAlertSeq: 0,
   turnCount: 0,
 };
 
@@ -173,7 +189,26 @@ export function applyEvent(state: RunState, e: RunEvent): RunState {
       break;
     case "loop.detected":
       s.loops = [...s.loops, { taskId: e.taskId, attempts: e.attempts, diagnosis: e.diagnosis, nextStrategy: e.nextStrategy, at: e.at }];
+      s.breaker = {
+        ...(s.breaker ?? { taskId: e.taskId, strikes: e.attempts, max: e.attempts, attempts: [] }),
+        status: "tripped",
+        diagnosis: e.diagnosis,
+        nextStrategy: e.nextStrategy,
+      };
+      s.lastAlertSeq = e.seq;
       break;
+    case "fix.attempt": {
+      const prev = s.breaker && s.breaker.taskId === e.taskId ? s.breaker : { taskId: e.taskId, strikes: 0, max: e.max, status: "armed" as const, attempts: [] };
+      s.breaker = {
+        ...prev,
+        max: e.max,
+        strikes: e.passed ? prev.strikes : Math.min(e.max, prev.strikes + 1),
+        status: e.passed ? "cleared" : prev.status,
+        attempts: [...prev.attempts, { attempt: e.attempt, passed: e.passed, summary: e.summary }],
+      };
+      if (!e.passed) s.lastAlertSeq = e.seq;
+      break;
+    }
     case "approval.requested":
       s.approvals = [
         ...s.approvals,
@@ -218,6 +253,7 @@ export function applyEvent(state: RunState, e: RunEvent): RunState {
       break;
     case "talker.critique":
       s.critiques = [...s.critiques, { seq: e.seq, taskId: e.taskId, tool: e.tool, issue: e.issue, correction: e.correction }];
+      s.lastAlertSeq = e.seq;
       break;
     case "preview.updated":
       s.preview = { screens: e.screens, note: e.note, version: (s.preview?.version ?? 0) + 1 };

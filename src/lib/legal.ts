@@ -169,13 +169,13 @@ export const LEGAL_DOCS: LegalDoc[] = [
         heading: "Loop termination",
         status: "In place",
         paragraphs: [
-          "When the same error survives three automated fix attempts, Corvane stops retrying, diagnoses the root cause and changes strategy, so a build never loops forever.",
+          "Turn limits and loop detection stop repeated attempts, so a build never loops forever or floods another service with requests.",
         ],
       },
       {
-        heading: "Circuit breaker with plain-English diagnosis",
-        status: "Planned",
-        paragraphs: ["If a changed strategy also fails, the build will pause, explain the problem in plain English, and ask before spending more."],
+        heading: "Three-strike circuit breaker",
+        status: "In place",
+        paragraphs: ["If the same failure survives three automated fixes, the build pauses, explains the problem in plain English with what each fix tried and what the next attempt would cost, and waits for your decision before spending more."],
       },
       {
         heading: "Pre-execution safety classifier",
@@ -183,9 +183,14 @@ export const LEGAL_DOCS: LegalDoc[] = [
         paragraphs: ["Before planning, every goal will be screened against the Acceptable Use Policy, and prohibited goals refused with a clear reason."],
       },
       {
-        heading: "Approval for live payments and outbound messages",
+        heading: "Approval before live payments",
+        status: "In place",
+        paragraphs: ["Payments stay in test mode until you approve switching to live keys. Keeping test mode is always one click."],
+      },
+      {
+        heading: "Approval for outbound messages",
         status: "Planned",
-        paragraphs: ["Switching on live payment keys, or letting a build send real emails or webhooks, will need your one-click approval."],
+        paragraphs: ["Letting a build send real emails or webhooks will need your one-click approval."],
       },
       {
         heading: "AI_BUILD_MANIFEST.md attribution",

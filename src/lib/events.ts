@@ -25,7 +25,8 @@ export type TaskStatus = "pending" | "running" | "verifying" | "passed" | "faile
 
 export type ApprovalKind =
   | "budget_extension" // the next step would go past the budget cap
-  | "loop_escalation" // loop detection fired and a strategy change didn't fix it
+  | "loop_escalation" // circuit breaker: the same failure survived 3 fix attempts; ask before spending more
+  | "live_payments" // switching payments from test mode to real money
   | "deploy_public"; // publishing to a public URL (slide-to-deploy)
 
 export type DiffLine = { kind: "add" | "del" | "ctx"; text: string };
@@ -44,6 +45,8 @@ export type RunEvent = Base &
     | { type: "turn.received"; taskId: string; tool: ToolId; turn: number; response: string; tokens?: number }
     | { type: "cost.tick"; spentUsd: number; budgetUsd: number | null; tokens: number; tool: ToolId }
     | { type: "loop.detected"; taskId: string; attempts: number; diagnosis: string; nextStrategy: string }
+    /** One automated fix attempt and whether the re-run passed. Three failures in a row trip the circuit breaker. */
+    | { type: "fix.attempt"; taskId: string; attempt: number; max: number; passed: boolean; summary: string }
     | {
         type: "approval.requested";
         approvalId: string;

@@ -20,7 +20,7 @@ Status key: **Done** already meets the brief · **This pass** fixed now · **Nex
 | Metallic, lightly iridescent finish catching pointer light | **This pass** | Now a black silhouette (per Rex) whose rim light and faint sheen turn toward the pointer. |
 | Realistic flight | Done | Arm-and-feather wing rig. |
 | Moods: attentive/listening, planning, negotiating, alert, calm | **This pass** for "listening" | Added. Planning, negotiating, alert, perched existed. |
-| Bird reacts to build state inside the workspace | **Next** | Moods exist; the workspace doesn't drive them yet. |
+| Bird reacts to build state inside the workspace | Done | `BirdStatus` derives a mood from run state; urgent moods switch at once, routine ones settle for 0.7s so it never twitches. |
 
 ## Visual environment
 
@@ -30,17 +30,17 @@ Status key: **Done** already meets the brief · **This pass** fixed now · **Nex
 | Rich depth, soft ambient shadows | **This pass** | Layered ambient shadows on panels, vignette. |
 | Subtle surface grain | **This pass** | Fixed noise layer, ~3% opacity. |
 | Optical glass panels | **This pass** | Edge refraction, top specular line, inner shade. |
-| Inner pages on the new system | **Next** | Workspace, Vault, Projects, legal still use older card styling (colours updated, depth not). |
+| Inner pages on the new system | Done (legal next) | Workspace, Projects, Vault, Billing, Settings, Approvals, Execution log on optical glass. Legal pages still plain. |
 
 ## Workspace and app
 
 | Brief asks for | State | Notes |
 | --- | --- | --- |
-| Three panes: subtask graph, AI-to-AI conversation + critiques, preview + diffs | Done | Needs the Obsidian restyle. |
+| Three panes: subtask graph, AI-to-AI conversation + critiques, preview + diffs | Done | Three columns from 1280px; restyled. |
 | Mid-run steering input | Done | Floating bar. |
-| Three-strike debugging circuit breaker | **Next** | Demo currently auto-changes strategy after 3 strikes; brief wants a pause with a plain-English diagnosis and approval. `loop_escalation` approval kind exists in the contract. |
+| Three-strike debugging circuit breaker | Done | `fix.attempt` events feed a strike meter; on the third failure the run pauses with a plain-English diagnosis, the failed fixes, and the cost of the next try. |
 | Human approval before live deployment | Done | Slide-to-deploy gate. |
-| Human approval before real payments | **Next** | Needs a `live_payments` approval kind in the contract and a card. |
+| Human approval before real payments | Done | `live_payments` approval kind and a separate payment gate before deploy. |
 | Vault with keys, accounts and fallback order | Done | Restyle next. |
 | Past builds with step-by-step replay scrubber | Done (in workspace) | Projects page could preview the replay. |
 | Legal, privacy, acceptable use, AI ethics, security pages | Done | Drafts with placeholders. |

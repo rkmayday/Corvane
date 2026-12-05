@@ -34,7 +34,7 @@ export default function BillingPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 md:px-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Billing</h1>
+      <h1 className="text-3xl font-medium">Billing</h1>
       <p className="mt-1 text-sm text-muted-foreground">Live token and credit burn for this month, by provider.</p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
@@ -43,7 +43,7 @@ export default function BillingPage() {
         <Stat label="Builds" value={String(thisMonth.length)} />
       </div>
 
-      <section className="mt-6 rounded-xl border border-border bg-card/60 p-5">
+      <section className="mt-6 glass rounded-2xl p-5">
         <div className="flex items-center justify-between text-sm">
           <h2 className="font-medium">Global monthly limit</h2>
           <Link href="/settings" className="text-xs text-accent underline-offset-4 hover:underline">
@@ -68,7 +68,7 @@ export default function BillingPage() {
         )}
       </section>
 
-      <section className="mt-6 rounded-xl border border-border bg-card/60 p-5">
+      <section className="mt-6 glass rounded-2xl p-5">
         <h2 className="text-sm font-medium">Spend by provider</h2>
         {rows.length === 0 ? (
           <p className="mt-3 text-sm text-muted-foreground">No paid usage yet this month. Free-mode builds cost nothing.</p>
@@ -96,7 +96,7 @@ export default function BillingPage() {
         )}
       </section>
 
-      <section className="mt-6 rounded-xl border border-border bg-card/60 p-5">
+      <section className="mt-6 glass rounded-2xl p-5">
         <h2 className="text-sm font-medium">Invoice history</h2>
         <div className="mt-4 flex items-center gap-3 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
           <Receipt className="size-4 shrink-0" />
@@ -109,7 +109,7 @@ export default function BillingPage() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-border bg-card/60 p-5">
+    <div className="glass rounded-2xl p-5">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-1 font-mono text-2xl tabular-nums">{value}</p>
     </div>

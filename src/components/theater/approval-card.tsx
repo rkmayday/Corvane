@@ -32,7 +32,7 @@ export function ApprovalCard({
       layout
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="rounded-xl border border-warning/40 bg-warning/8 p-4 shadow-[0_20px_50px_-30px_var(--warning)]"
+      className="glass rounded-2xl p-5"
     >
       <div className="flex items-start gap-3">
         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-warning/15 text-warning">

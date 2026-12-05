@@ -44,6 +44,8 @@ export function describeEvent(e: RunEvent): { kind: "conversation" | "routing" |
       return { kind: "progress", text: `${TOOLS[e.tool].label} ${e.change} ${e.path} (+${e.additions} −${e.deletions})` };
     case "terminal.output":
       return { kind: "progress", text: "Sandbox terminal", body: e.lines.join("\n") };
+    case "fix.attempt":
+      return { kind: "progress", text: `Fix attempt ${e.attempt} of ${e.max} ${e.passed ? "passed" : "failed"}`, body: e.summary };
     case "talker.critique":
       return { kind: "routing", text: `Quality gate: ${e.issue}`, body: `Corrective prompt sent:\n${e.correction}` };
     case "preview.updated":

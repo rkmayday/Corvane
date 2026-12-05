@@ -18,7 +18,7 @@ export default function ProjectsPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 md:px-6">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Projects</h1>
+          <h1 className="text-3xl font-medium">Projects</h1>
           <p className="mt-1 text-sm text-muted-foreground">Every build, with its turns, spend, and a replay of how the AIs worked together.</p>
         </div>
         <Button asChild size="sm">
@@ -51,7 +51,7 @@ export default function ProjectsPage() {
               <motion.li key={r.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
                 <Link
                   href={`/workspace/${r.id}`}
-                  className="group flex h-full flex-col rounded-xl border border-border bg-card/60 p-5 transition-colors hover:border-accent/50"
+                  className="group flex h-full flex-col glass rounded-2xl p-5 transition-colors hover:border-accent/50"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <StatusPill status={r.status} />

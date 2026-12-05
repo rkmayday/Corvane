@@ -14,8 +14,9 @@ import { ApprovalCard } from "./approval-card";
 import { CodeExplorer } from "./code-explorer";
 import { ConversationStream } from "./conversation";
 import { RunHeader } from "./run-header";
-import { RoutingPulse } from "@/components/site/routing-pulse";
 import { SlideToDeploy } from "./slide-to-deploy";
+import { BirdStatus } from "./bird-status";
+import { CircuitBreakerCard, PaymentGateCard } from "./gates";
 import { TaskTree } from "./task-tree";
 
 const ARTIFACT_ICON: Record<ArtifactKind, React.ReactNode> = {
@@ -78,28 +79,24 @@ export function RunTheater({ runId }: { runId: string }) {
         <ReplayBar total={events.length} at={replayAt} onChange={setReplayAt} startedAt={events[0]?.at} events={events} />
       )}
 
-      <div className="grid flex-1 gap-4 p-4 md:p-6 lg:grid-cols-[240px_minmax(0,1fr)] 2xl:grid-cols-[240px_minmax(0,1fr)_minmax(340px,420px)]">
+      <div className="grid flex-1 gap-5 p-4 md:p-6 lg:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)_minmax(340px,400px)]">
         <aside className="order-2 lg:order-1">
-          <div className="mb-4 hidden justify-center rounded-xl border border-border bg-card/40 lg:flex">
-            <RoutingPulse
-              nodes={state.tools.filter((t) => t !== "qa").length > 1 ? state.tools.filter((t) => t !== "qa") : undefined}
-              active={done && !replaying ? null : (state.activeTool ?? null)}
-              size={220}
-            />
+          <div className="mb-5 hidden lg:block">
+            <BirdStatus state={state} />
           </div>
-          <h2 className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Task graph</h2>
+          <h2 className="eyebrow mb-3">Task graph</h2>
           <TaskTree tasks={state.tasks} />
         </aside>
 
         <section className="order-1 flex min-w-0 flex-col gap-4 lg:order-2">
           <AnimatePresence>
-            {pending.map((a) =>
-              a.kind === "deploy_public" ? (
-                <SlideToDeploy key={a.id} approval={a} onAnswer={async (ok) => void (await answerApproval(runId, a.id, ok))} />
-              ) : (
-                <ApprovalCard key={a.id} approval={a} onAnswer={async (ok, note) => void (await answerApproval(runId, a.id, ok, note))} />
-              ),
-            )}
+            {pending.map((a) => {
+              const onAnswer = async (ok: boolean, note?: string) => void (await answerApproval(runId, a.id, ok, note));
+              if (a.kind === "deploy_public") return <SlideToDeploy key={a.id} approval={a} onAnswer={onAnswer} />;
+              if (a.kind === "loop_escalation") return <CircuitBreakerCard key={a.id} approval={a} breaker={state.breaker} onAnswer={onAnswer} />;
+              if (a.kind === "live_payments") return <PaymentGateCard key={a.id} approval={a} onAnswer={onAnswer} />;
+              return <ApprovalCard key={a.id} approval={a} onAnswer={onAnswer} />;
+            })}
           </AnimatePresence>
 
           {done && state.summary && !replaying && <Summary state={state} runId={runId} />}
@@ -114,12 +111,12 @@ export function RunTheater({ runId }: { runId: string }) {
             />
           </div>
 
-          <div className="2xl:hidden">
+          <div className="xl:hidden">
             <CodeExplorer state={state} titles={titles} />
           </div>
         </section>
 
-        <aside className="order-3 hidden 2xl:block">
+        <aside className="order-3 hidden xl:block">
           <div className="sticky top-20 h-[calc(100dvh-7rem)]">
             <CodeExplorer state={state} titles={titles} />
           </div>
@@ -137,7 +134,8 @@ function Summary({ state, runId }: { state: RunState; runId: string }) {
     <motion.div
       initial={{ opacity: 0, y: -6 }}
       animate={{ opacity: 1, y: 0 }}
-      className={cn("rounded-xl border p-4", ok ? "border-success/40 bg-success/10" : "border-danger/40 bg-danger/10")}
+      className="glass rounded-2xl p-5"
+      style={{ boxShadow: ok ? "0 0 0 1px rgb(95 212 154 / 0.3)" : "0 0 0 1px rgb(240 122 108 / 0.3)" }}
     >
       <div className="flex items-start gap-3">
         {ok ? <CheckCircle2 className="mt-0.5 size-5 text-success" /> : <XCircle className="mt-0.5 size-5 text-danger" />}

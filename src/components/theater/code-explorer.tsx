@@ -43,7 +43,7 @@ export function CodeExplorer({ state, titles }: { state: RunState; titles: Recor
   }, [tab, counts[tab]]);
 
   return (
-    <section className="flex h-full min-h-[28rem] flex-col overflow-hidden rounded-xl border border-border bg-card/70 backdrop-blur">
+    <section className="flex h-full min-h-[28rem] flex-col overflow-hidden glass rounded-2xl">
       <div role="tablist" aria-label="Sandbox" className="flex gap-0.5 overflow-x-auto border-b border-border p-1.5">
         {TABS.map((t) => (
           <button

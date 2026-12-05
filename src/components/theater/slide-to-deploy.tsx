@@ -46,7 +46,7 @@ export function SlideToDeploy({
       layout
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-xl border border-accent/40 bg-accent-soft p-4 shadow-[0_20px_60px_-30px_var(--accent)]"
+      className="glass rounded-2xl p-5"
     >
       <div className="flex items-start gap-3">
         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent/20 text-accent">

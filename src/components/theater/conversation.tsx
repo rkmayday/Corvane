@@ -49,7 +49,7 @@ export function ConversationStream({
   }, [items.length, last?.response, stick]);
 
   return (
-    <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card/70 backdrop-blur">
+    <section className="flex h-full min-h-0 flex-col overflow-hidden glass rounded-2xl">
       <header className="flex flex-wrap items-center gap-1.5 border-b border-border px-3 py-2.5">
         <button
           onClick={() => setFilter(null)}
@@ -114,7 +114,7 @@ function TurnRow({ turn, live }: { turn: TurnView; live: boolean }) {
       animate={{ opacity: 1, y: 0 }}
       className="grid gap-2 md:grid-cols-2 md:gap-4"
     >
-      <div className="rounded-lg border border-border bg-accent-soft/60 p-3">
+      <div className="rounded-xl bg-white/[0.035] p-3.5 ring-1 ring-inset ring-white/[0.06]">
         <p className="mb-1.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
           <span className="grid size-4 place-items-center rounded bg-accent text-[8px] font-bold text-accent-foreground">CV</span>
           to {TOOLS[turn.tool].label} · turn {turn.turn}
@@ -122,7 +122,7 @@ function TurnRow({ turn, live }: { turn: TurnView; live: boolean }) {
         <p className="whitespace-pre-wrap break-words text-[13px] leading-relaxed">{turn.prompt}</p>
       </div>
       <div
-        className="rounded-lg border p-3 transition-shadow"
+        className="rounded-xl p-3.5 ring-1 ring-inset ring-white/[0.05] transition-shadow"
         style={{
           borderColor: live && turn.response === undefined ? toolColor(turn.tool, 0.6) : "var(--border)",
           background: toolColor(turn.tool, 0.06),

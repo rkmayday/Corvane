@@ -57,7 +57,7 @@ export function FallbackMatrix() {
     <section className="mt-12">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h2 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Fallback priority matrix</h2>
+          <h2 className="eyebrow">Fallback priority matrix</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Drag to reorder. Corvane tries the top tool first and falls back down the column if it&apos;s unavailable or
             over budget.
@@ -79,7 +79,7 @@ export function FallbackMatrix() {
       </div>
       <div className="mt-4 grid gap-3 overflow-x-auto pb-2 sm:grid-cols-2 lg:grid-cols-5">
         {TASKS.map((task) => (
-          <div key={task.id} className="min-w-44 rounded-xl border border-border bg-card/60 p-3">
+          <div key={task.id} className="min-w-44 glass rounded-2xl p-3">
             <h3 className="mb-2 px-1 text-xs font-medium">{task.label}</h3>
             <Reorder.Group axis="y" values={matrix[task.id]} onReorder={(order) => update(task.id, order)} className="space-y-1.5">
               {matrix[task.id].map((tool, i) => (
@@ -101,7 +101,7 @@ function MatrixItem({ tool, rank }: { tool: ToolId; rank: number }) {
       dragListener={false}
       dragControls={controls}
       whileDrag={{ scale: 1.04, boxShadow: "0 12px 30px -10px rgb(0 0 0 / 0.6)" }}
-      className="flex items-center gap-2 rounded-lg border border-border bg-background px-2 py-1.5 text-sm"
+      className="flex items-center gap-2 rounded-lg bg-white/[0.04] px-2 py-1.5 text-sm ring-1 ring-inset ring-white/[0.06]"
     >
       <button
         type="button"

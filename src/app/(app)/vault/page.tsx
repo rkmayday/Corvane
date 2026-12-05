@@ -20,7 +20,7 @@ export default function VaultPage() {
           <KeyRound className="size-5" />
         </span>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Vault</h1>
+          <h1 className="text-3xl font-medium">Vault</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Connect the accounts and keys Corvane routes work to. Design preview: keys aren&apos;t stored, only their last
             four characters.
@@ -30,8 +30,8 @@ export default function VaultPage() {
 
       {GROUPS.map((group) => (
         <section key={group} className="mt-10">
-          <h2 className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">{group}</h2>
-          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card/60">
+          <h2 className="eyebrow mb-3">{group}</h2>
+          <ul className="divide-y divide-border overflow-hidden glass rounded-2xl">
             {PROVIDERS.filter((p) => p.group === group).map((p) => (
               <ProviderRow key={p.id} provider={p} entry={byProvider.get(p.id)} />
             ))}

@@ -29,7 +29,9 @@ Keep the exported names and types; re-implement the bodies against your API.
 - `talker.critique`: when your engine catches a placeholder or bad output and sends a correction
 - `loop.detected`: same error repeating; strategy changed
 - `file.changed` (with an optional `hunk`), `terminal.output`, `preview.updated`
-- `cost.tick`, `approval.requested` / `approval.resolved` (`deploy_public` drives the slide-to-deploy gate)
+- `fix.attempt`: each automated fix and whether the re-run passed; three failures drive the strike meter
+- `cost.tick`, `approval.requested` / `approval.resolved`: `loop_escalation` is the circuit-breaker pause,
+  `live_payments` the real-money gate, `deploy_public` the slide-to-deploy gate, `budget_extension` the spend cap
 - `secret.scan`, `artifact.ready`, `user.steered`, `run.paused` / `run.resumed`, `run.finished`
 
 `src/data/demo/script.ts` emits a complete, realistic run. Read it as a worked example of the order and content.

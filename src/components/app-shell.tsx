@@ -47,8 +47,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="mt-auto space-y-3">
           <div className="rounded-lg border border-border bg-muted/50 p-3 text-xs text-muted-foreground">
-            <p className="font-medium text-foreground">Engine: mock</p>
-            <p className="mt-1">Runs are simulated until the agent engine ships.</p>
+            <p className="font-medium text-foreground">Demo data</p>
+            <p className="mt-1">Builds are scripted until a real engine is connected.</p>
           </div>
           <AppFooterLinks />
         </div>

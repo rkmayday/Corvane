@@ -64,7 +64,7 @@ export default function LogsPage() {
   return (
     <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 md:px-6 lg:grid-cols-[280px_minmax(0,1fr)]">
       <aside>
-        <h1 className="text-2xl font-semibold tracking-tight">Execution log</h1>
+        <h1 className="text-3xl font-medium">Execution log</h1>
         <p className="mt-1 text-sm text-muted-foreground">How the agent coordinated across tools.</p>
         <ul className="mt-6 space-y-1">
           {runs?.map((r) => (
@@ -118,7 +118,7 @@ export default function LogsPage() {
           ))}
         </div>
 
-        <ol className="mt-6 divide-y divide-border rounded-xl border border-border bg-card/60">
+        <ol className="mt-6 divide-y divide-border glass rounded-2xl">
           {rows.length === 0 && (
             <li className="px-4 py-10 text-center text-sm text-muted-foreground">{events ? "No matching entries." : "Loading…"}</li>
           )}

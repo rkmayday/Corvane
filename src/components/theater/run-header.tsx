@@ -6,6 +6,7 @@ import { CircleStop, Lock, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MODES } from "@/lib/run-request";
 import { isFinished, type RunState, type RunStatus } from "@/lib/run-state";
+import { StrikeMeter } from "./gates";
 import { cn, formatUsd } from "@/lib/utils";
 
 const STATUS: Record<RunStatus, { label: string; className: string; pulse?: boolean }> = {
@@ -59,12 +60,13 @@ export function RunHeader({
   const mode = MODES.find((m) => m.id === state.mode)?.label;
 
   return (
-    <div className="flex flex-col gap-4 border-b border-border px-4 py-4 md:px-6 lg:flex-row lg:items-center">
+    <div className="sticky top-14 z-20 flex flex-col gap-4 border-b border-white/[0.06] bg-background/70 px-4 py-4 backdrop-blur-2xl md:px-6 lg:flex-row lg:items-center">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill status={state.status} />
           <span className="text-xs text-muted-foreground">{mode}</span>
           <span className="font-mono text-xs tabular-nums text-muted-foreground">{elapsed}</span>
+          <StrikeMeter breaker={state.breaker} />
         </div>
         <h1 className="mt-1.5 truncate text-lg font-semibold tracking-tight" title={state.goal}>
           {state.goal || "Loading run…"}
