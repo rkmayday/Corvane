@@ -97,11 +97,6 @@ export function SiteFooter() {
       <div className="border-t border-border">
         <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground md:px-6">
           © {new Date().getFullYear()} Corvane. You own 100% of the code Corvane builds for you.
-          <span className="mt-1 block text-muted-foreground/60">
-            Raven photos: Bengt Nyman (
-            <a href="https://creativecommons.org/licenses/by/2.0/" className="underline-offset-2 hover:underline">CC BY 2.0</a>
-            ), USFWS (public domain), Saiquaticlifeform (CC0), via Wikimedia Commons.
-          </span>
         </p>
       </div>
     </footer>

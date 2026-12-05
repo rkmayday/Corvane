@@ -25,10 +25,12 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   strokes behind, solid ink on top) so only edges facing the pointer catch an iridescent light. Wing rig = arm
   rotating at the shoulder + feathers fanning around their own roots. Moods: idle, listening, planning, negotiating,
   alert, perched, spread, flying. Labs: `/bird-lab`, `/bird-lab/sheet`. The logo mark is the same silhouette, still.
-- Home hero: the still logo mark at 290px (same drawing as the header mark, no throat hackles). Scroll journey
-  (`src/components/journey/`): the mark twists into a real raven (cut-out photos in `public/raven/`, credits in its
-  CREDITS.md and the footer), which swoops to each `<RavenPerch>` (Plan, Route & talk, Verify, the workspace card)
-  and at the bottom twists back into the footer logo (`data-raven-home`). Pure function of scrollY; off for reduced motion.
+- Home hero: the still logo mark at 290px (same drawing as the header mark, no throat hackles, fully opaque rim).
+  Scroll journey (`src/components/journey/`): on the first scroll the mark twists into a raven drawn in code
+  (`src/components/raven/rig.ts`: a 3D wing/tail/leg rig projected to canvas; lab at `/raven-lab`). Scroll picks the
+  goal perch (`<RavenPerch>` beside Plan, Route & talk, Verify, the workspace card); `flight.ts` flies it there in
+  real time (leap, beats, glide, flare, land, fold, hop-turn). At the bottom it lands on the footer logo
+  (`data-raven-home`) and twists back into the mark. Off for reduced motion.
 - Home routing preview: tapping an AI node sends a messenger bird along a comet-trail path carrying that tool's packet.
 - Depth: fixed grain layer (body::after), vignette, optical `.glass` (lit edge via masked ::before, layered shadows).
 - Audit of the site against Rex's brief: `docs/AUDIT.md` (lists what's next).

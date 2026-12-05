@@ -26,10 +26,11 @@ export function RavenMark({ size = 28, className, title = "Corvane" }: { size?: 
     >
       <defs>
         <linearGradient id={rim} x1="236" y1="40" x2="110" y2="200" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#a5a8ff" stopOpacity="0.95" />
-          <stop offset="0.22" stopColor="#e6f6ff" stopOpacity="1" />
-          <stop offset="0.42" stopColor="#7fd9cc" stopOpacity="0.85" />
-          <stop offset="0.95" stopColor="#7fd9cc" stopOpacity="0.35" />
+          {/* Every stop fully opaque: the outline is solid all the way round, never see-through. */}
+          <stop offset="0" stopColor="#a5a8ff" />
+          <stop offset="0.22" stopColor="#e6f6ff" />
+          <stop offset="0.42" stopColor="#7fd9cc" />
+          <stop offset="0.95" stopColor="#5fb8ad" />
         </linearGradient>
       </defs>
       {/* Rim pass behind: only the outer half of each stroke shows past the silhouette. */}
