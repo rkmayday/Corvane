@@ -3,42 +3,46 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: oklch(0.985 0.002 270);
-  --foreground: oklch(0.18 0.012 270);
-  --card: oklch(1 0 0);
+  /* Raven Sheen: light */
+  --background: #f7f8fa;
+  --foreground: #0e1117;
+  --card: #ffffff;
   --card-foreground: var(--foreground);
-  --muted: oklch(0.955 0.005 270);
-  --muted-foreground: oklch(0.52 0.016 270);
-  --border: oklch(0.905 0.007 270);
-  --input: oklch(0.88 0.008 270);
-  --accent: oklch(0.56 0.21 278);
-  --accent-foreground: oklch(0.99 0 0);
-  --accent-soft: oklch(0.56 0.21 278 / 0.1);
-  --ring: oklch(0.56 0.21 278 / 0.45);
-  --success: oklch(0.62 0.15 158);
-  --warning: oklch(0.72 0.15 70);
-  --danger: oklch(0.58 0.21 25);
-  --glow: oklch(0.56 0.21 278 / 0.12);
+  --muted: #eef0f4;
+  --muted-foreground: #5b6375;
+  --border: #e2e5ec;
+  --input: #d5d9e2;
+  --accent: #0b7a6f;
+  --accent-foreground: #ffffff;
+  --accent-soft: rgb(11 122 111 / 0.1);
+  --sheen: #6d5be0;
+  --ring: rgb(11 122 111 / 0.45);
+  --success: #0f8a5f;
+  --warning: #b26b00;
+  --danger: #c93a2e;
+  --glow: rgb(11 122 111 / 0.12);
   --radius: 0.875rem;
 }
 
 .dark {
-  --background: oklch(0.145 0.008 275);
-  --foreground: oklch(0.96 0.004 270);
-  --card: oklch(0.185 0.01 275);
+  /* Raven Sheen: dark (default) */
+  --background: #0b0d12;
+  --foreground: #e8ebf2;
+  --card: #12151c;
   --card-foreground: var(--foreground);
-  --muted: oklch(0.225 0.011 275);
-  --muted-foreground: oklch(0.68 0.016 270);
-  --border: oklch(0.28 0.012 275);
-  --input: oklch(0.32 0.014 275);
-  --accent: oklch(0.68 0.19 280);
-  --accent-foreground: oklch(0.14 0.01 275);
-  --accent-soft: oklch(0.68 0.19 280 / 0.14);
-  --ring: oklch(0.68 0.19 280 / 0.5);
-  --success: oklch(0.72 0.15 158);
-  --warning: oklch(0.8 0.14 75);
-  --danger: oklch(0.68 0.19 25);
-  --glow: oklch(0.68 0.19 280 / 0.16);
+  --muted: #191d26;
+  --muted-foreground: #8b93a7;
+  --border: #262b36;
+  --input: #2f3542;
+  --accent: #2dd4bf;
+  --accent-foreground: #062a26;
+  --accent-soft: rgb(45 212 191 / 0.12);
+  --sheen: #8b7cf6;
+  --ring: rgb(45 212 191 / 0.5);
+  --success: #34d399;
+  --warning: #f5a524;
+  --danger: #f2685c;
+  --glow: rgb(45 212 191 / 0.14);
 }
 
 @theme inline {
@@ -53,6 +57,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-soft: var(--accent-soft);
+  --color-sheen: var(--sheen);
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -95,8 +100,9 @@
 .backdrop {
   background-image:
     radial-gradient(60rem 30rem at 50% -10%, var(--glow), transparent 70%),
+    radial-gradient(40rem 24rem at 85% 0%, color-mix(in srgb, var(--sheen) 10%, transparent), transparent 70%),
     radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--foreground) 7%, transparent) 1px, transparent 0);
-  background-size: auto, 22px 22px;
+  background-size: auto, auto, 22px 22px;
 }
 
 @media (prefers-reduced-motion: reduce) {
