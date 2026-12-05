@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useReducedMotion } from "motion/react";
 import { Bird, type BirdMood } from "@/components/bird/bird";
+import { RavenMark } from "@/components/brand/raven-mark";
 import { startRun } from "@/data/runs";
 import type { ToolId } from "@/lib/events";
 import type { RunRequest } from "@/lib/run-request";
@@ -47,7 +48,8 @@ function smoothPath(p: Pt[]) {
 }
 
 /**
- * The landing stage: perched bird, the AI constellation, and the prompt bar.
+ * The landing stage: the still raven mark (the header logo, scaled up), the AI constellation, and the prompt bar.
+ * The mark is the start of the scroll journey (see raven-journey.tsx), which twists it into a real raven.
  * On launch the bird spreads its wings and flies a glowing route through every AI node, then the workspace opens.
  * The flight is presentation only; the run itself is started through the data seam before it begins.
  */
@@ -59,7 +61,7 @@ export function HeroStage({ template }: { template?: Template }) {
   const flyerRef = React.useRef<HTMLDivElement>(null);
   const trailRef = React.useRef<SVGPathElement>(null);
 
-  const [mood, setMood] = React.useState<BirdMood>("idle");
+  const [mood, setMood] = React.useState<BirdMood>("spread");
   const [launching, setLaunching] = React.useState(false);
   const [flight, setFlight] = React.useState<{ d: string; pts: Pt[]; runId: string } | null>(null);
   const [lit, setLit] = React.useState<number>(-1);
@@ -132,11 +134,6 @@ export function HeroStage({ template }: { template?: Template }) {
       a2.cancel();
     };
   }, [courier, reduce]);
-
-  // Little life before launch: the bird ponders while you type.
-  const onTyping = React.useCallback(() => {
-    setMood((m) => (m === "idle" ? "planning" : m));
-  }, []);
 
   function launch(req: RunRequest) {
     const runId = startRun(req);
@@ -315,8 +312,11 @@ export function HeroStage({ template }: { template?: Template }) {
         </>
       )}
 
-      <div ref={perchRef} className={cn("relative transition-opacity duration-200", flight && "opacity-0")}>
-        <Bird mood={mood} size={290} perch />
+      {/* The hero bird is the logo mark itself, standing still. The scroll journey fades it via data-raven-origin. */}
+      <div ref={perchRef} className={cn("relative mt-6 transition-opacity duration-200", flight && "opacity-0")}>
+        <div data-raven-origin>
+          <RavenMark size={290} title="The Corvane raven" />
+        </div>
       </div>
 
       <h1 className="mt-4 max-w-3xl text-center text-[clamp(2.4rem,6vw,4.6rem)] font-medium leading-[1.02] tracking-[-0.045em]">
@@ -329,7 +329,7 @@ export function HeroStage({ template }: { template?: Template }) {
         and keeps them talking until it&apos;s built, tested and ready.
       </p>
 
-      <div className="mt-10 w-full max-w-2xl" onInput={onTyping}>
+      <div className="mt-10 w-full max-w-2xl">
         <PromptBar template={template} onLaunch={launch} launching={launching} />
       </div>
       <p className="mt-2 hidden text-center text-xs text-muted-foreground/70 md:block">Tap any AI around the bird to preview what Corvane sends it.</p>

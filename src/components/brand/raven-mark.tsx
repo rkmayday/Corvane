@@ -6,16 +6,15 @@ import "./raven-mark.css";
 /**
  * The Corvane mark: the living bird's own silhouette, standing still. Black, with an iridescent rim light
  * (violet to ice to teal) on its upper edges, one catchlight for an eye, and a frost glint that twinkles now and then.
+ * It is drawn the same at every size (the header mark scaled up is the hero bird), with a smooth throat (no hackles).
  * Static SVG + one CSS animation, so it's cheap anywhere.
  */
-const PARTS = [PATHS.tail, PATHS.body, PATHS.thigh, PATHS.coverts, PATHS.hackles, PATHS.head, PATHS.beakLower, PATHS.beakUpper, ...PRIMARIES.slice(3).map((f) => f.shape)];
+const PARTS = [PATHS.tail, PATHS.body, PATHS.thigh, PATHS.coverts, PATHS.head, PATHS.beakLower, PATHS.beakUpper, ...PRIMARIES.slice(3).map((f) => f.shape)];
 const VB = { x: 14, y: 52, w: 242, h: 150 };
 
 export function RavenMark({ size = 28, className, title = "Corvane" }: { size?: number; className?: string; title?: string }) {
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const rim = `${uid}-rim`;
-  // Small marks need more edge light to hold their shape on a dark header.
-  const small = size < 56;
   return (
     <svg
       viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
@@ -29,12 +28,12 @@ export function RavenMark({ size = 28, className, title = "Corvane" }: { size?: 
         <linearGradient id={rim} x1="236" y1="40" x2="110" y2="200" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#a5a8ff" stopOpacity="0.95" />
           <stop offset="0.22" stopColor="#e6f6ff" stopOpacity="1" />
-          <stop offset="0.42" stopColor="#7fd9cc" stopOpacity={small ? 0.85 : 0.6} />
-          <stop offset={small ? 0.95 : 0.6} stopColor="#7fd9cc" stopOpacity={small ? 0.35 : 0} />
+          <stop offset="0.42" stopColor="#7fd9cc" stopOpacity="0.85" />
+          <stop offset="0.95" stopColor="#7fd9cc" stopOpacity="0.35" />
         </linearGradient>
       </defs>
       {/* Rim pass behind: only the outer half of each stroke shows past the silhouette. */}
-      <g fill="none" stroke={`url(#${rim})`} strokeWidth={small ? 11 : 5} strokeLinejoin="round" strokeLinecap="round">
+      <g fill="none" stroke={`url(#${rim})`} strokeWidth="11" strokeLinejoin="round" strokeLinecap="round">
         {PARTS.map((d, i) => (
           <path key={i} d={d} />
         ))}
@@ -50,7 +49,7 @@ export function RavenMark({ size = 28, className, title = "Corvane" }: { size?: 
         <path d={PATHS.legNear} />
         <path d={PATHS.legFar} />
       </g>
-      <circle cx={EYE.x} cy={EYE.y} r={small ? 5 : 3.2} fill="#e6f6ff" />
+      <circle cx={EYE.x} cy={EYE.y} r="5" fill="#e6f6ff" />
       <path className="raven-mark-glint" d="M186 48L187.6 56.4L196 58L187.6 59.6L186 68L184.4 59.6L176 58L184.4 56.4Z" fill="#f2faff" />
     </svg>
   );

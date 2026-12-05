@@ -85,7 +85,7 @@ export function SiteFooter() {
     <footer className="border-t border-white/[0.06]">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-[1.4fr_1fr_1fr_1.4fr] md:px-6">
         <div>
-          <Logo />
+          <Logo ravenHome />
           <p className="mt-4 max-w-xs px-2 text-sm leading-relaxed text-muted-foreground">
             One goal in. Corvane plans it, routes each piece to the right AI, and talks it through until it ships.
           </p>
@@ -97,6 +97,11 @@ export function SiteFooter() {
       <div className="border-t border-border">
         <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground md:px-6">
           © {new Date().getFullYear()} Corvane. You own 100% of the code Corvane builds for you.
+          <span className="mt-1 block text-muted-foreground/60">
+            Raven photos: Bengt Nyman (
+            <a href="https://creativecommons.org/licenses/by/2.0/" className="underline-offset-2 hover:underline">CC BY 2.0</a>
+            ), USFWS (public domain), Saiquaticlifeform (CC0), via Wikimedia Commons.
+          </span>
         </p>
       </div>
     </footer>

@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { HeroStage } from "@/components/site/hero-stage";
+import { RavenJourney } from "@/components/journey/raven-journey";
+import { RavenPerch } from "@/components/journey/raven-perch";
 import { findTemplate } from "@/lib/templates";
+import { cn } from "@/lib/utils";
 
 const STEPS = [
   {
@@ -31,20 +34,29 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         <HeroStage template={template} />
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-28 md:px-6">
+      {/* The raven lands beside each step as you scroll (RavenJourney); steps alternate sides so it swoops across. */}
+      <section className="mx-auto max-w-6xl px-4 pt-24 md:px-6">
         <p className="eyebrow">How a build moves</p>
-        <ol className="mt-10 grid gap-x-12 gap-y-14 md:grid-cols-3">
-          {STEPS.map((s) => (
-            <li key={s.n} className="border-t border-border pt-6">
-              <span className="font-mono text-xs text-muted-foreground">{s.n}</span>
-              <h2 className="mt-4 text-2xl font-medium">{s.title}</h2>
-              <p className="mt-3 max-w-sm leading-relaxed text-muted-foreground">{s.text}</p>
-            </li>
-          ))}
+        <ol className="mt-4">
+          {STEPS.map((s, i) => {
+            const flip = i % 2 === 1;
+            return (
+              <li key={s.n} className="grid items-center gap-8 py-12 md:min-h-[64vh] md:grid-cols-2 md:gap-16">
+                <div className={cn("border-t border-border pt-6", flip && "md:order-2")}>
+                  <span className="font-mono text-xs text-muted-foreground">{s.n}</span>
+                  <h2 className="mt-4 text-3xl font-medium tracking-[-0.03em] md:text-4xl">{s.title}</h2>
+                  <p className="mt-3 max-w-md leading-relaxed text-muted-foreground">{s.text}</p>
+                </div>
+                <RavenPerch face={flip ? "right" : "left"} className={cn("justify-self-center", flip && "md:order-1")} />
+              </li>
+            );
+          })}
         </ol>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 pb-32 md:px-6">
+      <section className="relative mx-auto max-w-6xl px-4 pb-32 pt-48 md:px-6 md:pt-64">
+        {/* The raven's last perch: the top edge of the workspace card, above "Start from a template". */}
+        <RavenPerch face="left" ledge={false} className="absolute bottom-auto right-8 top-8 md:right-16 md:top-4" />
         <div className="glass lit overflow-hidden rounded-[28px] p-8 md:p-14">
           <div className="grid items-end gap-10 md:grid-cols-[1.2fr_1fr]">
             <div>
@@ -64,6 +76,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
           <WorkspaceSketch />
         </div>
       </section>
+
+      <RavenJourney />
     </>
   );
 }
