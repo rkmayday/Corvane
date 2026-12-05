@@ -9,6 +9,8 @@ export const TOOLS: Record<ToolId, { label: string; short: string; color: string
   lovable: { label: "Lovable", short: "LV", color: "#34d399", kind: "App builder" },
   base44: { label: "Base44", short: "B4", color: "#10b981", kind: "App builder" },
   figma: { label: "Figma", short: "FG", color: "#f5a524", kind: "Design" },
+  cursor: { label: "Cursor", short: "CU", color: "#d4d4d8", kind: "AI code editor" },
+  windsurf: { label: "Windsurf", short: "WS", color: "#5eead4", kind: "AI code editor" },
   qa: { label: "QA gate", short: "QA", color: "#94a3b8", kind: "Sandbox runner" },
 };
 

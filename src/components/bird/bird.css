@@ -48,6 +48,17 @@
   92% { transform: rotate(1.5deg); }
 }
 
+/* ---------- listening: attentive. Head up and forward, still, the odd quick re-focus. ---------- */
+.bird[data-mood="listening"] [data-part="head-mood"] { animation: bird-attend 2.8s cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+.bird[data-mood="listening"] [data-part="lid"] { animation: none; }
+.bird[data-mood="listening"] [data-part="body"] { animation-duration: 3.2s; }
+@keyframes bird-attend {
+  0%, 100% { transform: rotate(-6deg) translate(1.5px, -2px); }
+  46% { transform: rotate(-6deg) translate(1.5px, -2px); }
+  50% { transform: rotate(-11deg) translate(2px, -2.5px); }
+  56%, 92% { transform: rotate(-4deg) translate(1px, -1.5px); }
+}
+
 /* ---------- planning: head tilts, thinking ---------- */
 .bird[data-mood="planning"] [data-part="head-mood"] { animation: bird-ponder 3.4s cubic-bezier(0.45, 0, 0.2, 1) infinite; }
 @keyframes bird-ponder {
@@ -76,7 +87,8 @@
 .bird[data-mood="alert"] [data-part="body"] { animation: bird-puff 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 .bird[data-mood="alert"] [data-part="arm"] { animation: none; transform: rotate(16deg); transition-duration: 140ms; }
 .bird[data-mood="alert"] [data-part="feather"] { transform: rotate(calc(var(--fan) * 0.25deg)); transition-duration: 140ms; }
-.bird[data-mood="alert"] .bird-eye-ring { stroke: var(--warning); stroke-opacity: 1; }
+.bird[data-mood="alert"] .bird-eye-ring { fill: var(--warning); opacity: 1; }
+.bird .bird-eye-ring { transition: fill 150ms; }
 @keyframes bird-jolt {
   0% { transform: rotate(0deg); }
   25% { transform: rotate(12deg) translateX(-4px); }

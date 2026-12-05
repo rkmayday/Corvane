@@ -17,17 +17,22 @@ function featherStyle(f: Feather) {
   } as React.CSSProperties;
 }
 
-export type BirdMood = "idle" | "planning" | "negotiating" | "alert" | "perched" | "flying" | "spread";
+export type BirdMood = "idle" | "listening" | "planning" | "negotiating" | "alert" | "perched" | "flying" | "spread";
+
+const INK = "#040506";
 
 /**
- * The living Corvane raven. Pure view: it takes a `mood`, reads the shared pointer, and owns no app state.
+ * The living Corvane raven, drawn as a silhouette.
  *
- * - Head turn, eye gaze, body lean and the metallic light run in one requestAnimationFrame loop that writes SVG
- *   attributes directly (no React renders). It pauses off-screen and in hidden tabs. With no pointer around,
- *   the gaze wanders on its own so the bird never looks frozen.
- * - Mood animations (breathing, pondering, fluttering, jolting, perching, flying) are CSS keyframes on
- *   transform/opacity only, on inner groups, so they layer cleanly over tracking.
- * - Reduced motion: a still, lit bird.
+ * Two passes of the same rig: a rim-light pass (wide strokes behind) and a solid black pass on top. Only the outer
+ * edge of the rim survives, so the silhouette stays pure while its edges catch an iridescent light that turns to
+ * face the pointer, with a faint metallic sheen across the body.
+ *
+ * Pure view: takes a `mood`, reads the shared pointer, owns no app state.
+ * - Head turn, eye glint, body lean and light run in one rAF loop writing SVG attributes (no React renders); it
+ *   pauses off-screen and in hidden tabs. With no pointer nearby, the gaze wanders on its own.
+ * - Moods are CSS keyframes on transform/opacity (bird.css). Both passes share them, so they stay in lockstep.
+ * - Reduced motion: a still, lit silhouette.
  */
 export function Bird({
   mood = "idle",
@@ -48,12 +53,10 @@ export function Bird({
 }) {
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const svgRef = React.useRef<SVGSVGElement>(null);
-  const headRef = React.useRef<SVGGElement>(null);
-  const bodyLeanRef = React.useRef<SVGGElement>(null);
-  const pupilRef = React.useRef<SVGGElement>(null);
-  const metalRef = React.useRef<SVGLinearGradientElement>(null);
-  const irisRef = React.useRef<SVGLinearGradientElement>(null);
-  const shineRef = React.useRef<SVGPathElement>(null);
+  const heads = React.useRef<(SVGGElement | null)[]>([]);
+  const leans = React.useRef<(SVGGElement | null)[]>([]);
+  const glintRef = React.useRef<SVGGElement>(null);
+  const lightRefs = React.useRef<(SVGLinearGradientElement | null)[]>([]);
   const moodRef = React.useRef(mood);
   moodRef.current = mood;
 
@@ -96,7 +99,7 @@ export function Bird({
       const cy = rect.top + CENTER.y * scale;
 
       const m = moodRef.current;
-      const calm = m === "perched" ? 0.35 : m === "flying" || m === "spread" ? 0 : 1;
+      const calm = m === "perched" ? 0.35 : m === "flying" || m === "spread" ? 0 : m === "listening" ? 1.15 : 1;
       let targetHead: number;
       let tx: number;
       let ty: number;
@@ -111,13 +114,13 @@ export function Bird({
         const dist = Math.hypot(dx, dy) || 1;
         tx = (dx / dist) * 1.3 * (calm || 0.4);
         ty = (dy / dist) * 1.3 * (calm || 0.4);
-        targetLight = (Math.atan2(pointer.y - cy, pointer.x - cx) * 180) / Math.PI + 90;
+        targetLight = (Math.atan2(pointer.y - cy, pointer.x - cx) * 180) / Math.PI;
       } else {
-        // Nobody around: glance about, slowly, with the light drifting.
+        // Nobody around: glance about, slowly, with the light drifting overhead.
         targetHead = (Math.sin(t * 0.37) * 7 + Math.sin(t * 0.91) * 3) * calm;
         tx = Math.sin(t * 0.53) * 0.9;
         ty = Math.cos(t * 0.41) * 0.6;
-        targetLight = 135 + Math.sin(t * 0.2) * 40;
+        targetLight = -60 + Math.sin(t * 0.2) * 50;
       }
       if (m === "planning") ty -= 1;
 
@@ -129,13 +132,15 @@ export function Bird({
       const dl = ((targetLight - light + 540) % 360) - 180;
       light += dl * (1 - Math.exp(-dt * 4));
 
-      headRef.current?.setAttribute("transform", `rotate(${head.toFixed(2)} ${NECK.x} ${NECK.y})`);
-      bodyLeanRef.current?.setAttribute("transform", `rotate(${lean.toFixed(2)} 132 168)`);
-      pupilRef.current?.setAttribute("transform", `translate(${gx.toFixed(2)} ${gy.toFixed(2)})`);
-      metalRef.current?.setAttribute("gradientTransform", `rotate(${light.toFixed(1)} ${CENTER.x} ${CENTER.y})`);
-      irisRef.current?.setAttribute("gradientTransform", `rotate(${(-light * 0.6).toFixed(1)} ${CENTER.x} ${CENTER.y})`);
-      const rad = ((light - 90) * Math.PI) / 180;
-      shineRef.current?.setAttribute("transform", `translate(${(Math.cos(rad) * 5).toFixed(2)} ${(Math.sin(rad) * 4).toFixed(2)})`);
+      const headT = `rotate(${head.toFixed(2)} ${NECK.x} ${NECK.y})`;
+      const leanT = `rotate(${lean.toFixed(2)} 132 168)`;
+      for (const h of heads.current) h?.setAttribute("transform", headT);
+      for (const l of leans.current) l?.setAttribute("transform", leanT);
+      glintRef.current?.setAttribute("transform", `translate(${gx.toFixed(2)} ${gy.toFixed(2)})`);
+      // The rim gradient's bright end points at the light; the sheen drifts the other way for depth.
+      const lt = `rotate(${light.toFixed(1)} ${CENTER.x} ${CENTER.y})`;
+      lightRefs.current[0]?.setAttribute("gradientTransform", lt);
+      lightRefs.current[1]?.setAttribute("gradientTransform", `rotate(${(light + 180).toFixed(1)} ${CENTER.x} ${CENTER.y})`);
 
       if (visible && document.visibilityState === "visible") frame = requestAnimationFrame(tick);
     };
@@ -161,7 +166,79 @@ export function Bird({
 
   const id = (s: string) => `${uid}-${s}`;
   const url = (s: string) => `url(#${id(s)})`;
-  const screen = { mixBlendMode: "screen" } as const;
+
+  /** One copy of the rig. `rim` draws wide light strokes; `ink` draws the solid silhouette. */
+  const rig = (pass: "rim" | "ink", n: number) => {
+    const rim = pass === "rim";
+    const fill = rim ? "none" : INK;
+    const stroke = rim ? url("rim") : "none";
+    const sw = rim ? 3.2 : 0;
+    const shape = (d: string, extra?: React.SVGProps<SVGPathElement>) => <path d={d} fill={fill} stroke={stroke} strokeWidth={sw} strokeLinejoin="round" {...extra} />;
+    const line = (d: string, w: number) => (
+      <path d={d} fill="none" stroke={rim ? url("rim") : INK} strokeWidth={rim ? w + 2.4 : w} strokeLinecap="round" strokeLinejoin="round" />
+    );
+
+    return (
+      <g ref={(el) => void (leans.current[n] = el)}>
+        <g data-part="pose">
+          <g transform="translate(-9 -7)">
+            <g data-part="far-arm">
+              {PRIMARIES.slice(2).map((f) => (
+                <g key={f.i} data-part="far-feather" style={featherStyle(f)}>
+                  {shape(f.shape, rim ? { strokeOpacity: 0.45 } : undefined)}
+                </g>
+              ))}
+            </g>
+          </g>
+
+          <g data-part="tail">{shape(PATHS.tail)}</g>
+
+          <g data-part="legs">
+            {line(PATHS.legFar, 3)}
+            {line(PATHS.legNear, 3)}
+          </g>
+
+          <g data-part="body">
+            {shape(PATHS.body)}
+            {shape(PATHS.thigh)}
+            {!rim && <path d={PATHS.body} fill={url("sheen")} style={{ mixBlendMode: "screen" }} />}
+          </g>
+
+          <g data-part="arm">
+            {PRIMARIES.map((f) => (
+              <g key={f.i} data-part="feather" style={featherStyle(f)}>
+                {shape(f.shape)}
+                {!rim && <path d={f.shape} fill={url("sheen")} opacity="0.7" style={{ mixBlendMode: "screen" }} />}
+              </g>
+            ))}
+            {shape(PATHS.coverts)}
+            {!rim && <path d={PATHS.coverts} fill={url("sheen")} style={{ mixBlendMode: "screen" }} />}
+          </g>
+
+          <g ref={(el) => void (heads.current[n] = el)}>
+            <g data-part="head-mood">
+              <g data-part="hackles">{shape(PATHS.hackles)}</g>
+              {shape(PATHS.head)}
+              {shape(PATHS.beakLower)}
+              {shape(PATHS.beakUpper)}
+              {!rim && (
+                <>
+                  <path d={PATHS.head} fill={url("sheen")} style={{ mixBlendMode: "screen" }} />
+                  {/* A single catchlight is all a silhouette needs to feel alive and to show where it's looking. */}
+                  <g ref={glintRef}>
+                    <circle className="bird-eye-ring" cx={EYE.x} cy={EYE.y} r="2.1" fill="#dff4ff" opacity="0.92" />
+                  </g>
+                  <g data-part="lid">
+                    <ellipse cx={EYE.x} cy={EYE.y - 0.4} rx="3.4" ry="3.4" fill={INK} />
+                  </g>
+                </>
+              )}
+            </g>
+          </g>
+        </g>
+      </g>
+    );
+  };
 
   return (
     <svg
@@ -175,130 +252,53 @@ export function Bird({
       aria-label={title}
     >
       <defs>
-        {/* Icy black: blue-black overall, with one narrow frosted band that turns toward the light. */}
-        <linearGradient ref={metalRef} id={id("metal")} gradientUnits="userSpaceOnUse" x1="30" y1="50" x2="250" y2="190" gradientTransform={`rotate(135 ${CENTER.x} ${CENTER.y})`}>
-          <stop offset="0" stopColor="#04060a" />
-          <stop offset="0.32" stopColor="#0d1219" />
-          <stop offset="0.45" stopColor="#1f2b39" />
-          <stop offset="0.505" stopColor="#93b9d8" />
-          <stop offset="0.52" stopColor="#e6f5ff" />
-          <stop offset="0.545" stopColor="#36495c" />
-          <stop offset="0.66" stopColor="#0c1118" />
-          <stop offset="1" stopColor="#04060a" />
+        {/* Rim light: dark on the far side, iridescent teal-ice-violet where it faces the light. */}
+        <linearGradient
+          ref={(el) => void (lightRefs.current[0] = el)}
+          id={id("rim")}
+          gradientUnits="userSpaceOnUse"
+          x1="40"
+          y1="120"
+          x2="240"
+          y2="120"
+          gradientTransform={`rotate(-60 ${CENTER.x} ${CENTER.y})`}
+        >
+          <stop offset="0" stopColor="#9fd8ff" stopOpacity="0" />
+          <stop offset="0.45" stopColor="#7fd9cc" stopOpacity="0.05" />
+          <stop offset="0.68" stopColor="#7fd9cc" stopOpacity="0.55" />
+          <stop offset="0.84" stopColor="#e6f6ff" stopOpacity="0.95" />
+          <stop offset="1" stopColor="#a5a8ff" stopOpacity="0.85" />
         </linearGradient>
-        {/* Raven iridescence: blue-violet on the back and wing, very faint. */}
-        <linearGradient ref={irisRef} id={id("iris")} gradientUnits="userSpaceOnUse" x1="60" y1="60" x2="220" y2="170">
-          <stop offset="0" stopColor="#bfe3ff" stopOpacity="0" />
-          <stop offset="0.42" stopColor="#bfe3ff" stopOpacity="0.14" />
-          <stop offset="0.62" stopColor="#8ea0ff" stopOpacity="0.1" />
-          <stop offset="1" stopColor="#8ea0ff" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id={id("wing")} gradientUnits="userSpaceOnUse" x1="40" y1="160" x2="160" y2="80">
-          <stop offset="0" stopColor="#05070a" />
-          <stop offset="0.65" stopColor="#141b24" />
-          <stop offset="1" stopColor="#273445" />
-        </linearGradient>
-        <linearGradient id={id("rim")} gradientUnits="userSpaceOnUse" x1="94" y1="112" x2="209" y2="62">
-          <stop offset="0" stopColor="#d8efff" stopOpacity="0" />
-          <stop offset="0.6" stopColor="#d8efff" stopOpacity="0.4" />
-          <stop offset="1" stopColor="#eef8ff" stopOpacity="0.8" />
-        </linearGradient>
-        <linearGradient id={id("beak")} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2a2e35" />
-          <stop offset="1" stopColor="#08090b" />
+        {/* Faint metallic sheen across the silhouette, so the black has depth. */}
+        <linearGradient
+          ref={(el) => void (lightRefs.current[1] = el)}
+          id={id("sheen")}
+          gradientUnits="userSpaceOnUse"
+          x1="40"
+          y1="120"
+          x2="240"
+          y2="120"
+          gradientTransform={`rotate(120 ${CENTER.x} ${CENTER.y})`}
+        >
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="0.25" stopColor="#8ea0ff" stopOpacity="0.07" />
+          <stop offset="0.32" stopColor="#bfe3ff" stopOpacity="0.13" />
+          <stop offset="0.4" stopColor="#7fd9cc" stopOpacity="0.05" />
+          <stop offset="0.6" stopColor="#ffffff" stopOpacity="0" />
         </linearGradient>
         <linearGradient id={id("branch")} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3a3632" />
-          <stop offset="1" stopColor="#141210" />
+          <stop offset="0" stopColor="#24272c" />
+          <stop offset="1" stopColor="#060708" />
         </linearGradient>
-        <radialGradient id={id("eye")} cx="0.4" cy="0.38" r="0.7">
-          <stop offset="0" stopColor="#3b2a1e" />
-          <stop offset="0.7" stopColor="#1a120c" />
-          <stop offset="1" stopColor="#050403" />
-        </radialGradient>
-        <clipPath id={id("bodyclip")}>
-          <path d={PATHS.body} />
-        </clipPath>
       </defs>
 
       <g data-part="perch" opacity={perch ? 1 : 0}>
         <path d={PATHS.perch} stroke={url("branch")} strokeWidth="6" strokeLinecap="round" fill="none" />
-        <path d={PATHS.perch} stroke="#fff" strokeOpacity="0.06" strokeWidth="1" strokeLinecap="round" fill="none" transform="translate(0 -2)" />
+        <path d={PATHS.perch} stroke={url("rim")} strokeOpacity="0.5" strokeWidth="1" strokeLinecap="round" fill="none" transform="translate(0 -2.5)" />
       </g>
 
-      <g ref={bodyLeanRef}>
-        <g data-part="pose">
-          {/* Far wing: same arm-and-feathers rig, darker and offset, behind the body. */}
-          <g transform="translate(-9 -7)">
-            <g data-part="far-arm">
-              {PRIMARIES.slice(2).map((f) => (
-                <g key={f.i} data-part="far-feather" style={featherStyle(f)}>
-                  <path d={f.shape} fill="#0b0c0f" stroke="#1d2026" strokeWidth="0.8" />
-                </g>
-              ))}
-            </g>
-          </g>
-
-          <g data-part="tail">
-            <path d={PATHS.tail} fill={url("metal")} />
-            <path d={PATHS.tail} fill={url("iris")} style={screen} />
-            <path d={PATHS.tailLines} stroke="#000" strokeOpacity="0.45" strokeWidth="1" fill="none" />
-          </g>
-
-          <g data-part="legs">
-            <path d={PATHS.legFar} stroke="#1d2026" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-            <path d={PATHS.legNear} stroke="#3a4049" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          </g>
-
-          <g data-part="body">
-            <path d={PATHS.body} fill={url("metal")} />
-            <path d={PATHS.body} fill={url("iris")} style={screen} />
-            <path d={PATHS.belly} stroke="#000" strokeOpacity="0.35" strokeWidth="1.2" fill="none" />
-            <g clipPath={url("bodyclip")}>
-              <path ref={shineRef} d={PATHS.highlight} stroke="#fff" strokeOpacity="0.28" strokeWidth="6" strokeLinecap="round" fill="none" style={{ filter: "blur(3.5px)" }} />
-            </g>
-            <path d={PATHS.thigh} fill={url("wing")} opacity="0.9" />
-          </g>
-
-          {/* Near wing: the arm rotates at the shoulder; each feather fans around its own root. */}
-          <g data-part="arm">
-            {PRIMARIES.map((f) => (
-              <g key={f.i} data-part="feather" style={featherStyle(f)}>
-                <path d={f.shape} fill={url("wing")} stroke={url("metal")} strokeWidth="1" />
-                <path d={f.shaft} stroke="#fff" strokeOpacity="0.09" strokeWidth="0.7" />
-              </g>
-            ))}
-            <path d={PATHS.coverts} fill={url("wing")} />
-            <path d={PATHS.coverts} fill={url("metal")} opacity="0.5" />
-            <path d={PATHS.coverts} fill={url("iris")} style={screen} />
-          </g>
-
-          <path d={PATHS.rim} stroke={url("rim")} strokeWidth="1.1" strokeLinecap="round" fill="none" />
-
-          {/* Head: outer group follows the cursor (rAF); inner group carries the mood animation. */}
-          <g ref={headRef}>
-            <g data-part="head-mood">
-              <g data-part="hackles">
-                <path d={PATHS.hackles} fill="#0d0f12" stroke={url("metal")} strokeWidth="0.6" />
-              </g>
-              <path d={PATHS.head} fill={url("metal")} />
-              <path d={PATHS.head} fill={url("iris")} style={screen} />
-              <path d={PATHS.beakLower} fill="#08090b" />
-              <path d={PATHS.beakUpper} fill={url("beak")} />
-              <path d={PATHS.culmen} stroke="#fff" strokeOpacity="0.28" strokeWidth="1" fill="none" strokeLinecap="round" />
-              <path d={PATHS.bristles} stroke="#0d0f12" strokeWidth="1.4" strokeLinecap="round" />
-              <circle className="bird-eye-ring" cx={EYE.x} cy={EYE.y} r="4" fill={url("eye")} stroke="#8a909b" strokeOpacity="0.45" strokeWidth="0.8" style={{ transition: "stroke 150ms" }} />
-              <g ref={pupilRef}>
-                <circle cx={EYE.x} cy={EYE.y} r="1.9" fill="#000" />
-                <circle cx={EYE.x - 1.2} cy={EYE.y - 1.4} r="0.85" fill="#fff" opacity="0.95" />
-              </g>
-              <g data-part="lid">
-                <ellipse cx={EYE.x} cy={EYE.y - 0.4} rx="4.8" ry="4.8" fill="#15171b" />
-              </g>
-            </g>
-          </g>
-        </g>
-      </g>
+      {rig("rim", 0)}
+      {rig("ink", 1)}
     </svg>
   );
 }

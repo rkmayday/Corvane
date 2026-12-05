@@ -1,46 +1,57 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { EYE, PATHS, PRIMARIES } from "@/components/bird/geometry";
 import "./raven-mark.css";
 
 /**
- * The Corvane mark: an icy-black, minimalist raven. A few faceted planes like cut ice, a frosted rim on the top
- * edge, an ice-white eye, and a small frost glint that twinkles now and then. Static SVG + one CSS animation,
- * so it is cheap anywhere (header, favicon-size, splash).
+ * The Corvane mark: the living bird's own silhouette, standing still. Black, with an iridescent rim light
+ * (violet to ice to teal) on its upper edges, one catchlight for an eye, and a frost glint that twinkles now and then.
+ * Static SVG + one CSS animation, so it's cheap anywhere.
  */
+const PARTS = [PATHS.tail, PATHS.body, PATHS.thigh, PATHS.coverts, PATHS.hackles, PATHS.head, PATHS.beakLower, PATHS.beakUpper, ...PRIMARIES.slice(3).map((f) => f.shape)];
+const VB = { x: 14, y: 52, w: 242, h: 150 };
+
 export function RavenMark({ size = 28, className, title = "Corvane" }: { size?: number; className?: string; title?: string }) {
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const id = (s: string) => `${uid}-${s}`;
+  const rim = `${uid}-rim`;
+  // Small marks need more edge light to hold their shape on a dark header.
+  const small = size < 56;
   return (
-    <svg viewBox="0 0 64 64" width={size} height={size} className={cn("raven-mark", className)} role="img" aria-label={title}>
+    <svg
+      viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
+      width={size}
+      height={(size * VB.h) / VB.w}
+      className={cn("raven-mark overflow-visible", className)}
+      role="img"
+      aria-label={title}
+    >
       <defs>
-        <linearGradient id={id("rim")} x1="62" y1="16" x2="4" y2="50" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#f2faff" stopOpacity="0.95" />
-          <stop offset="0.55" stopColor="#bfe3ff" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#bfe3ff" stopOpacity="0.05" />
-        </linearGradient>
-        <linearGradient id={id("wing")} x1="44" y1="22" x2="20" y2="44" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#253244" />
-          <stop offset="1" stopColor="#0d131b" />
+        <linearGradient id={rim} x1="236" y1="40" x2="110" y2="200" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#a5a8ff" stopOpacity="0.95" />
+          <stop offset="0.22" stopColor="#e6f6ff" stopOpacity="1" />
+          <stop offset="0.42" stopColor="#7fd9cc" stopOpacity={small ? 0.85 : 0.6} />
+          <stop offset={small ? 0.95 : 0.6} stopColor="#7fd9cc" stopOpacity={small ? 0.35 : 0} />
         </linearGradient>
       </defs>
-
-      {/* Silhouette */}
-      <path d="M4 50L16 40L30 28L42 19L49 14L53 16L62 22L53 23L48 30L46 38L37 45L27 46L14 48Z" fill="#0a0e14" />
-      {/* Facets: head, chest, wing (lightest), beak (darkest) */}
-      <path d="M42 19L49 14L53 16L53 23L48 30L44 26Z" fill="#141c27" />
-      <path d="M48 30L46 38L37 45L44 31Z" fill="#0e141c" />
-      <path d="M17 41L40 23L45 31L28 44Z" fill={`url(#${id("wing")})`} />
-      <path d="M53 16L62 22L53 23Z" fill="#05070a" />
-      {/* Legs */}
-      <path d="M34 45L33 54M38.5 44L39.5 54" stroke="#6f8aa3" strokeWidth="1.1" strokeLinecap="round" />
-      {/* Frosted rim along the top edge, tail to beak */}
-      <path d="M4 50L16 40L30 28L42 19L49 14L53 16L62 22" fill="none" stroke={`url(#${id("rim")})`} strokeWidth="0.9" strokeLinejoin="round" strokeLinecap="round" />
-      {/* Wing edge catching light */}
-      <path d="M17 41L40 23" stroke="#bfe3ff" strokeOpacity="0.28" strokeWidth="0.6" />
-      {/* Eye */}
-      <circle cx="50.4" cy="18.6" r="1.15" fill="#e6f6ff" />
-      {/* Frost glint */}
-      <path className="raven-mark-glint" d="M49 9.5L49.6 12.4L52.5 13L49.6 13.6L49 16.5L48.4 13.6L45.5 13L48.4 12.4Z" fill="#f2faff" />
+      {/* Rim pass behind: only the outer half of each stroke shows past the silhouette. */}
+      <g fill="none" stroke={`url(#${rim})`} strokeWidth={small ? 11 : 5} strokeLinejoin="round" strokeLinecap="round">
+        {PARTS.map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+        <path d={PATHS.legNear} />
+        <path d={PATHS.legFar} />
+      </g>
+      <g fill="#040506">
+        {PARTS.map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+      </g>
+      <g fill="none" stroke="#040506" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d={PATHS.legNear} />
+        <path d={PATHS.legFar} />
+      </g>
+      <circle cx={EYE.x} cy={EYE.y} r={small ? 5 : 3.2} fill="#e6f6ff" />
+      <path className="raven-mark-glint" d="M186 48L187.6 56.4L196 58L187.6 59.6L186 68L184.4 59.6L176 58L184.4 56.4Z" fill="#f2faff" />
     </svg>
   );
 }

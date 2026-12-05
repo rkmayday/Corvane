@@ -15,8 +15,8 @@ export const INTRO_BOOT_SCRIPT = `try{if(!sessionStorage.getItem("${INTRO_KEY}")
 const SIZE = 104;
 
 /**
- * Load intro: the original logo pops up, frost sweeps across it and drains it to icy black, it turns into the
- * minimalist raven, and the raven flies up into the header logo's place. ~2.4s. Click or any key skips it.
+ * Load intro: the original teal logo pops up, twists edge-on in 3D as its colour drains, and comes round the other
+ * side as the black raven silhouette, which then flies into the header logo's place. ~2.6s. Click or key skips.
  */
 export function LogoIntro() {
   const [scope, animate] = useAnimate();
@@ -48,19 +48,27 @@ export function LogoIntro() {
 
     (async () => {
       const ease = [0.16, 1, 0.3, 1] as const;
-      // 1. The original logo pops up.
+      // 1. The original teal logo pops up.
       await animate("[data-old]", { scale: [0.35, 1.06, 1], opacity: [0, 1, 1] }, { duration: 0.6, ease });
       if (cancelled) return;
-      // 2. Frost sweeps across and the colour drains to icy black.
-      animate("[data-frost]", { x: ["-120%", "120%"], opacity: [0, 1, 0] }, { duration: 0.7, ease: "easeInOut" });
-      await animate("[data-old]", { filter: ["saturate(1) brightness(1)", "saturate(0) brightness(0.22)"] }, { duration: 0.55, delay: 0.1 });
+      // 2. It twists: turns edge-on in 3D while the teal drains toward black.
+      animate("[data-frost]", { x: ["-120%", "120%"], opacity: [0, 1, 0] }, { duration: 0.55, ease: "easeInOut" });
+      await animate(
+        "[data-old]",
+        { rotateY: [0, 90], rotateZ: [0, -14], scale: [1, 0.9], filter: ["saturate(1) brightness(1)", "saturate(0.2) brightness(0.35)"] },
+        { duration: 0.55, ease: [0.55, 0, 0.75, 0.2] },
+      );
       if (cancelled) return;
-      // 3. It turns into the minimalist raven.
-      animate("[data-old]", { opacity: 0, scale: 0.92, filter: "saturate(0) brightness(0.1) blur(6px)" }, { duration: 0.4 });
-      await animate("[data-new]", { opacity: [0, 1], scale: [1.12, 1], filter: ["blur(8px)", "blur(0px)"] }, { duration: 0.5, ease });
+      // 3. ...and comes round the other side as the black silhouette.
+      animate("[data-old]", { opacity: 0 }, { duration: 0.01 });
+      await animate(
+        "[data-new]",
+        { opacity: [0, 1], rotateY: [-90, 0], rotateZ: [14, 0], scale: [0.9, 1.04, 1] },
+        { duration: 0.7, ease: [0.2, 0.9, 0.3, 1] },
+      );
       if (cancelled) return;
-      await new Promise((r) => setTimeout(r, 220));
-      // 4. The raven flies to the header logo and the curtain lifts.
+      await new Promise((r) => setTimeout(r, 260));
+      // 4. The silhouette flies to the header logo and the curtain lifts.
       const target = document.querySelector<HTMLElement>("[data-logo-mark]");
       const from = (scope.current as HTMLElement).querySelector<HTMLElement>("[data-new]");
       animate(scope.current, { backgroundColor: "rgba(6,7,8,0)" }, { duration: 0.6, ease: "easeOut" });
@@ -90,8 +98,8 @@ export function LogoIntro() {
 
   return (
     <div ref={scope} className="intro-overlay fixed inset-0 z-[100] place-items-center bg-[#060708]" aria-hidden>
-      <div className="relative grid place-items-center" style={{ width: SIZE, height: SIZE }}>
-        <motion.div data-old className="relative overflow-hidden rounded-[22%]" style={{ opacity: 0 }}>
+      <div className="relative grid place-items-center [perspective:700px]" style={{ width: SIZE, height: SIZE }}>
+        <motion.div data-old className="relative overflow-hidden rounded-[22%] [backface-visibility:hidden]" style={{ opacity: 0 }}>
           <OriginalLogo size={SIZE} />
           <span
             data-frost
@@ -99,8 +107,8 @@ export function LogoIntro() {
             style={{ opacity: 0 }}
           />
         </motion.div>
-        <motion.div data-new className="absolute inset-0 grid place-items-center" style={{ opacity: 0 }}>
-          <RavenMark size={SIZE} />
+        <motion.div data-new className="absolute inset-0 grid place-items-center [backface-visibility:hidden]" style={{ opacity: 0 }}>
+          <RavenMark size={SIZE * 1.25} />
         </motion.div>
       </div>
     </div>

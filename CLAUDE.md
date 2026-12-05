@@ -16,12 +16,16 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
 - Look: "Obsidian". Dark obsidian ground, frosted glass (`.glass`), pointer light (`.lit`, body::before), crisp Geist
   type, brushed-metal primary controls, teal (`accent`) only for live/active state. Avoid generic AI-site tropes:
   gradient headline text, glow blobs, dot grids, neon accents, emoji.
-- Brand: the icy-black minimalist raven (`src/components/brand/raven-mark.tsx`) is the logo. On the first load of a
-  session, `LogoIntro` shows the original gradient logo popping up, frosting over and turning into the raven, which
-  flies into the header. It's switched on before paint by an inline script; skipped for reduced motion; click skips.
-- The living bird (`src/components/bird/`) is the hero centerpiece, icy black. Wing rig = arm rotating at the
-  shoulder + feathers fanning around their own roots. Moods: idle, planning, negotiating, alert, perched, spread,
-  flying. Labs: `/bird-lab`, `/bird-lab/sheet`.
+- Brand: the raven silhouette mark (`src/components/brand/raven-mark.tsx`) is the logo. On the first load of a
+  session, `LogoIntro` pops up the original teal logo, twists it edge-on in 3D and brings it round as the black
+  silhouette, which flies into the header. It's switched on before paint by an inline script; skipped for reduced motion; click skips.
+- The living bird (`src/components/bird/`) is the hero centerpiece: a black silhouette drawn in two passes (rim-light
+  strokes behind, solid ink on top) so only edges facing the pointer catch an iridescent light. Wing rig = arm
+  rotating at the shoulder + feathers fanning around their own roots. Moods: idle, listening, planning, negotiating,
+  alert, perched, spread, flying. Labs: `/bird-lab`, `/bird-lab/sheet`. The logo mark is the same silhouette, still.
+- Home routing preview: tapping an AI node sends a messenger bird along a comet-trail path carrying that tool's packet.
+- Depth: fixed grain layer (body::after), vignette, optical `.glass` (lit edge via masked ::before, layered shadows).
+- Audit of the site against Rex's brief: `docs/AUDIT.md` (lists what's next).
 - Interactive backgrounds (`src/components/backgrounds/`): canvas scenes frost, aurora, ripple, feathers behind
   `<InteractiveBackground scene=… />`. Frost is behind the landing hero. Lab: `/backgrounds-lab`.
 

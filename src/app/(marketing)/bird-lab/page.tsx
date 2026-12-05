@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 const MOODS: { id: BirdMood; label: string; note: string }[] = [
   { id: "idle", label: "Idle", note: "Breathes, ruffles, blinks, follows your cursor" },
+  { id: "listening", label: "Listening", note: "Attentive: head up and forward, eyes wide" },
   { id: "planning", label: "Planning", note: "Tilts its head, eyes up" },
   { id: "negotiating", label: "Negotiating", note: "Rapid wing flutter while talking to other AIs" },
   { id: "alert", label: "Caught a bug", note: "Sharp jolt, hackles up, amber eye" },

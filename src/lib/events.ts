@@ -16,6 +16,8 @@ export type ToolId =
   | "oss"
   | "lovable"
   | "base44"
+  | "cursor"
+  | "windsurf"
   | "figma"
   | "qa";
 

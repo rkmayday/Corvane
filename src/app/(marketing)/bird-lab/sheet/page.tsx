@@ -2,6 +2,10 @@ import { Bird, type BirdMood } from "@/components/bird/bird";
 import { OriginalLogo, RavenMark } from "@/components/brand/raven-mark";
 
 const MOODS: [BirdMood, string][] = [
+  ["idle", "Idle"],
+  ["listening", "Listening"],
+  ["planning", "Planning"],
+  ["negotiating", "Negotiating"],
   ["perched", "Passed"],
   ["spread", "Take-off"],
   ["flying", "Flying"],

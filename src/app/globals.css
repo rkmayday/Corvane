@@ -30,6 +30,8 @@
   --glass-edge: rgb(0 0 0 / 0.07);
   --glass-highlight: rgb(255 255 255 / 0.9);
   --light: rgb(0 0 0 / 0.035);
+  --vignette: 0.06;
+  --grain: 0.05;
   --metal-1: #2a2d33;
   --metal-2: #8a909b;
   --metal-3: #f2f4f7;
@@ -58,6 +60,8 @@
   --glass-edge: rgb(255 255 255 / 0.08);
   --glass-highlight: rgb(255 255 255 / 0.07);
   --light: rgb(255 255 255 / 0.045);
+  --vignette: 0.55;
+  --grain: 0.07;
   --metal-1: #15171b;
   --metal-2: #6f7682;
   --metal-3: #eef1f5;
@@ -117,7 +121,20 @@
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    background: radial-gradient(42rem circle at var(--px) var(--py), var(--light), transparent 60%);
+    background:
+      radial-gradient(42rem circle at var(--px) var(--py), var(--light), transparent 60%),
+      radial-gradient(120% 90% at 50% 20%, transparent 55%, rgb(0 0 0 / var(--vignette)) 100%);
+  }
+  /* Surface grain: a fixed film of fine noise over everything. One layer, never repaints on scroll. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: var(--grain);
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
   body > * {
     position: relative;
@@ -139,15 +156,47 @@
 }
 
 @layer components {
-  /* Frosted glass panel with a hairline edge and a top highlight. */
+  /*
+   * Optical glass: frosted body, an edge that's brighter where light would strike it (top-left) and catches a
+   * little teal at the far corner, a top specular line, an inner shade at the bottom, and layered ambient shadows
+   * (contact, mid, far) so panels sit at a believable depth.
+   */
   .glass {
+    position: relative;
+    isolation: isolate;
     background-color: var(--glass);
-    border: 1px solid var(--glass-edge);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.035), transparent 40%);
+    border: 1px solid transparent;
     box-shadow:
       inset 0 1px 0 var(--glass-highlight),
-      0 24px 48px -32px rgb(0 0 0 / 0.6);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    backdrop-filter: blur(20px) saturate(140%);
+      inset 0 -12px 24px -18px rgb(0 0 0 / 0.55),
+      0 1px 1px rgb(0 0 0 / 0.35),
+      0 10px 24px -14px rgb(0 0 0 / 0.55),
+      0 36px 80px -40px rgb(0 0 0 / 0.75);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+  }
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      155deg,
+      rgb(255 255 255 / 0.2),
+      rgb(255 255 255 / 0.06) 30%,
+      rgb(255 255 255 / 0.025) 65%,
+      rgb(127 217 204 / 0.14)
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  :root:not(.dark) .glass::before {
+    background: linear-gradient(155deg, rgb(255 255 255 / 0.9), rgb(0 0 0 / 0.06) 40%, rgb(0 0 0 / 0.1));
   }
   /* Surfaces catch the pointer light. background-attachment: fixed keeps every panel lit from the same point. */
   .lit {

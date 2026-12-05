@@ -47,6 +47,7 @@ The bird takes a `mood` prop; map your run status to a mood and you're done:
 
 | Run moment | Bird mood |
 | --- | --- |
+| Waiting for / reading the user's goal | `listening` |
 | Planning tasks | `planning` |
 | An AI turn is in flight | `negotiating` |
 | `talker.critique` or a failing test | `alert` |
