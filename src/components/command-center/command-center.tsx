@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { GOAL_MAX, GOAL_MIN, STACK_OPTIONS, type Mode, type RunResponse } from "@/lib/run-request";
 import { cn } from "@/lib/utils";
+import { loadPreferences } from "@/lib/preferences";
 import { BudgetField, parseBudget } from "./budget-field";
 import { ModeSelector } from "./mode-selector";
 
@@ -30,6 +31,14 @@ export function CommandCenter() {
   const [attempted, setAttempted] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
   const [issues, setIssues] = React.useState<string[]>([]);
+
+  // Start from the defaults saved in Settings.
+  React.useEffect(() => {
+    const p = loadPreferences();
+    setMode(p.mode);
+    setBudgetRaw(p.budget);
+    setStack(new Set(p.stack));
+  }, []);
 
   const budget = parseBudget(budgetRaw);
   const goalOk = goal.trim().length >= GOAL_MIN;

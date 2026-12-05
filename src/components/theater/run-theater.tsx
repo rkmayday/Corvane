@@ -106,6 +106,14 @@ export function RunTheater({ runId }: { runId: string }) {
                         ))}
                       </div>
                     )}
+                    <div className="mt-3 flex gap-3 text-xs">
+                      <Link href="/logs" className="text-accent underline-offset-4 hover:underline">
+                        Open execution log
+                      </Link>
+                      <a href={`/api/runs/${runId}/log?format=md`} download className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                        Download as Markdown
+                      </a>
+                    </div>
                   </div>
                 </div>
               </motion.div>

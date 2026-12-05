@@ -6,7 +6,7 @@ export const NAV: NavItem[] = [
   { href: "/", label: "Command Center", icon: Sparkles },
   { href: "/runs", label: "Runs", icon: Activity },
   { href: "/approvals", label: "Approvals", icon: Inbox },
-  { href: "/audit", label: "Execution log", icon: FileSearch, phase: "W5" },
-  { href: "/vault", label: "Vault", icon: KeyRound, phase: "W6" },
-  { href: "/settings", label: "Settings", icon: Settings, phase: "W6" },
+  { href: "/logs", label: "Execution log", icon: FileSearch },
+  { href: "/vault", label: "Vault", icon: KeyRound },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];

@@ -3,15 +3,15 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Raven Sheen: light */
-  --background: #f7f8fa;
-  --foreground: #0e1117;
+  /* Black + logo teal: light */
+  --background: #fafafa;
+  --foreground: #0a0a0b;
   --card: #ffffff;
   --card-foreground: var(--foreground);
-  --muted: #eef0f4;
-  --muted-foreground: #5b6375;
-  --border: #e2e5ec;
-  --input: #d5d9e2;
+  --muted: #f0f0f2;
+  --muted-foreground: #5f636b;
+  --border: #e4e4e7;
+  --input: #d4d4d8;
   --accent: #0b7a6f;
   --accent-foreground: #ffffff;
   --accent-soft: rgb(11 122 111 / 0.1);
@@ -25,15 +25,15 @@
 }
 
 .dark {
-  /* Raven Sheen: dark (default) */
-  --background: #0b0d12;
-  --foreground: #e8ebf2;
-  --card: #12151c;
+  /* Black + logo teal: dark (default) */
+  --background: #000000;
+  --foreground: #ededef;
+  --card: #0a0a0b;
   --card-foreground: var(--foreground);
-  --muted: #191d26;
-  --muted-foreground: #8b93a7;
-  --border: #262b36;
-  --input: #2f3542;
+  --muted: #141416;
+  --muted-foreground: #8a8f98;
+  --border: #232326;
+  --input: #2c2c30;
   --accent: #2dd4bf;
   --accent-foreground: #062a26;
   --accent-soft: rgb(45 212 191 / 0.12);
@@ -42,7 +42,7 @@
   --success: #34d399;
   --warning: #f5a524;
   --danger: #f2685c;
-  --glow: rgb(45 212 191 / 0.14);
+  --glow: rgb(45 212 191 / 0.1);
 }
 
 @theme inline {
@@ -96,13 +96,12 @@
   }
 }
 
-/* Ambient backdrop: soft accent glow over a faint dot grid. */
+/* Ambient backdrop: a faint teal glow over a fine dot grid on black. */
 .backdrop {
   background-image:
     radial-gradient(60rem 30rem at 50% -10%, var(--glow), transparent 70%),
-    radial-gradient(40rem 24rem at 85% 0%, color-mix(in srgb, var(--sheen) 10%, transparent), transparent 70%),
-    radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--foreground) 7%, transparent) 1px, transparent 0);
-  background-size: auto, auto, 22px 22px;
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 0);
+  background-size: auto, 22px 22px;
 }
 
 @media (prefers-reduced-motion: reduce) {

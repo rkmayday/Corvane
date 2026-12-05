@@ -2,15 +2,17 @@
 
 Single user. Website first, against a mock engine that emits the same events the real engine will. Follows `docs/blueprint.pdf`.
 
+Status: W0–W6 are written but have not been run yet (no Node on the dev machine as of 2026-12-04). First run: `npm install`, `npm run typecheck`, fix, then browser-check.
+
 ## Website
 
 - [x] **W0 Foundation**: repo, design tokens, light/dark, app shell, ⌘K command menu.
 - [x] **W1 Command Center**: goal box, stack preferences, Free / Hybrid / Paid mode toggle, optional budget cap.
-- [~] **W2 Mock engine**: event contract (`src/lib/events.ts`), SSE stream, scripted run (plan → design → scaffold → API → QA self-healing → deploy).
-- [~] **W3 Agent-to-Agent Theater**: split panes per tool conversation, live task tree, timeline, token/credit burn counter.
-- [~] **W4 Human-in-the-loop**: pause, steer, approve credit spikes and loop escalations.
-- [ ] **W5 Execution log & export**: searchable log of every turn and routing decision, ZIP / GitHub push / live preview.
-- [ ] **W6 Vault**: BYOK keys (Anthropic, OpenAI, Google), connected accounts (GitHub, Lovable, Base44, Figma), encrypted at rest.
+- [x] **W2 Mock engine**: event contract (`src/lib/events.ts`), SSE stream, scripted run (plan → design → scaffold → API → QA self-healing → deploy).
+- [x] **W3 Agent-to-Agent Theater**: split panes per tool conversation, live task tree, timeline, token/credit burn counter.
+- [x] **W4 Human-in-the-loop**: pause, steer, approve credit spikes and loop escalations.
+- [x] **W5 Execution log & export**: searchable log of every turn and routing decision, ZIP / GitHub push / live preview.
+- [x] **W6 Vault**: BYOK keys (Anthropic, OpenAI, Google), connected accounts (GitHub, Lovable, Base44, Figma), encrypted at rest.
 - [ ] **W7 Polish**: a11y, responsive, empty/error states, Playwright visual tests.
 
 ## Agent (after the website)
