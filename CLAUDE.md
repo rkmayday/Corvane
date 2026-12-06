@@ -42,6 +42,10 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   Mono labels (`.eyebrow`, `[data-decode]`) decode into place on first view (`motion/decoder.tsx`). Optional
   synthesised wind + ice-crackle sound (`site/ambient-sound.tsx`, marketing pages, off by default). Competitor
   benchmark: igloo.inc (Awwwards SOTY 2024).
+- Frozen sea (`components/frozen-sea/`): home section after the flock. Scroll flies a three.js camera over cracked
+  sea ice under an aurora past nine ice crystals (one AI each, custom shaders, no assets); the block ahead gets a HUD
+  label; click opens a detail panel (portalled, Esc closes). three.js loads only near the section; skipped for
+  reduced motion.
 - Depth: fixed grain layer (body::after), vignette, optical `.glass` (lit edge via masked ::before, layered shadows).
 - Audit of the site against Rex's brief: `docs/AUDIT.md` (lists what's next).
 - Interactive backgrounds (`src/components/backgrounds/`): canvas scenes frost, aurora, ripple, feathers behind
