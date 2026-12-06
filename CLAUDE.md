@@ -45,6 +45,11 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   benchmark: igloo.inc (Awwwards SOTY 2024).
 - Home has no 3D ice crystals and no "wipe the glass" section (both removed by Rex). Integrations rows have no
   hover photos (they covered the text).
+- Home steps (`journey/step-journey.tsx`): one camera move over a board of three full-screen photos. Step one opens out
+  from a framed card to full bleed, then down-left to step two (the AIs talk to each other; Corvane only talks to you
+  when you ask or when it's finished), then down-right to step three (checks, then the one message to you).
+- Home flock (`journey/flock-wallet.tsx`): the nine AIs as wallet cards (names in Pinyon Script, `--font-script`) that
+  lift out one by one and fly into the "AIs in the flock" counter of By the numbers.
 - Depth: fixed grain layer (body::after), vignette, optical `.glass` (lit edge via masked ::before, layered shadows).
 - Audit of the site against Rex's brief: `docs/AUDIT.md` (lists what's next).
 - Interactive backgrounds (`src/components/backgrounds/`): canvas scenes frost, aurora, ripple, feathers behind

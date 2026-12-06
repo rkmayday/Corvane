@@ -139,7 +139,7 @@ export function AmbientSound() {
       onClick={() => set(!on)}
       aria-pressed={on}
       aria-label={on ? "Turn sound off" : "Turn sound on"}
-      className="fixed bottom-5 left-5 z-40 flex items-center gap-2.5 rounded-full border border-white/10 bg-[#04060b]/50 px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3efe6]/70 backdrop-blur-md transition-colors hover:text-[#f3efe6]"
+      className="fixed bottom-4 left-4 z-40 flex items-center gap-2.5 rounded-full border border-white/10 bg-[#04060b]/50 px-3 py-2.5 sm:bottom-5 sm:left-5 sm:px-3.5 sm:py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3efe6]/70 backdrop-blur-md transition-colors hover:text-[#f3efe6]"
     >
       <span aria-hidden className="flex h-3 items-end gap-[2px]">
         {[0, 1, 2, 3].map((i) => (
@@ -150,7 +150,7 @@ export function AmbientSound() {
           />
         ))}
       </span>
-      Sound: {on ? "On" : "Off"}
+      <span className="hidden sm:inline">Sound: {on ? "On" : "Off"}</span>
     </button>
   );
 }
