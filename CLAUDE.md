@@ -36,6 +36,8 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   (`--font-display`, italic accents). Data is shown visually, not in tables: `ScrubBar`/`ScrubNumber` in
   `motion/scroll.tsx`, `journey/numbers.tsx` (home "By the numbers"), `how-it-works/route-paths.tsx` (routing modes).
   No DeepSeek anywhere (Rex); the open-weight tool is labelled "Open models".
+- Page transitions: `site/frost-transition.tsx` (root layout), a WebGL freeze from the click point, the destination's
+  name, then a thaw onto the new page. Internal same-tab links only; `data-no-transition` opts a link out.
 - Depth: fixed grain layer (body::after), vignette, optical `.glass` (lit edge via masked ::before, layered shadows).
 - Audit of the site against Rex's brief: `docs/AUDIT.md` (lists what's next).
 - Interactive backgrounds (`src/components/backgrounds/`): canvas scenes frost, aurora, ripple, feathers behind

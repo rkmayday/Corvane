@@ -70,7 +70,10 @@ function useScrub<T extends HTMLElement>(fn: Updater, deps: React.DependencyList
   React.useEffect(() => {
     const el = ref.current;
     if (!el || reduced) return;
-    return register(el, fn);
+    // React detaches the ref before this effect's cleanup runs; skip frames that land in between (page changes).
+    return register(el, (p, r, vh) => {
+      if (ref.current) fn(p, r, vh);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced, ...deps]);
   return ref;
