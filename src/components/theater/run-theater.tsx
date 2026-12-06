@@ -65,7 +65,7 @@ export function RunTheater({ runId }: { runId: string }) {
           Demo projects live in this browser tab&apos;s memory and disappear on refresh. Start a new build to see one.
         </p>
         <Button asChild variant="secondary" className="mt-6 md:ml-[34%]">
-          <Link href="/">
+          <Link href="/new">
             <ArrowLeft /> New build
           </Link>
         </Button>

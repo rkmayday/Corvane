@@ -13,7 +13,7 @@ export type NavItem = { href: string; label: string; icon: LucideIcon };
 
 /** App (signed-in) navigation. */
 export const NAV: NavItem[] = [
-  { href: "/", label: "New build", icon: Plus },
+  { href: "/new", label: "New build", icon: Plus },
   { href: "/projects", label: "Projects", icon: Activity },
   { href: "/approvals", label: "Approvals", icon: Inbox },
   { href: "/logs", label: "Execution log", icon: FileSearch },

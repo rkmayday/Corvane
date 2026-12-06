@@ -32,7 +32,7 @@ export default function ProjectsPage() {
         position="50% 70%"
         actions={
           <Button asChild size="sm">
-            <Link href="/">
+            <Link href="/new">
               <Plus /> New build
             </Link>
           </Button>
@@ -64,7 +64,7 @@ export default function ProjectsPage() {
             Describe what you want built, and the <em>first project</em> starts here.
           </p>
           <Button asChild className="mt-8">
-            <Link href="/">Start a build</Link>
+            <Link href="/new">Start a build</Link>
           </Button>
         </div>
       ) : (

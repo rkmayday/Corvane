@@ -190,7 +190,7 @@ function Onboarding({ step, setStep }: { step: number; setStep: (n: number) => v
               <h1 className="mt-5 text-[clamp(2rem,3vw,2.8rem)] font-semibold uppercase leading-none tracking-[-0.045em]">You&apos;re <em className="font-[family-name:var(--font-display)] font-normal normal-case">set.</em></h1>
               <p className="mt-1.5 text-sm text-muted-foreground">Describe your first project and Corvane takes it from there.</p>
               <Button asChild className="mt-6">
-                <Link href="/">
+                <Link href="/new">
                   Start your first build <ArrowRight />
                 </Link>
               </Button>

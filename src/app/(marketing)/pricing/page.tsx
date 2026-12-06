@@ -22,7 +22,7 @@ const PLANS = [
       "Full Agent-to-Agent Theater and execution log",
       "Export to ZIP or GitHub",
     ],
-    cta: { label: "Start free", href: "/" },
+    cta: { label: "Start free", href: "/new" },
     featured: false,
   },
   {

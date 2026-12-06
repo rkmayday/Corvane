@@ -59,7 +59,7 @@ export default function LogsPage() {
             Every prompt, reply and routing decision <em>shows up here.</em>
           </p>
           <Button asChild className="mt-8">
-            <Link href="/">New run</Link>
+            <Link href="/new">New run</Link>
           </Button>
         </div>
       </div>

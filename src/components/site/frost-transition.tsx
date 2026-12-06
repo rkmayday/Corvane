@@ -25,6 +25,7 @@ const NAMES: Record<string, string> = {
   "/legal": "Legal & Trust",
   "/login": "Log in",
   "/signup": "Sign up",
+  "/new": "New build",
   "/projects": "Projects",
   "/approvals": "Approvals",
   "/logs": "Execution log",

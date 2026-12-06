@@ -31,7 +31,8 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   Scroll motion kit: `components/motion/scroll.tsx` (Parallax, RiseIn, LineWipe, ScrollWords, Marquee),
   all scroll-scrubbed on one rAF loop. Home: hero, pinned descent, marquee band, pinned sideways steps, the flock
   (columns that shear as they rise), closing title card. How it works: stacking stage cards. Templates removed.
-- Home routing preview: tapping an AI node sends a messenger bird along a comet-trail path carrying that tool's packet.
+- The marketing site only introduces the product: no prompt box on the homepage (Rex). Every conversation starts
+  in the app at `/new` (New build page, `app/(app)/new`); all "start a build" links point there.
 - Type: Geist (body), Schibsted Grotesk (`--font-heading`, h1-h3 and `.app-title`), Instrument Serif
   (`--font-display`, italic accents). Data is shown visually, not in tables: `ScrubBar`/`ScrubNumber` in
   `motion/scroll.tsx`, `journey/numbers.tsx` (home "By the numbers"), `how-it-works/route-paths.tsx` (routing modes).

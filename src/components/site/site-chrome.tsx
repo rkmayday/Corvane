@@ -67,12 +67,13 @@ export function SiteHeader() {
 }
 
 const PRODUCT = [
-  { href: "/", label: "Command Center" },
+  { href: "/", label: "Home" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/integrations", label: "Integrations" },
   { href: "/pricing", label: "Pricing" },
 ];
 const APP = [
+  { href: "/new", label: "New build" },
   { href: "/projects", label: "Projects" },
   { href: "/vault", label: "Vault" },
   { href: "/billing", label: "Billing" },

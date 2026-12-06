@@ -138,7 +138,7 @@ export default function HowItWorks() {
           </Reveal>
           <RoutePaths paths={PATHS} />
           <Button asChild className="mt-10">
-            <Link href="/">
+            <Link href="/new">
               Try it with your goal <ArrowRight />
             </Link>
           </Button>

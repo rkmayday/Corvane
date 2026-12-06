@@ -59,7 +59,7 @@ export default function Home() {
         <RiseIn className="mt-12 md:ml-[38%]">
           <p className="max-w-lg text-[clamp(1.15rem,1.7vw,1.45rem)] leading-relaxed text-[#f3efe6]/85">One sentence is enough to start. Corvane plans it, routes it and stays with it until it ships.</p>
           <Link
-            href="/"
+            href="/new"
             className="mt-8 inline-flex h-12 items-center rounded-full bg-[#f3efe6] px-7 text-sm font-medium uppercase tracking-[0.08em] text-[#05070c] transition-transform duration-300 hover:-translate-y-0.5"
           >
             Start a build
