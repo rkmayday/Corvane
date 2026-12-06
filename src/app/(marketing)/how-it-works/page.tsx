@@ -4,6 +4,7 @@ import { ArrowRight, Bot, GitBranch, Repeat, Route, ShieldCheck, Workflow } from
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/page-header";
 import { Reveal } from "@/components/site/reveal";
+import { RiseIn } from "@/components/motion/scroll";
 import { RoutingPulse } from "@/components/site/routing-pulse";
 
 export const metadata: Metadata = { title: "How it works" };
@@ -78,8 +79,8 @@ export default function HowItWorks() {
       <section className="mx-auto grid max-w-6xl gap-16 px-4 py-20 md:px-6 lg:grid-cols-[1fr_auto]">
         <ol className="space-y-6">
           {STAGES.map((s, i) => (
-            <li key={s.title}>
-              <Reveal className="glass rounded-2xl p-6" delay={i * 0.04}>
+            <li key={s.title} className="sticky" style={{ top: 96 + i * 22 }}>
+              <RiseIn index={0} className="glass rounded-2xl bg-[#070a12]/75 p-6 shadow-[0_-20px_60px_-30px_rgb(0_0_0/0.8)] backdrop-blur-xl">
                 <div className="flex items-center gap-3">
                   <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent">
                     <s.icon className="size-5" />
@@ -98,7 +99,7 @@ export default function HowItWorks() {
                     </li>
                   ))}
                 </ul>
-              </Reveal>
+              </RiseIn>
             </li>
           ))}
         </ol>

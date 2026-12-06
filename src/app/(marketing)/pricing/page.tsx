@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/page-header";
-import { Reveal } from "@/components/site/reveal";
+import { RiseIn } from "@/components/motion/scroll";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Pricing" };
@@ -78,7 +78,7 @@ export default function PricingPage() {
 
       <section className="mx-auto grid max-w-6xl gap-5 px-4 py-16 md:px-6 lg:grid-cols-3">
         {PLANS.map((p, i) => (
-          <Reveal key={p.name} delay={i * 0.06} className="h-full">
+          <RiseIn key={p.name} index={i} className="h-full">
             <div
               className={cn(
                 "flex h-full flex-col rounded-2xl border p-6",
@@ -104,7 +104,7 @@ export default function PricingPage() {
                 <Link href={p.cta.href}>{p.cta.label}</Link>
               </Button>
             </div>
-          </Reveal>
+          </RiseIn>
         ))}
       </section>
 
@@ -112,11 +112,11 @@ export default function PricingPage() {
         <div className="mx-auto max-w-3xl px-4 py-16 md:px-6">
           <h2 className="text-2xl font-medium tracking-[-0.03em]">Questions</h2>
           <dl className="mt-6 divide-y divide-border">
-            {FAQ.map((f) => (
-              <div key={f.q} className="py-5">
+            {FAQ.map((f, i) => (
+              <RiseIn key={f.q} index={i} from={24} className="py-5">
                 <dt className="font-medium">{f.q}</dt>
                 <dd className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{f.a}</dd>
-              </div>
+              </RiseIn>
             ))}
           </dl>
         </div>

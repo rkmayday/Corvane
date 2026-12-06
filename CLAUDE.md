@@ -25,12 +25,11 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   strokes behind, solid ink on top) so only edges facing the pointer catch an iridescent light. Wing rig = arm
   rotating at the shoulder + feathers fanning around their own roots. Moods: idle, listening, planning, negotiating,
   alert, perched, spread, flying. Labs: `/bird-lab`, `/bird-lab/sheet`. The logo mark is the same silhouette, still.
-- Home follows atlasmotion.com (cited in the footer with Lusion). No mountains, no moon, no flying bird (Rex).
-  Backgrounds: `backgrounds/arctic-film.tsx`, every page a short arctic film of real photographs
-  (`public/arctic`, credits in its CREDITS.md): per-shot camera moves, snow-squall cuts, three-depth snowfall that
-  streaks with scroll speed, rippling aurora, day-for-night grade, grain; dimmed in the app. Home: hero, pinned
-  descent, pinned sideways steps, exploded view; `journey/core-object.tsx` is the centrepiece (machined core with
-  nine AI modules) that turns with scroll and explodes into labelled modules. Templates were removed.
+- Home follows atlasmotion.com (cited in the footer with Lusion). No mountains, moon, bird or centre ball (Rex).
+  Backgrounds: `backgrounds/arctic-film.tsx`, every page a short arctic film of real photographs (`public/arctic`,
+  credited). Scroll motion kit: `components/motion/scroll.tsx` (Parallax, RiseIn, LineWipe, ScrollWords, Marquee),
+  all scroll-scrubbed on one rAF loop. Home: hero, pinned descent, marquee band, pinned sideways steps, the flock
+  (columns that shear as they rise), closing title card. How it works: stacking stage cards. Templates removed.
 - Home routing preview: tapping an AI node sends a messenger bird along a comet-trail path carrying that tool's packet.
 - Depth: fixed grain layer (body::after), vignette, optical `.glass` (lit edge via masked ::before, layered shadows).
 - Audit of the site against Rex's brief: `docs/AUDIT.md` (lists what's next).
