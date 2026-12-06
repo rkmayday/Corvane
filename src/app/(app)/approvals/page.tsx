@@ -15,25 +15,40 @@ export default function ApprovalsPage() {
   const data: Pending[] = usePendingApprovals();
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10 md:px-6">
-      <AppBanner src="/arctic/corona.jpg" kicker="Approvals" line="Waiting on *you*" position="50% 35%" />
-      <h1 className="app-title">Approvals</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
+    <div className="mx-auto max-w-4xl px-4 py-10 md:px-6">
+      <AppBanner
+        src="/arctic/corona.jpg"
+        kicker="Approvals"
+        title="Approvals"
+        line="Waiting on *you*"
+        position="50% 35%"
+        stats={[
+          { label: "Waiting", value: String(data?.length ?? 0).padStart(2, "0"), tone: data?.length ? "warning" : undefined },
+          { label: "Over a cap", value: String(data?.filter((a) => a.kind !== "live_payments" && a.kind !== "loop_escalation").length ?? 0).padStart(2, "0") },
+          { label: "Circuit breaker", value: String(data?.filter((a) => a.kind === "loop_escalation").length ?? 0).padStart(2, "0") },
+          { label: "Payments", value: String(data?.filter((a) => a.kind === "live_payments").length ?? 0).padStart(2, "0") },
+        ]}
+      >
         Builds waiting on you: spend past a budget cap, the three-strike circuit breaker, live payments and public deploys.
-      </p>
+      </AppBanner>
 
       {data && data.length === 0 && (
-        <div className="mt-8 flex flex-col items-center rounded-xl border border-dashed border-border px-6 py-16 text-center">
-          <Inbox className="size-5 text-muted-foreground" />
-          <p className="mt-3 text-sm font-medium">Nothing waiting</p>
-          <p className="mt-1 text-sm text-muted-foreground">Every run is moving on its own.</p>
+        <div className="flex flex-col items-start border-y border-white/[0.08] py-16">
+          <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f3efe6]/45">
+            <Inbox className="size-3.5" /> 00 · Nothing waiting
+          </p>
+          <p className="mt-4 font-[family-name:var(--font-display)] text-[clamp(1.8rem,3.4vw,3rem)] leading-tight text-[#f3efe6]">
+            Every run is moving <em>on its own.</em>
+          </p>
         </div>
       )}
 
-      <div className="mt-8 space-y-6">
-        {data?.map((a) => (
-          <div key={a.id}>
-            <Link href={`/workspace/${a.runId}`} className="mb-2 block truncate text-xs text-muted-foreground hover:text-foreground">
+      <ol className="space-y-12">
+        {data?.map((a, i) => (
+          <li key={a.id} className="grid gap-4 md:grid-cols-[3rem_minmax(0,1fr)]">
+            <span className="font-mono text-[11px] text-[#f3efe6]/40">{String(i + 1).padStart(2, "0")}</span>
+            <div className="min-w-0">
+            <Link href={`/workspace/${a.runId}`} className="mb-4 block truncate font-[family-name:var(--font-display)] text-2xl italic text-[#f3efe6]/80 hover:text-[#f3efe6]">
               {a.goal}
             </Link>
             {a.kind === "live_payments" ? (
@@ -43,9 +58,10 @@ export default function ApprovalsPage() {
             ) : (
               <ApprovalCard approval={a} onAnswer={async (ok, note) => void (await answerApproval(a.runId, a.id, ok, note))} />
             )}
-          </div>
+            </div>
+          </li>
         ))}
-      </div>
+      </ol>
     </div>
   );
 }

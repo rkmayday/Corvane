@@ -50,17 +50,18 @@ export default function LogsPage() {
   if (runs && runs.length === 0) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-10 md:px-6">
-        <AppBanner src="/arctic/ice-ceiling.jpg" kicker="Execution log" line="Every turn, *on the record*" position="50% 40%" />
-      <div className="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
-        <FileSearch className="size-5 text-muted-foreground" />
-        <h1 className="app-title mt-4">Execution log</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Every prompt, reply and routing decision from your runs shows up here. Start a run to see one.
-        </p>
-        <Button asChild className="mt-6">
-          <Link href="/">New run</Link>
-        </Button>
-      </div>
+        <AppBanner src="/arctic/ice-ceiling.jpg" kicker="Execution log" title="Execution log" line="Every turn, *on the record*" position="50% 40%" />
+        <div className="flex flex-col items-start border-y border-white/[0.08] py-16">
+          <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f3efe6]/45">
+            <FileSearch className="size-3.5" /> 00 · No runs yet
+          </p>
+          <p className="mt-4 max-w-2xl font-[family-name:var(--font-display)] text-[clamp(1.8rem,3.4vw,3rem)] leading-tight text-[#f3efe6]">
+            Every prompt, reply and routing decision <em>shows up here.</em>
+          </p>
+          <Button asChild className="mt-8">
+            <Link href="/">New run</Link>
+          </Button>
+        </div>
       </div>
     );
   }
@@ -68,12 +69,24 @@ export default function LogsPage() {
   return (
     <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 md:px-6 lg:grid-cols-[280px_minmax(0,1fr)]">
       <div className="lg:col-span-2">
-        <AppBanner src="/arctic/ice-ceiling.jpg" kicker="Execution log" line="Every turn, *on the record*" position="50% 40%" />
+        <AppBanner
+          src="/arctic/ice-ceiling.jpg"
+          kicker="Execution log"
+          title="Execution log"
+          line="Every turn, *on the record*"
+          position="50% 40%"
+          stats={[
+            { label: "Runs", value: String(runs?.length ?? 0).padStart(2, "0") },
+            { label: "Entries in this run", value: String(events?.filter((e) => e.type !== "cost.tick").length ?? 0) },
+            { label: "Shown", value: String(rows.length) },
+          ]}
+        >
+          How the agent coordinated across tools.
+        </AppBanner>
       </div>
       <aside>
-        <h1 className="app-title">Execution log</h1>
-        <p className="mt-1 text-sm text-muted-foreground">How the agent coordinated across tools.</p>
-        <ul className="mt-6 space-y-1">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3efe6]/45">Runs</p>
+        <ul className="mt-3 space-y-1 border-t border-white/[0.08] pt-2">
           {runs?.map((r) => (
             <li key={r.id}>
               <button
@@ -125,12 +138,12 @@ export default function LogsPage() {
           ))}
         </div>
 
-        <ol className="mt-6 divide-y divide-border glass rounded-2xl">
+        <ol className="mt-6 divide-y divide-white/[0.08] border-y border-white/[0.08]">
           {rows.length === 0 && (
             <li className="px-4 py-10 text-center text-sm text-muted-foreground">{events ? "No matching entries." : "Loading…"}</li>
           )}
           {rows.map(({ e, d, tool }) => (
-            <li key={e.seq} className="flex gap-3 px-4 py-3">
+            <li key={e.seq} className="flex gap-3 py-3.5 transition-colors hover:bg-white/[0.02]">
               <span className="w-16 shrink-0 pt-0.5 font-mono text-[11px] text-muted-foreground">{e.at.slice(11, 19)}</span>
               {tool ? <ToolAvatar tool={tool} size="sm" /> : <span className="size-5 shrink-0" />}
               <div className="min-w-0 flex-1">

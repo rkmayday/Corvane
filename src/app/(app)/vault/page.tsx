@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { AppBanner } from "@/components/app-banner";
-import { Check, KeyRound, Lock, Trash2 } from "lucide-react";
+import { AppBanner, AppSection } from "@/components/app-banner";
+import { Check, Lock, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PROVIDERS, type ProviderId, type VaultEntryView } from "@/lib/vault/providers";
 import { connectKey, disconnect, useConnections } from "@/data/vault";
@@ -16,29 +16,31 @@ export default function VaultPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 md:px-6">
-      <AppBanner src="/arctic/black-ice.jpg" kicker="Vault" line="Keys, kept *sealed*" position="50% 50%" />
-      <div className="flex items-start gap-3">
-        <span className="grid size-10 place-items-center rounded-xl border border-border bg-card text-accent">
-          <KeyRound className="size-5" />
-        </span>
-        <div>
-          <h1 className="app-title">Vault</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Connect the accounts and keys Corvane routes work to. Design preview: keys aren&apos;t stored, only their last
-            four characters.
-          </p>
-        </div>
-      </div>
+      <AppBanner
+        src="/arctic/black-ice.jpg"
+        kicker="Vault"
+        title="Vault"
+        line="Keys, kept *sealed*"
+        stats={[
+          { label: "Connected", value: `${String(data?.length ?? 0).padStart(2, "0")}/${PROVIDERS.length}`, tone: data?.length ? "accent" : undefined },
+          ...GROUPS.map((g) => ({
+            label: g,
+            value: `${PROVIDERS.filter((p) => p.group === g && byProvider.has(p.id)).length}/${PROVIDERS.filter((p) => p.group === g).length}`,
+          })),
+        ]}
+      >
+        Connect the accounts and keys Corvane routes work to. Design preview: keys aren&apos;t stored, only their last four
+        characters.
+      </AppBanner>
 
-      {GROUPS.map((group) => (
-        <section key={group} className="mt-10">
-          <h2 className="eyebrow mb-3">{group}</h2>
-          <ul className="divide-y divide-border overflow-hidden glass rounded-2xl">
+      {GROUPS.map((group, i) => (
+        <AppSection key={group} n={String(i + 1).padStart(2, "0")} title={group} className="mt-12">
+          <ul className="divide-y divide-white/[0.08] border-b border-white/[0.08]">
             {PROVIDERS.filter((p) => p.group === group).map((p) => (
               <ProviderRow key={p.id} provider={p} entry={byProvider.get(p.id)} />
             ))}
           </ul>
-        </section>
+        </AppSection>
       ))}
 
       <FallbackMatrix />
@@ -79,10 +81,10 @@ function ProviderRow({
   }
 
   return (
-    <li className="px-4 py-3.5">
+    <li className="py-4">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-2 text-sm font-medium">
+          <p className="flex items-center gap-2 text-lg tracking-[-0.02em] text-[#f3efe6]">
             {provider.label}
             {entry && (
               <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-normal text-success">

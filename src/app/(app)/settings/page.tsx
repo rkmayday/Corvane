@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AppBanner } from "@/components/app-banner";
+import { AppBanner, AppSection } from "@/components/app-banner";
 import { Check, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -32,12 +32,12 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10 md:px-6">
-      <AppBanner src="/arctic/cave-roof.jpg" kicker="Settings" line="Make it *yours*" position="50% 40%" />
-      <h1 className="app-title">Settings</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Account and sandbox preferences. Defaults apply to every new build.</p>
+    <div className="mx-auto max-w-4xl px-4 py-10 md:px-6">
+      <AppBanner src="/arctic/cave-roof.jpg" kicker="Settings" title="Settings" line="Make it *yours*" position="50% 40%">
+        Account and sandbox preferences. Defaults apply to every new build.
+      </AppBanner>
 
-      <Card title="Build defaults">
+      <Card n="01" title="Build defaults">
         <Field label="Default mode">
           <ModeSelector value={prefs.mode} onChange={(mode) => update({ mode })} />
         </Field>
@@ -68,7 +68,7 @@ export default function SettingsPage() {
         </Field>
       </Card>
 
-      <Card title="Spend">
+      <Card n="02" title="Spend">
         <Field label="Global monthly limit">
           <label className={cn("flex h-9 w-40 items-center rounded-md border bg-background pl-3 focus-within:border-accent", monthly.error ? "border-danger" : "border-input")}>
             <span className="text-sm text-muted-foreground">$</span>
@@ -85,7 +85,7 @@ export default function SettingsPage() {
         </Field>
       </Card>
 
-      <Card title="GitHub auto-push">
+      <Card n="03" title="GitHub auto-push">
         <Toggle
           label="Push to GitHub when a build succeeds"
           hint="Uses the GitHub token in your Vault."
@@ -109,7 +109,7 @@ export default function SettingsPage() {
         </Field>
       </Card>
 
-      <Card title="Zero data retention">
+      <Card n="04" title="Zero data retention">
         <p className="-mt-1 mb-2 text-xs text-muted-foreground">
           Ask each provider not to keep your prompts and code, using its zero-retention option where it offers one.
         </p>
@@ -196,19 +196,18 @@ function PurgeSection() {
   );
 }
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
+function Card({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-6 space-y-5 glass rounded-2xl p-5">
-      <h2 className="text-sm font-medium">{title}</h2>
-      {children}
-    </section>
+    <AppSection n={n} title={title} className="mt-12">
+      <div className="space-y-6 md:pl-[calc(11px*2+1rem)]">{children}</div>
+    </AppSection>
   );
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-2 text-xs text-muted-foreground">{label}</p>
+      <p className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#f3efe6]/50">{label}</p>
       {children}
     </div>
   );
@@ -230,7 +229,7 @@ function Toggle({
   return (
     <label className={cn("flex items-center justify-between gap-4", disabled && "opacity-50")}>
       <span>
-        <span className="text-sm">{label}</span>
+        <span className="text-[15px] text-[#f3efe6]">{label}</span>
         {hint && <span className="block text-xs text-muted-foreground">{hint}</span>}
       </span>
       <button
