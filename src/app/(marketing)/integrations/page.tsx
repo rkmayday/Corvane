@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Integrations" };
 export default function IntegrationsPage() {
   return (
     <>
-      <PageHeader eyebrow="Integrations" title="Every AI that's best at something, in one loop.">
+      <PageHeader eyebrow="Integrations" title="Every AI that's best at something, *in one loop.*">
         What each tool is good at, how you connect it, and whether it has a free tier. Connect your own accounts with
         OAuth, bring your own API keys, or use platform credits.
       </PageHeader>

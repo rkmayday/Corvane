@@ -34,10 +34,10 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
 
   return (
     <div className="w-full max-w-sm">
-      <div className="flex flex-col items-center text-center">
-        <LogoMark className="size-11" />
-        <h1 className="app-title mt-5 !text-[clamp(1.7rem,2.6vw,2.2rem)]">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">
+      <div className="flex flex-col items-start">
+        <LogoMark className="size-10" />
+        <h1 className="app-title mt-6 !text-[clamp(2rem,3vw,2.6rem)] uppercase !tracking-[-0.045em]">{mode === "login" ? "Log in" : "Create your account"}</h1>
+        <p className="mt-2 font-[family-name:var(--font-display)] text-lg italic text-[#f3efe6]/60">
           {mode === "login" ? "Sign in to your projects and agents." : "Then connect your AI accounts in about a minute."}
         </p>
       </div>
@@ -62,7 +62,7 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
         }}
         className="space-y-2.5"
       >
-        <label className="block text-sm" htmlFor="email">
+        <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3efe6]/55" htmlFor="email">
           Email
         </label>
         <input
@@ -99,7 +99,7 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
         )}
       </AnimatePresence>
 
-      <p className="mt-8 text-center text-sm text-muted-foreground">
+      <p className="mt-8 text-sm text-muted-foreground">
         {mode === "login" ? (
           <>
             New here?{" "}
@@ -116,7 +116,7 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
           </>
         )}
       </p>
-      <p className="mt-4 text-center text-[11px] leading-relaxed text-muted-foreground">
+      <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">
         By continuing you agree to the{" "}
         <Link href="/legal/terms" className="underline underline-offset-2">
           Terms
@@ -156,8 +156,8 @@ function Onboarding({ step, setStep }: { step: number; setStep: (n: number) => v
         <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}>
           {step === 1 && (
             <>
-              <p className="text-xs text-muted-foreground">Step 1 of 3 · optional</p>
-              <h1 className="mt-1 text-2xl font-medium tracking-[-0.03em]">Connect the AIs you already use</h1>
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3efe6]/50">01 / 03 · optional</p>
+              <h1 className="mt-2 text-[clamp(1.8rem,2.8vw,2.4rem)] font-semibold uppercase leading-[0.95] tracking-[-0.045em]">Connect the AIs you already use</h1>
               <p className="mt-1.5 text-sm text-muted-foreground">Corvane uses your own accounts and keys. You can do this later in the Vault.</p>
               <ul className="mt-6 grid gap-2 sm:grid-cols-2">
                 {CONNECT.map((c) => (
@@ -176,8 +176,8 @@ function Onboarding({ step, setStep }: { step: number; setStep: (n: number) => v
           )}
           {step === 2 && (
             <>
-              <p className="text-xs text-muted-foreground">Step 2 of 3</p>
-              <h1 className="mt-1 text-2xl font-medium tracking-[-0.03em]">How should Corvane spend?</h1>
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3efe6]/50">02 / 03</p>
+              <h1 className="mt-2 text-[clamp(1.8rem,2.8vw,2.4rem)] font-semibold uppercase leading-[0.95] tracking-[-0.045em]">How should Corvane spend?</h1>
               <p className="mt-1.5 mb-6 text-sm text-muted-foreground">Your default for new builds. Change it per build any time.</p>
               <ModeSelector value={mode} onChange={setMode} />
             </>
@@ -187,7 +187,7 @@ function Onboarding({ step, setStep }: { step: number; setStep: (n: number) => v
               <span className="mx-auto grid size-12 place-items-center rounded-full bg-success/15 text-success">
                 <Check className="size-6" />
               </span>
-              <h1 className="mt-4 text-2xl font-medium tracking-[-0.03em]">You&apos;re set</h1>
+              <h1 className="mt-5 text-[clamp(2rem,3vw,2.8rem)] font-semibold uppercase leading-none tracking-[-0.045em]">You&apos;re <em className="font-[family-name:var(--font-display)] font-normal normal-case">set.</em></h1>
               <p className="mt-1.5 text-sm text-muted-foreground">Describe your first project and Corvane takes it from there.</p>
               <Button asChild className="mt-6">
                 <Link href="/">

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { AuthCard } from "@/components/site/auth-card";
+import { AuthShell } from "@/components/site/auth-shell";
 
 export const metadata: Metadata = { title: "Sign up" };
 
 export default function SignupPage() {
   return (
-    <div className="backdrop flex min-h-[calc(100dvh-4rem)] items-center justify-center px-4 py-16">
+    <AuthShell src="/arctic/igloo.jpg" kicker="Sign up" line="Start" accent="building.">
       <AuthCard mode="signup" />
-    </div>
+    </AuthShell>
   );
 }

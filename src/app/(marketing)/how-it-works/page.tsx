@@ -73,7 +73,7 @@ const PATHS = [
 export default function HowItWorks() {
   return (
     <>
-      <PageHeader eyebrow="How it works" title="A five-stage loop that runs until your acceptance criteria pass.">
+      <PageHeader eyebrow="How it works" title="A five-stage loop that runs until your acceptance criteria *pass.*">
         You write one goal. Corvane plans it, routes it, talks each AI through its part, bridges the context between
         them, and tests the result, over and over, until it&apos;s done.
       </PageHeader>

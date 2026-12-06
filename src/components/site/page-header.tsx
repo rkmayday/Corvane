@@ -6,7 +6,13 @@ import { Reveal } from "./reveal";
  * The page's arctic film (ArcticFilm) shows through behind.
  */
 export function PageHeader({ eyebrow, title, children }: { eyebrow: string; title: string; children?: React.ReactNode }) {
-  const words = title.split(" ");
+  // Words inside *asterisks* are set in the display serif, italic and lower case, like the home hero's last line.
+  const plain = title.replace(/\*/g, "");
+  const words: { w: string; em: boolean }[] = [];
+  title.split(/(\*[^*]+\*)/).forEach((seg) => {
+    const em = seg.startsWith("*");
+    (em ? seg.slice(1, -1) : seg).split(" ").filter(Boolean).forEach((w) => words.push({ w, em }));
+  });
   return (
     <section className="relative">
       {/* A soft scrim, like a title over bright footage, so the copy reads over the aurora. */}
@@ -17,12 +23,17 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow: string; titl
           {eyebrow}
         </p>
         <h1
-          aria-label={title}
+          aria-label={plain}
           className="mt-7 max-w-5xl text-[clamp(2.4rem,5.6vw,5.4rem)] font-semibold uppercase leading-[0.96] tracking-[-0.045em] text-[#f3efe6]"
         >
-          {words.map((w, i) => (
+          {words.map(({ w, em }, i) => (
             <span key={i} aria-hidden className="word-rise">
-              <span style={{ animationDelay: `${100 + i * 55}ms` }}>{w}</span>
+              <span
+                className={em ? "font-[family-name:var(--font-display)] text-[1.08em] font-normal normal-case italic tracking-[-0.02em] text-[#f3efe6]/90" : undefined}
+                style={{ animationDelay: `${100 + i * 55}ms` }}
+              >
+                {w}
+              </span>
             </span>
           ))}
         </h1>

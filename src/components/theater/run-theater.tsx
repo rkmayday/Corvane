@@ -53,13 +53,18 @@ export function RunTheater({ runId }: { runId: string }) {
 
   if (error && live.lastSeq === 0) {
     return (
-      <div className="mx-auto flex max-w-md flex-col items-center px-6 py-28 text-center">
-        <WifiOff className="size-6 text-muted-foreground" />
-        <h1 className="mt-4 text-lg font-semibold">Project not available</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+      <div className="mx-auto flex max-w-4xl flex-col items-start px-6 py-28">
+        <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f3efe6]/45">
+          <WifiOff className="size-3.5" /> 404 · Project not available
+        </p>
+        <h1 className="mt-6 text-[clamp(2.8rem,7vw,6rem)] font-semibold uppercase leading-[0.9] tracking-[-0.05em] text-[#f3efe6]">
+          Lost in
+          <span className="block font-[family-name:var(--font-display)] font-normal normal-case italic tracking-[-0.02em] text-[#f3efe6]/85">the snow.</span>
+        </h1>
+        <p className="mt-8 max-w-md text-[15px] leading-relaxed text-[#f3efe6]/65 md:ml-[34%]">
           Demo projects live in this browser tab&apos;s memory and disappear on refresh. Start a new build to see one.
         </p>
-        <Button asChild variant="secondary" className="mt-6">
+        <Button asChild variant="secondary" className="mt-6 md:ml-[34%]">
           <Link href="/">
             <ArrowLeft /> New build
           </Link>

@@ -40,7 +40,7 @@ export default async function LegalDocPage({ params }: { params: Promise<{ slug:
           <ArrowLeft className="size-4" /> Trust Center
         </Link>
         <p className="eyebrow mt-4 lg:mt-0">Legal &amp; Trust · Updated {doc.updated}</p>
-        <h1 className="mt-3 text-[clamp(2.2rem,4.5vw,3.4rem)] font-medium leading-[1.05] tracking-[-0.04em]">{doc.title}</h1>
+        <h1 className="mt-4 text-[clamp(2.6rem,5.4vw,4.6rem)] font-semibold uppercase leading-[0.92] tracking-[-0.05em] text-[#f3efe6]">{doc.title}</h1>
         <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{doc.summary}</p>
 
         <div className="glass mt-8 flex gap-3 rounded-2xl p-4 text-sm" style={{ boxShadow: "0 0 0 1px rgb(240 178 74 / 0.28)" }}>

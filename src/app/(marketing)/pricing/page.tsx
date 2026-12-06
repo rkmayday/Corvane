@@ -74,7 +74,7 @@ const FAQ = [
 export default function PricingPage() {
   return (
     <>
-      <PageHeader eyebrow="Pricing" title="Transparent compute. No markup on your own keys.">
+      <PageHeader eyebrow="Pricing" title="Transparent compute. *No markup on your own keys.*">
         Start free on free models. Bring your own keys when you want more power, and cap every run.
       </PageHeader>
 
