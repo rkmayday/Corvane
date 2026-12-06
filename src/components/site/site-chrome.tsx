@@ -98,7 +98,11 @@ export function SiteFooter() {
         <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground md:px-6">
           © {new Date().getFullYear()} Corvane. You own 100% of the code Corvane builds for you.
           <span className="mt-1 block text-muted-foreground/60">
-            Motion and interaction inspired by Atlas Motion Systems by{" "}
+            Scroll experience inspired by{" "}
+            <a href="https://atlasmotion.com" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:text-foreground hover:underline">
+              Atlas Motion Systems
+            </a>{" "}
+            and the interactive work of{" "}
             <a href="https://lusion.co" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:text-foreground hover:underline">
               Lusion
             </a>

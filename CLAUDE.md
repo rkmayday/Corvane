@@ -26,13 +26,13 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   rotating at the shoulder + feathers fanning around their own roots. Moods: idle, listening, planning, negotiating,
   alert, perched, spread, flying. Labs: `/bird-lab`, `/bird-lab/sheet`. The logo mark is the same silhouette, still.
 - Home hero: the still logo mark at 290px (same drawing as the header mark, no throat hackles, fully opaque rim).
-  On the first scroll it turns edge-on and a real-time 3D raven (three.js, `src/components/raven/raven3d.ts`: lofted
-  body, ~1,000 textured contour feathers, a shoulder/elbow/wrist/hand wing rig with primaries, secondaries and
-  coverts, wedge tail, legs; lab at `/raven-lab`) turns into view. `src/components/journey/raven-journey.tsx` ties
-  its position to scroll (wingbeat speed follows scroll speed): hero -> Plan, then the pinned sideways section
-  (`how-it-moves.tsx`: Plan, Route & talk, Verify slide left) -> workspace card -> footer logo, where it turns back
-  into the mark. Night sky (`backgrounds/night-sky.tsx`, WebGL) and Lenis smooth scroll on the home page. Footer
-  credits Lusion for the motion reference (user's request). All off with reduced motion.
+  The home page follows atlasmotion.com (cited in the footer with Lusion): a WebGL night world
+  (`backgrounds/night-sky.tsx`: moon behind the centre, painterly moonlit cloud decks, ridges) that scroll flies
+  down through; a pinned descent section (`journey/descent.tsx`) with line-wipe headlines and word-by-word copy; the
+  pinned sideways steps (`journey/how-it-moves.tsx`). The raven (`journey/raven-journey.tsx`) turns out of the hero
+  mark, then holds the centre of the screen, backlit by the moon, wingbeats following scroll speed; at the bottom it
+  lands on the footer logo and turns back into it. Its layer sits between the sky and the page. Procedural bird in
+  `raven/raven3d.ts`; a professional glTF model can be dropped in (docs/RAVEN.md). All off with reduced motion.
 - Home routing preview: tapping an AI node sends a messenger bird along a comet-trail path carrying that tool's packet.
 - Depth: fixed grain layer (body::after), vignette, optical `.glass` (lit edge via masked ::before, layered shadows).
 - Audit of the site against Rex's brief: `docs/AUDIT.md` (lists what's next).

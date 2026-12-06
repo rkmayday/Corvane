@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
-import { RavenPerch } from "./raven-perch";
 
 export type Step = { n: string; title: string; text: string };
 
@@ -38,9 +37,9 @@ export function syncScrollLayout() {
 }
 
 /**
- * "How a build moves": pinned while you scroll, the panels slide left one by one (Plan, Route & talk, Verify).
- * The raven perches on each panel's ledge and flies to the next as it slides in. With reduced motion the steps
- * simply stack.
+ * "How a build moves": pinned while you scroll, the panels slide left one by one (Plan, Route & talk, Verify)
+ * while the raven holds the centre of the screen between each step's text and its numeral. With reduced motion
+ * the steps simply stack.
  */
 export function HowItMoves({ steps }: { steps: Step[] }) {
   const reduce = useReducedMotion();
@@ -87,10 +86,9 @@ export function HowItMoves({ steps }: { steps: Step[] }) {
       <section className="mx-auto max-w-6xl px-4 pt-24 md:px-6">
         <p className="eyebrow">How a build moves</p>
         <ol className="mt-4">
-          {steps.map((s, i) => (
-            <li key={s.n} className="grid items-center gap-8 py-12 md:grid-cols-2 md:gap-16">
+          {steps.map((s) => (
+            <li key={s.n} className="py-12">
               <StepText step={s} />
-              <RavenPerch face="left" className={cn("justify-self-center", i % 2 === 1 && "md:order-first")} />
             </li>
           ))}
         </ol>
@@ -111,9 +109,17 @@ export function HowItMoves({ steps }: { steps: Step[] }) {
         <ol ref={trackRef} className="flex h-full will-change-transform" style={{ width: `${n * 100}%` }}>
           {steps.map((s) => (
             <li key={s.n} className="flex h-full items-center" style={{ width: `${100 / n}%` }}>
-              <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 md:grid-cols-[1.1fr_1fr] md:gap-16 md:px-6">
-                <StepText step={s} big />
-                <RavenPerch face="left" className="justify-self-center" />
+              <div className="relative mx-auto flex h-full w-full max-w-6xl items-end px-4 pb-[14svh] md:items-center md:pb-0 md:px-6">
+                <div className="max-w-sm md:max-w-[34%]">
+                  <StepText step={s} big />
+                </div>
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute right-4 top-[18svh] select-none font-semibold leading-none tracking-[-0.06em] text-transparent md:right-6 md:top-auto md:bottom-[12svh]"
+                  style={{ fontSize: "clamp(6rem, 18vw, 16rem)", WebkitTextStroke: "1px rgb(243 239 230 / 0.16)" }}
+                >
+                  {s.n}
+                </span>
               </div>
             </li>
           ))}
@@ -127,7 +133,7 @@ function StepText({ step, big = false }: { step: Step; big?: boolean }) {
   return (
     <div className="border-t border-border pt-6">
       <span className="font-mono text-xs text-muted-foreground">{step.n}</span>
-      <h2 className={cn("mt-4 font-medium tracking-[-0.035em]", big ? "text-4xl md:text-6xl" : "text-3xl md:text-4xl")}>{step.title}</h2>
+      <h2 className={cn("mt-4 font-semibold uppercase tracking-[-0.04em]", big ? "text-4xl md:text-6xl" : "text-3xl md:text-4xl")}>{step.title}</h2>
       <p className={cn("mt-4 max-w-md leading-relaxed text-muted-foreground", big && "md:text-lg")}>{step.text}</p>
     </div>
   );

@@ -20,13 +20,15 @@ export function createStage(canvas: HTMLCanvasElement, maxDpr = 1.75) {
   scene.environment = env;
   scene.environmentIntensity = 0.22;
 
-  const moon = new THREE.DirectionalLight(0xdfe7ff, 2.0);
-  moon.position.set(350, 600, 500);
-  const rim = new THREE.DirectionalLight(0x8fe3d6, 1.3);
-  rim.position.set(-500, 220, -420);
-  const back = new THREE.DirectionalLight(0xa5a8ff, 0.8);
-  back.position.set(420, -80, -500);
-  const sky = new THREE.HemisphereLight(0x22305a, 0x020203, 0.7);
+  // The moon sits behind the bird (upper left of the sky), so the raven is backlit: a dark body whose feather
+  // edges and gloss catch cold light. A dim front fill keeps the near side readable; a teal kicker from the right.
+  const moon = new THREE.DirectionalLight(0xe4ecff, 3.4);
+  moon.position.set(-420, 380, -520);
+  const rim = new THREE.DirectionalLight(0x8fe3d6, 1.1);
+  rim.position.set(520, 160, -380);
+  const back = new THREE.DirectionalLight(0xbfc8ff, 0.55);
+  back.position.set(260, 420, 520);
+  const sky = new THREE.HemisphereLight(0x1c2850, 0x020203, 0.45);
   scene.add(moon, rim, back, sky);
 
   const FOV = 24;

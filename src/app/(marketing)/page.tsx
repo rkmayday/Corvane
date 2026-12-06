@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { HeroStage } from "@/components/site/hero-stage";
 import { RavenJourney } from "@/components/journey/raven-journey";
-import { RavenPerch } from "@/components/journey/raven-perch";
+import { Descent } from "@/components/journey/descent";
 import { HowItMoves } from "@/components/journey/how-it-moves";
 import { NightSky } from "@/components/backgrounds/night-sky";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
@@ -36,12 +36,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         <HeroStage template={template} />
       </section>
 
-      {/* Pinned: scrolling slides Plan, Route & talk and Verify past sideways while the raven rides along. */}
+      {/* Pinned: the camera falls through the night clouds while the headlines reveal around the raven. */}
+      <Descent />
+
+      {/* Pinned: scrolling slides Plan, Route & talk and Verify past sideways; the raven holds the centre. */}
       <HowItMoves steps={STEPS} />
 
-      <section className="relative mx-auto max-w-6xl px-4 pb-32 pt-48 md:px-6 md:pt-64">
-        {/* The raven's last perch: the top edge of the workspace card, above "Start from a template". */}
-        <RavenPerch face="left" ledge={false} className="absolute bottom-auto right-8 top-8 md:right-16 md:top-4" />
+      <section className="relative mx-auto max-w-6xl px-4 pb-32 pt-40 md:px-6">
         <div className="glass lit overflow-hidden rounded-[28px] p-8 md:p-14">
           <div className="grid items-end gap-10 md:grid-cols-[1.2fr_1fr]">
             <div>
