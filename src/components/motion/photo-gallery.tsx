@@ -120,7 +120,7 @@ export function PhotoGallery({ eyebrow, heading, panels, id }: { eyebrow: string
   }
 
   return (
-    <section id={id} ref={sectionRef} aria-label={heading.replace(/\*/g, "")} style={{ height: `${100 + panels.length * 85}svh` }}>
+    <section id={id} ref={sectionRef} data-cursor="Scroll" aria-label={heading.replace(/\*/g, "")} style={{ height: `${100 + panels.length * 85}svh` }}>
       <div className="atlas-grid sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
         <div className="pointer-events-none absolute inset-x-0 top-20 z-10 mx-auto flex max-w-6xl items-center gap-4 px-4 md:top-24 md:px-6">
           <p className="eyebrow">{eyebrow}</p>

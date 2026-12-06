@@ -1,115 +1,104 @@
 "use client";
 
 import * as React from "react";
-import { motion, useAnimate } from "motion/react";
-import { OriginalLogo, RavenMark } from "./raven-mark";
 
+/** Session key: the preloader plays once per browser session. */
 export const INTRO_KEY = "corvane:intro-seen";
 
 /**
- * Runs before first paint (inlined in <head>): turn the intro on only for the first load of a session,
- * and never for reduced-motion users. No flash either way.
+ * Set before first paint (inline in <head>): on a first visit in the session, without reduced motion, mark the
+ * document so the preloader overlay shows from the very first frame (no flash of the page underneath).
  */
 export const INTRO_BOOT_SCRIPT = `try{if(!sessionStorage.getItem("${INTRO_KEY}")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.dataset.intro="on"}}catch(e){}`;
 
-const SIZE = 104;
+const WORD = "CORVANE";
+/** The opening photographs to have ready before the curtain lifts. */
+const PRELOAD = ["/arctic/aurora-alaska.jpg", "/arctic/birch.jpg", "/arctic/cave-figure.jpg"];
 
 /**
- * Load intro: the original teal logo pops up, twists edge-on in 3D as its colour drains, and comes round the other
- * side as the black raven silhouette, which then flies into the header logo's place. ~2.6s. Click or key skips.
+ * The preloader, after the film-title openings on atlasmotion.com and Lusion's sites: a counter runs 000 to 100
+ * while the opening photographs load, the wordmark rises letter by letter over a hairline, then the black splits
+ * like a curtain (top half up, bottom half down) onto the film. Click or any key skips it. At most ~2.4 s.
  */
 export function LogoIntro() {
-  const [scope, animate] = useAnimate();
-  const [active, setActive] = React.useState(false);
+  const [phase, setPhase] = React.useState<"idle" | "count" | "lift" | "done">("idle");
+  const countRef = React.useRef<HTMLSpanElement>(null);
+  const barRef = React.useRef<HTMLSpanElement>(null);
 
   React.useEffect(() => {
     if (document.documentElement.dataset.intro !== "on") return;
-    setActive(true);
-  }, []);
-
-  React.useEffect(() => {
-    if (!active) return;
-    let cancelled = false;
-    const root = document.documentElement;
+    setPhase("count");
+    let loaded = 0;
+    for (const src of PRELOAD) {
+      const img = new Image();
+      img.onload = img.onerror = () => (loaded += 1);
+      img.src = src;
+    }
+    const t0 = performance.now();
+    let raf = 0;
+    let finished = false;
     const finish = () => {
-      if (cancelled) return;
-      cancelled = true;
+      if (finished) return;
+      finished = true;
+      setPhase("lift");
       try {
         sessionStorage.setItem(INTRO_KEY, "1");
-      } catch {
-        // private mode: just don't remember
-      }
-      delete root.dataset.intro;
-      setActive(false);
+      } catch {}
+      setTimeout(() => {
+        delete document.documentElement.dataset.intro;
+        setPhase("done");
+      }, 1100);
     };
+    const tick = (now: number) => {
+      const t = (now - t0) / 1000;
+      // Time runs the counter to 85; the last stretch waits for the photographs (or gives up at 2.4 s).
+      const timePart = Math.min(0.85, t / 1.2);
+      const loadPart = loaded / PRELOAD.length;
+      const p = t > 2.4 ? 1 : timePart < 0.85 ? timePart : 0.85 + 0.15 * loadPart;
+      if (countRef.current) countRef.current.textContent = String(Math.round(p * 100)).padStart(3, "0");
+      if (barRef.current) barRef.current.style.transform = `scaleX(${p.toFixed(3)})`;
+      if (p >= 1) finish();
+      else raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
     const skip = () => finish();
-    window.addEventListener("keydown", skip);
-    window.addEventListener("pointerdown", skip);
-
-    (async () => {
-      const ease = [0.16, 1, 0.3, 1] as const;
-      // 1. The original teal logo pops up.
-      await animate("[data-old]", { scale: [0.35, 1.06, 1], opacity: [0, 1, 1] }, { duration: 0.6, ease });
-      if (cancelled) return;
-      // 2. It twists: turns edge-on in 3D while the teal drains toward black.
-      animate("[data-frost]", { x: ["-120%", "120%"], opacity: [0, 1, 0] }, { duration: 0.55, ease: "easeInOut" });
-      await animate(
-        "[data-old]",
-        { rotateY: [0, 90], rotateZ: [0, -14], scale: [1, 0.9], filter: ["saturate(1) brightness(1)", "saturate(0.2) brightness(0.35)"] },
-        { duration: 0.55, ease: [0.55, 0, 0.75, 0.2] },
-      );
-      if (cancelled) return;
-      // 3. ...and comes round the other side as the black silhouette.
-      animate("[data-old]", { opacity: 0 }, { duration: 0.01 });
-      await animate(
-        "[data-new]",
-        { opacity: [0, 1], rotateY: [-90, 0], rotateZ: [14, 0], scale: [0.9, 1.04, 1] },
-        { duration: 0.7, ease: [0.2, 0.9, 0.3, 1] },
-      );
-      if (cancelled) return;
-      await new Promise((r) => setTimeout(r, 260));
-      // 4. The silhouette flies to the header logo and the curtain lifts.
-      const target = document.querySelector<HTMLElement>("[data-logo-mark]");
-      const from = (scope.current as HTMLElement).querySelector<HTMLElement>("[data-new]");
-      animate(scope.current, { backgroundColor: "rgba(6,7,8,0)" }, { duration: 0.6, ease: "easeOut" });
-      if (target && from) {
-        const a = from.getBoundingClientRect();
-        const b = target.getBoundingClientRect();
-        await animate(
-          from,
-          { x: b.left + b.width / 2 - (a.left + a.width / 2), y: b.top + b.height / 2 - (a.top + a.height / 2), scale: b.width / a.width },
-          { duration: 0.65, ease: [0.65, 0, 0.35, 1] },
-        );
-      } else {
-        await animate(from ?? "[data-new]", { opacity: 0 }, { duration: 0.3 });
-      }
-      finish();
-    })();
-
-    const failsafe = setTimeout(finish, 4000);
+    window.addEventListener("pointerdown", skip, { once: true });
+    window.addEventListener("keydown", skip, { once: true });
     return () => {
-      clearTimeout(failsafe);
-      window.removeEventListener("keydown", skip);
+      cancelAnimationFrame(raf);
       window.removeEventListener("pointerdown", skip);
+      window.removeEventListener("keydown", skip);
     };
-  }, [active, animate, scope]);
+  }, []);
 
-  if (!active) return <div className="intro-overlay fixed inset-0 z-[100] bg-[#060708]" aria-hidden />;
-
+  if (phase === "done") return null;
+  const lifting = phase === "lift";
+  const curtain = "absolute inset-x-0 bg-[#04060b] transition-transform duration-[1000ms] ease-[cubic-bezier(0.76,0,0.24,1)]";
   return (
-    <div ref={scope} className="intro-overlay fixed inset-0 z-[100] place-items-center bg-[#060708]" aria-hidden>
-      <div className="relative grid place-items-center [perspective:700px]" style={{ width: SIZE, height: SIZE }}>
-        <motion.div data-old className="relative overflow-hidden rounded-[22%] [backface-visibility:hidden]" style={{ opacity: 0 }}>
-          <OriginalLogo size={SIZE} />
-          <span
-            data-frost
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(100deg,transparent_20%,rgba(230,246,255,0.85)_50%,transparent_80%)]"
-            style={{ opacity: 0 }}
-          />
-        </motion.div>
-        <motion.div data-new className="absolute inset-0 grid place-items-center [backface-visibility:hidden]" style={{ opacity: 0 }}>
-          <RavenMark size={SIZE * 1.25} />
-        </motion.div>
+    <div aria-hidden className="intro-overlay pointer-events-auto fixed inset-0 z-[70] overflow-hidden">
+      <div className={curtain} style={{ top: 0, height: "50.5%", transform: lifting ? "translate3d(0,-100%,0)" : "none" }} />
+      <div className={curtain} style={{ bottom: 0, height: "50.5%", transform: lifting ? "translate3d(0,100%,0)" : "none" }} />
+      <div
+        className="absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-500"
+        style={{ opacity: lifting ? 0 : 1 }}
+      >
+        <p className="flex overflow-hidden text-[clamp(2.4rem,7vw,6rem)] font-semibold tracking-[0.18em] text-[#f3efe6]">
+          {[...WORD].map((c, i) => (
+            <span key={i} className="intro-letter inline-block" style={{ animationDelay: `${120 + i * 70}ms` }}>
+              {c}
+            </span>
+          ))}
+        </p>
+        <p className="mt-4 font-[family-name:var(--font-display)] text-xl italic text-[#f3efe6]/60">one goal in, the flock builds it</p>
+      </div>
+      <div className="absolute inset-x-6 bottom-8 flex items-center gap-4 transition-opacity duration-500 md:inset-x-10" style={{ opacity: lifting ? 0 : 1 }}>
+        <span ref={countRef} className="font-mono text-xs tabular-nums tracking-[0.2em] text-[#f3efe6]/80">
+          000
+        </span>
+        <span className="relative h-px flex-1 overflow-hidden bg-white/10">
+          <span ref={barRef} className="absolute inset-0 origin-left bg-[#f3efe6]/70" style={{ transform: "scaleX(0)" }} />
+        </span>
+        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#f3efe6]/50">Arctic films</span>
       </div>
     </div>
   );

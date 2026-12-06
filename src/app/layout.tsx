@@ -8,6 +8,7 @@ const display = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["n
 import { CommandMenu } from "@/components/command-menu";
 import { DesignProviders } from "@/design/providers";
 import { INTRO_BOOT_SCRIPT, LogoIntro } from "@/components/brand/logo-intro";
+import { Cursor } from "@/components/site/cursor";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
           <CommandMenu />
           <LogoIntro />
+          <Cursor />
         </DesignProviders>
       </body>
     </html>
