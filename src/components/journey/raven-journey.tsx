@@ -148,7 +148,7 @@ export function RavenJourney() {
               pitch: -0.18 * speed * Math.sign(vel || 1) + 0.3 * takeoff + 0.7 * landing,
               roll: 0.42 + 0.12 * Math.sin(clock * 0.7) - 0.3 * landing - 0.2 * takeoff,
               sweep: 0.3 * landing,
-              tailFan: Math.min(1, 0.3 + 0.7 * Math.max(takeoff, landing)),
+              tailFan: Math.min(1, 0.1 + 0.8 * Math.max(takeoff, landing)),
               tailPitch: 0.05 + 0.35 * landing,
               legs: Math.max(1 - smooth(0.03, 0.2, u) * (1 - landing), 2 * landing * (1 - takeoff)),
             };

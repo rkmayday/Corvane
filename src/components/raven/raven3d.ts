@@ -20,12 +20,12 @@ import { PERCHED, clamp01, type Pose } from "./pose";
 type Sec = { x: number; top: number; bot: number; w: number };
 
 const SHOULDER = new THREE.Vector3(22, 15, 17);
-const BONES = { humerus: 37, forearm: 47, hand: 36 };
+const BONES = { humerus: 40, forearm: 53, hand: 41 };
 const NECK = new THREE.Vector3(44, 12, 0);
 const HIP = new THREE.Vector3(-6, -20, 6);
 const TAIL_BASE = new THREE.Vector3(-56, 3, 0);
-const TAIL_LEN = 80;
-const PRIMARY_LEN = [64, 71, 78, 85, 91, 96, 100, 101, 97, 84];
+const TAIL_LEN = 90;
+const PRIMARY_LEN = [70, 78, 86, 94, 101, 107, 112, 113, 108, 92];
 const N_SEC = 12;
 const EYE = new THREE.Vector3(25, 14.5, 9.4);
 
@@ -530,7 +530,8 @@ export class Raven3D {
       for (let i = 9; i >= 0; i--) {
         const f = i / 9;
         const root = wrist.clone().addScaledVector(d3, BONES.hand * (0.08 + 0.92 * f));
-        const th = lerp(-1.6 + 0.012 * i, lerp(-1.5, -0.1, Math.pow(f, 0.85)) + sw * 0.5, eP);
+        const splay = i >= 5 ? (i - 4) * 0.045 + Math.sin(i * 7.3) * 0.03 : 0;
+        const th = lerp(-1.6 + 0.012 * i, lerp(-1.5, -0.1, Math.pow(f, 0.85)) + sw * 0.5 + splay, eP);
         const A = inPlane(uHand, fwd, th);
         const B = inPlane(uHand, fwd, th + Math.PI / 2);
         const len = PRIMARY_LEN[i];
@@ -542,7 +543,7 @@ export class Raven3D {
         const f = j / (N_SEC - 1);
         const root = wrist.clone().addScaledVector(d2, -BONES.forearm * f * 0.98);
         const th = lerp(lerp(-1.18, -1.48, f), lerp(-1.52, -1.86, f) + sw * 0.25, e);
-        put(this.flight, fi++, root, inPlane(uArm, fwd, th), inPlane(uArm, fwd, th + Math.PI / 2), nArm, lerp(57, 51, f), 13.5, 1.4 + 0.1 * (N_SEC - j));
+        put(this.flight, fi++, root, inPlane(uArm, fwd, th), inPlane(uArm, fwd, th + Math.PI / 2), nArm, lerp(62, 55, f), 14, 1.4 + 0.1 * (N_SEC - j));
       }
       for (let j = 0; j < 3; j++) {
         const root = elbow.clone().addScaledVector(d1, -BONES.humerus * (0.15 + 0.22 * j));
@@ -602,7 +603,7 @@ export class Raven3D {
       const a = off * spread;
       const A = back.clone().multiplyScalar(Math.cos(a)).addScaledVector(out, Math.sin(a));
       const B = out.clone().multiplyScalar(Math.cos(a)).addScaledVector(back, -Math.sin(a));
-      put(this.flight, fi++, TAIL_BASE.clone().addScaledVector(out, off * 3), A, B, top, TAIL_LEN - 26 * Math.pow(Math.abs(off), 1.35), 11, 0.15 * rank);
+      put(this.flight, fi++, TAIL_BASE.clone().addScaledVector(out, off * 3), A, B, top, TAIL_LEN - 36 * Math.pow(Math.abs(off), 1.25), 11, 0.15 * rank);
     });
     for (let i = 4; i >= 0; i--) {
       const off = (i - 2) / 2;

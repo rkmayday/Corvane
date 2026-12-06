@@ -36,7 +36,7 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
     <div className="w-full max-w-sm">
       <div className="flex flex-col items-center text-center">
         <LogoMark className="size-11" />
-        <h1 className="mt-5 text-2xl font-medium tracking-[-0.03em]">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
+        <h1 className="app-title mt-5 !text-[clamp(1.7rem,2.6vw,2.2rem)]">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
           {mode === "login" ? "Sign in to your projects and agents." : "Then connect your AI accounts in about a minute."}
         </p>

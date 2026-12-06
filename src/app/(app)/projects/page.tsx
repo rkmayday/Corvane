@@ -18,7 +18,7 @@ export default function ProjectsPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 md:px-6">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-medium">Projects</h1>
+          <h1 className="app-title">Projects</h1>
           <p className="mt-1 text-sm text-muted-foreground">Every build, with its turns, spend, and a replay of how the AIs worked together.</p>
         </div>
         <Button asChild size="sm">

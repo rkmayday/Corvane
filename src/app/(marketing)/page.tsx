@@ -4,7 +4,6 @@ import { HeroStage } from "@/components/site/hero-stage";
 import { RavenJourney } from "@/components/journey/raven-journey";
 import { Descent } from "@/components/journey/descent";
 import { HowItMoves } from "@/components/journey/how-it-moves";
-import { NightSky } from "@/components/backgrounds/night-sky";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
 import { findTemplate } from "@/lib/templates";
 
@@ -63,7 +62,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         </div>
       </section>
 
-      <NightSky />
       <SmoothScroll />
       <RavenJourney />
     </>

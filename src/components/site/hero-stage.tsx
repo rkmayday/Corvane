@@ -3,7 +3,8 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useReducedMotion } from "motion/react";
-import { Bird, type BirdMood } from "@/components/bird/bird";
+import type { BirdMood } from "@/components/bird/bird";
+import { RavenPerch3D } from "@/components/raven/raven-perch-3d";
 import { RavenMark } from "@/components/brand/raven-mark";
 import { startRun } from "@/data/runs";
 import type { ToolId } from "@/lib/events";
@@ -275,7 +276,7 @@ export function HeroStage({ template }: { template?: Template }) {
             className="pointer-events-none absolute left-0 top-0 z-20"
             style={{ offsetPath: `path("${courier.d}")`, offsetRotate: "0deg", offsetAnchor: "50% 50%", willChange: "offset-distance, transform" }}
           >
-            <Bird mood="flying" size={74} track={false} />
+            <RavenPerch3D mood="flying" size={120} bare />
           </div>
         </>
       )}
@@ -304,7 +305,7 @@ export function HeroStage({ template }: { template?: Template }) {
             className="pointer-events-none absolute left-0 top-0 z-20"
             style={{ offsetPath: `path("${flight.d}")`, offsetRotate: "0deg", offsetAnchor: "50% 50%", willChange: "offset-distance, transform" }}
           >
-            <Bird mood={mood} size={120} track={false} />
+            <RavenPerch3D mood={mood === "spread" ? "spread" : "flying"} size={170} bare />
           </div>
         </>
       )}
@@ -316,10 +317,22 @@ export function HeroStage({ template }: { template?: Template }) {
         </div>
       </div>
 
-      <h1 className="mt-4 max-w-3xl text-center text-[clamp(2.4rem,6vw,4.6rem)] font-medium leading-[1.02] tracking-[-0.045em]">
-        Say what to build.
+      {/* Same headline treatment as every page: uppercase, words rising out of a mask one after another. */}
+      <h1
+        aria-label="Say what to build. We'll handle the rest."
+        className="mt-4 max-w-5xl text-center text-[clamp(2.2rem,4.9vw,4.4rem)] font-semibold uppercase leading-[0.95] tracking-[-0.045em] text-[#f3efe6]"
+      >
+        {["Say", "what", "to", "build."].map((w, i) => (
+          <span key={w} aria-hidden className="word-rise">
+            <span style={{ animationDelay: `${150 + i * 60}ms` }}>{w}</span>
+          </span>
+        ))}
         <br />
-        <span className="text-muted-foreground">The flock builds it.</span>
+        {["We'll", "handle", "the", "rest."].map((w, i) => (
+          <span key={w} aria-hidden className="word-rise text-[#f3efe6]/45">
+            <span style={{ animationDelay: `${420 + i * 60}ms` }}>{w}</span>
+          </span>
+        ))}
       </h1>
       <p className="mt-5 max-w-xl text-center text-[17px] leading-relaxed text-muted-foreground">
         Corvane hands each part of your project to the AI that&apos;s best at it, from Figma and Lovable to Claude Code,

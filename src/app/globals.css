@@ -244,6 +244,53 @@
   }
 }
 
+/* App page titles: the same voice as the site's headlines, smaller, rising in on load. */
+.app-title {
+  font-size: clamp(1.9rem, 3vw, 2.7rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: #f3efe6;
+  animation: app-title-rise 0.8s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+@keyframes app-title-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.35em, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-title {
+    animation: none;
+  }
+}
+
+/* Headline words rise out of a mask, one after another (page headers). Transform only. */
+.word-rise {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-right: 0.24em;
+}
+.word-rise > span {
+  display: inline-block;
+  transform: translate3d(0, 108%, 0);
+  animation: word-rise 0.95s cubic-bezier(0.2, 0.7, 0.1, 1) forwards;
+}
+@keyframes word-rise {
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-rise > span {
+    animation: none;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

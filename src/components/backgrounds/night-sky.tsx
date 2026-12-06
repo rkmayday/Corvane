@@ -6,7 +6,8 @@ import { useReducedMotion } from "motion/react";
 import { pointer } from "@/design/pointer";
 
 /**
- * The home page's world, after Atlas Motion's descent through painted clouds (atlasmotion.com), at night.
+ * The site's world, after Atlas Motion's descent through painted clouds (atlasmotion.com), at night. Mounted by
+ * the marketing layout and the app shell (dimmed there).
  *
  * One full-screen shader: a moonlit night sky with stars, a large moon, three decks of painterly clouds and three
  * mountain ridges. Scrolling through the hero and the [data-descent] section flies the camera down through the
@@ -30,6 +31,8 @@ uniform float uScroll;   // px, for gentle parallax after the descent
 uniform vec2 uPointer;   // -1..1
 uniform vec4 uMeteor;
 uniform float uMeteorT;
+uniform float uDim;      // 1 full, lower in the app so work UI stays calm
+uniform vec3 uMoon;      // x, y (screen units, y up) and radius
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -76,10 +79,10 @@ void main() {
   // Sky: deep blue night, luminous around the moon and toward the horizon haze.
   vec3 col = mix(vec3(0.06, 0.08, 0.15), vec3(0.012, 0.016, 0.035), smoothstep(-0.5, 0.75, p.y));
 
-  // Moon: behind the centre of the screen, where the raven flies, rising slowly as we descend.
-  vec2 moon = vec2(0.02, 0.06 + d * 0.3) + par * 0.4;
+  // Moon: behind the raven on the home page, upper right elsewhere (placed from JS).
+  vec2 moon = uMoon.xy + par * 0.4;
   float md = length(p - moon);
-  float R0 = 0.155 * min(1.0, (uRes.x / uRes.y) / 1.2);
+  float R0 = uMoon.z;
   col += vec3(0.2, 0.25, 0.4) * exp(-md * 2.6) * 0.55 + vec3(0.55, 0.6, 0.75) * exp(-md * 9.0) * 0.35;
   float disc = smoothstep(R0, R0 - 0.004, md);
   vec2 mp = (p - moon) / R0;
@@ -161,21 +164,25 @@ void main() {
   }
 
   float vig = smoothstep(1.3, 0.3, length(p * vec2(0.8, 1.0)));
-  col *= 0.6 + 0.4 * vig;
+  col *= (0.6 + 0.4 * vig) * uDim;
   col += (hash(frag + uTime) - 0.5) / 255.0;
   gl_FragColor = vec4(col, 1.0);
 }
 `;
 
-/** 0..1: how far the camera has descended, from the top of the page to the end of the [data-descent] section. */
+/**
+ * 0..1: how far the camera has descended. On a page with a [data-descent] section (home) it follows the scroll from
+ * the top of the page to the end of that section. Elsewhere the camera has already landed below the clouds, with
+ * the ridges in view, and drifts a little as you scroll.
+ */
 function descentProgress() {
   const el = document.querySelector<HTMLElement>("[data-descent]");
-  if (!el) return Math.min(1, window.scrollY / (window.innerHeight * 2));
+  if (!el) return 0.9 + 0.06 * Math.min(1, window.scrollY / (window.innerHeight * 3));
   const end = el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
   return Math.min(1, Math.max(0, window.scrollY / Math.max(1, end)));
 }
 
-export function NightSky() {
+export function NightSky({ dim = 1 }: { dim?: number }) {
   const reduce = useReducedMotion();
   const [host, setHost] = React.useState<HTMLElement | null>(null);
   const ref = React.useRef<HTMLCanvasElement>(null);
@@ -203,6 +210,8 @@ export function NightSky() {
         uPointer: { value: new THREE.Vector2(0, 0) },
         uMeteor: { value: new THREE.Vector4(0, 0, 1, 0.4) },
         uMeteorT: { value: -1 },
+        uDim: { value: dim },
+        uMoon: { value: new THREE.Vector3(0, 0, 0.15) },
       };
       const mat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms, depthTest: false, depthWrite: false });
       const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
@@ -224,7 +233,19 @@ export function NightSky() {
       const frame = (now: number) => {
         const t = (now - t0) / 1000;
         uniforms.uTime.value = t;
-        uniforms.uDescent.value = descentProgress();
+        const d = descentProgress();
+        uniforms.uDescent.value = d;
+        // Home: the moon sits behind the centre, where the raven flies, rising as we descend. Other pages: upper
+        // right, clear of the headlines. App: smaller, tucked further into the corner.
+        const aspect = window.innerWidth / window.innerHeight;
+        const fit = Math.min(1, aspect / 1.2);
+        if (document.querySelector("[data-descent]")) uniforms.uMoon.value.set(0.02, 0.06 + d * 0.3, 0.155 * fit);
+        else if (dim < 1) uniforms.uMoon.value.set(aspect * 0.5 - 0.03, 0.47, 0.085);
+        else {
+          // Rises out of view as you scroll, so it never sits behind content further down.
+          const rise = (window.scrollY / window.innerHeight) * 0.85;
+          uniforms.uMoon.value.set(aspect < 1 ? 0.12 : aspect * 0.5 - 0.3, (aspect < 1 ? 0.36 : 0.26) + rise, 0.13 * fit);
+        }
         uniforms.uScroll.value = window.scrollY;
         const tx = pointer.active ? (pointer.x / window.innerWidth) * 2 - 1 : 0;
         const ty = pointer.active ? -((pointer.y / window.innerHeight) * 2 - 1) : 0;
@@ -265,7 +286,7 @@ export function NightSky() {
       disposed = true;
       cleanup();
     };
-  }, [host, reduce]);
+  }, [host, reduce, dim]);
 
   if (!host) return null;
   return createPortal(

@@ -33,7 +33,7 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 md:px-6">
-      <h1 className="text-3xl font-medium">Settings</h1>
+      <h1 className="app-title">Settings</h1>
       <p className="mt-1 text-sm text-muted-foreground">Account and sandbox preferences. Defaults apply to every new build.</p>
 
       <Card title="Build defaults">

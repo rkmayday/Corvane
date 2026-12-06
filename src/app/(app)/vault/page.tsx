@@ -20,7 +20,7 @@ export default function VaultPage() {
           <KeyRound className="size-5" />
         </span>
         <div>
-          <h1 className="text-3xl font-medium">Vault</h1>
+          <h1 className="app-title">Vault</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Connect the accounts and keys Corvane routes work to. Design preview: keys aren&apos;t stored, only their last
             four characters.

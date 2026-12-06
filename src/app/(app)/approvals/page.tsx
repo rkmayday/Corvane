@@ -15,7 +15,7 @@ export default function ApprovalsPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 md:px-6">
-      <h1 className="text-3xl font-medium">Approvals</h1>
+      <h1 className="app-title">Approvals</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Builds waiting on you: spend past a budget cap, the three-strike circuit breaker, live payments and public deploys.
       </p>

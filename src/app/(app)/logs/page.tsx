@@ -64,7 +64,7 @@ export default function LogsPage() {
   return (
     <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 md:px-6 lg:grid-cols-[280px_minmax(0,1fr)]">
       <aside>
-        <h1 className="text-3xl font-medium">Execution log</h1>
+        <h1 className="app-title">Execution log</h1>
         <p className="mt-1 text-sm text-muted-foreground">How the agent coordinated across tools.</p>
         <ul className="mt-6 space-y-1">
           {runs?.map((r) => (

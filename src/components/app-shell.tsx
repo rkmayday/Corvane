@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NightSky } from "@/components/backgrounds/night-sky";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { Command as CommandIcon } from "lucide-react";
@@ -17,6 +18,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh">
+      <NightSky dim={0.55} />
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-border bg-card/40 px-3 py-4 backdrop-blur md:flex">
         <Logo />
         <nav className="mt-6 flex flex-col gap-0.5" aria-label="App">
@@ -47,8 +49,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="mt-auto space-y-3">
           <div className="rounded-lg border border-border bg-muted/50 p-3 text-xs text-muted-foreground">
-            <p className="font-medium text-foreground">Demo data</p>
-            <p className="mt-1">Builds are scripted until a real engine is connected.</p>
+            <p className="font-medium text-foreground">No agent connected</p>
+            <p className="mt-1">Builds wait here until your partner&apos;s engine is plugged in.</p>
           </div>
           <AppFooterLinks />
         </div>

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useReducedMotion } from "motion/react";
-import { Bird } from "@/components/bird/bird";
+import { RavenPerch3D } from "@/components/raven/raven-perch-3d";
 import type { TurnView } from "@/lib/run-state";
 import { TOOLS } from "@/lib/tools";
 
@@ -128,7 +128,7 @@ export function MessengerLayer({ turns, enabled }: { turns: TurnView[]; enabled:
         className="absolute left-0 top-0"
         style={{ offsetPath: `path("${flight.d}")`, offsetRotate: "0deg", offsetAnchor: "50% 50%", opacity: 0, willChange: "offset-distance, transform, opacity" }}
       >
-        <Bird mood="flying" size={46} track={false} />
+        <RavenPerch3D mood="flying" size={80} bare />
         {flight.label && (
           <span
             className="absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-2 py-0.5 font-mono text-[10px] text-foreground/90 ring-1 ring-white/10 backdrop-blur"

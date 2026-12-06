@@ -60,7 +60,7 @@ export const GLIDE: Pose = {
   flap: 0.1,
   hand: 0.02,
   ext: 1,
-  tailFan: 0.3,
+  tailFan: 0.12,
   tailPitch: 0.04,
   legs: 0,
   head: 0,
