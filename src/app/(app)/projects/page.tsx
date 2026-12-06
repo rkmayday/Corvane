@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AppBanner } from "@/components/app-banner";
 import { motion } from "motion/react";
 import { Activity, History, MessagesSquare, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:px-6">
+      <AppBanner src="/arctic/camp.jpg" kicker="Projects" line="Every build, *in one place*" position="50% 70%" />
       <div className="flex items-end justify-between gap-4">
         <div>
           <h1 className="app-title">Projects</h1>

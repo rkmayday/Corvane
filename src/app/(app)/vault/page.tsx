@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AppBanner } from "@/components/app-banner";
 import { Check, KeyRound, Lock, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PROVIDERS, type ProviderId, type VaultEntryView } from "@/lib/vault/providers";
@@ -15,6 +16,7 @@ export default function VaultPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 md:px-6">
+      <AppBanner src="/arctic/black-ice.jpg" kicker="Vault" line="Keys, kept *sealed*" position="50% 50%" />
       <div className="flex items-start gap-3">
         <span className="grid size-10 place-items-center rounded-xl border border-border bg-card text-accent">
           <KeyRound className="size-5" />

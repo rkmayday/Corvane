@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AppBanner } from "@/components/app-banner";
 import Link from "next/link";
 import { Download, FileSearch, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -48,9 +49,11 @@ export default function LogsPage() {
 
   if (runs && runs.length === 0) {
     return (
-      <div className="mx-auto flex max-w-xl flex-col items-center px-6 py-28 text-center">
+      <div className="mx-auto max-w-6xl px-4 py-10 md:px-6">
+        <AppBanner src="/arctic/ice-ceiling.jpg" kicker="Execution log" line="Every turn, *on the record*" position="50% 40%" />
+      <div className="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
         <FileSearch className="size-5 text-muted-foreground" />
-        <h1 className="mt-4 text-xl font-semibold tracking-tight">Execution log</h1>
+        <h1 className="app-title mt-4">Execution log</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Every prompt, reply and routing decision from your runs shows up here. Start a run to see one.
         </p>
@@ -58,11 +61,15 @@ export default function LogsPage() {
           <Link href="/">New run</Link>
         </Button>
       </div>
+      </div>
     );
   }
 
   return (
     <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 md:px-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <div className="lg:col-span-2">
+        <AppBanner src="/arctic/ice-ceiling.jpg" kicker="Execution log" line="Every turn, *on the record*" position="50% 40%" />
+      </div>
       <aside>
         <h1 className="app-title">Execution log</h1>
         <p className="mt-1 text-sm text-muted-foreground">How the agent coordinated across tools.</p>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AppBanner } from "@/components/app-banner";
 import { Check, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -33,6 +34,7 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 md:px-6">
+      <AppBanner src="/arctic/cave-roof.jpg" kicker="Settings" line="Make it *yours*" position="50% 40%" />
       <h1 className="app-title">Settings</h1>
       <p className="mt-1 text-sm text-muted-foreground">Account and sandbox preferences. Defaults apply to every new build.</p>
 

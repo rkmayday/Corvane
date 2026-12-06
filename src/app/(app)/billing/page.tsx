@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AppBanner } from "@/components/app-banner";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { Receipt } from "lucide-react";
@@ -34,6 +35,7 @@ export default function BillingPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 md:px-6">
+      <AppBanner src="/arctic/frost-a.jpg" kicker="Billing" line="Spend, in *plain sight*" position="50% 50%" />
       <h1 className="app-title">Billing</h1>
       <p className="mt-1 text-sm text-muted-foreground">Live token and credit burn for this month, by provider.</p>
 

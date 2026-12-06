@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AppBanner } from "@/components/app-banner";
 import { Inbox } from "lucide-react";
 import { ApprovalCard } from "@/components/theater/approval-card";
 import { CircuitBreakerCard, PaymentGateCard } from "@/components/theater/gates";
@@ -15,6 +16,7 @@ export default function ApprovalsPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 md:px-6">
+      <AppBanner src="/arctic/corona.jpg" kicker="Approvals" line="Waiting on *you*" position="50% 35%" />
       <h1 className="app-title">Approvals</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Builds waiting on you: spend past a budget cap, the three-strike circuit breaker, live payments and public deploys.
