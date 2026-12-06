@@ -70,7 +70,6 @@ const PRODUCT = [
   { href: "/", label: "Command Center" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/integrations", label: "Integrations" },
-  { href: "/templates", label: "Templates" },
   { href: "/pricing", label: "Pricing" },
 ];
 const APP = [

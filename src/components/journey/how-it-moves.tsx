@@ -98,7 +98,7 @@ export function HowItMoves({ steps }: { steps: Step[] }) {
 
   return (
     <section ref={sectionRef} data-hscroll aria-label="How a build moves" style={{ height: `${100 + (n - 1) * 120}svh` }}>
-      <div className="sticky top-0 h-[100svh] overflow-hidden">
+      <div className="atlas-grid sticky top-0 h-[100svh] overflow-hidden">
         <div className="pointer-events-none absolute inset-x-0 top-20 z-10 mx-auto flex max-w-6xl items-center gap-4 px-4 md:top-24 md:px-6">
           <p className="eyebrow">How a build moves</p>
           <span className="relative h-px flex-1 overflow-hidden bg-white/[0.08]">

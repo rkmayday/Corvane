@@ -244,6 +244,15 @@
   }
 }
 
+/* Atlas-style construction grid: faint column rules over a pinned section. */
+.atlas-grid {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgb(243 239 230 / 0.045) 0 1px,
+    transparent 1px calc(100% / 12)
+  );
+}
+
 /* App page titles: the same voice as the site's headlines, smaller, rising in on load. */
 .app-title {
   font-size: clamp(1.9rem, 3vw, 2.7rem);

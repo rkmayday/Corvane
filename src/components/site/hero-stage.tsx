@@ -4,12 +4,9 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useReducedMotion } from "motion/react";
 import type { BirdMood } from "@/components/bird/bird";
-import { RavenPerch3D } from "@/components/raven/raven-perch-3d";
-import { RavenMark } from "@/components/brand/raven-mark";
 import { startRun } from "@/data/runs";
 import type { ToolId } from "@/lib/events";
 import type { RunRequest } from "@/lib/run-request";
-import type { Template } from "@/lib/templates";
 import { TOOLS } from "@/lib/tools";
 import { cn } from "@/lib/utils";
 import { PromptBar } from "./prompt-bar";
@@ -53,7 +50,7 @@ function smoothPath(p: Pt[]) {
  * On launch the bird spreads its wings and flies a glowing route through every AI node, then the workspace opens.
  * The flight is presentation only; the run itself is started through the data seam before it begins.
  */
-export function HeroStage({ template }: { template?: Template }) {
+export function HeroStage() {
   const router = useRouter();
   const reduce = useReducedMotion();
   const stageRef = React.useRef<HTMLDivElement>(null);
@@ -276,7 +273,7 @@ export function HeroStage({ template }: { template?: Template }) {
             className="pointer-events-none absolute left-0 top-0 z-20"
             style={{ offsetPath: `path("${courier.d}")`, offsetRotate: "0deg", offsetAnchor: "50% 50%", willChange: "offset-distance, transform" }}
           >
-            <RavenPerch3D mood="flying" size={120} bare />
+            <span className="block size-3 rounded-full bg-[#eef6ff] shadow-[0_0_14px_4px_rgb(127_217_204/0.7)]" />
           </div>
         </>
       )}
@@ -305,17 +302,13 @@ export function HeroStage({ template }: { template?: Template }) {
             className="pointer-events-none absolute left-0 top-0 z-20"
             style={{ offsetPath: `path("${flight.d}")`, offsetRotate: "0deg", offsetAnchor: "50% 50%", willChange: "offset-distance, transform" }}
           >
-            <RavenPerch3D mood={mood === "spread" ? "spread" : "flying"} size={170} bare />
+            <span className="block size-4 rounded-full bg-[#eef6ff] shadow-[0_0_14px_4px_rgb(127_217_204/0.7)]" />
           </div>
         </>
       )}
 
-      {/* The hero bird is the logo mark itself, standing still. The scroll journey fades it via data-raven-origin. */}
-      <div ref={perchRef} className={cn("relative mt-6 transition-opacity duration-200", flight && "opacity-0")}>
-        <div data-raven-origin>
-          <RavenMark size={290} title="The Corvane raven" />
-        </div>
-      </div>
+      {/* Where routing previews and the launch flight start from: the middle of the stage, above the headline. */}
+      <div ref={perchRef} aria-hidden className={cn("relative mt-16 h-24 w-24 md:mt-24", flight && "opacity-0")} />
 
       {/* Same headline treatment as every page: uppercase, words rising out of a mask one after another. */}
       <h1
@@ -340,7 +333,7 @@ export function HeroStage({ template }: { template?: Template }) {
       </p>
 
       <div className="mt-10 w-full max-w-2xl">
-        <PromptBar template={template} onLaunch={launch} launching={launching} />
+        <PromptBar onLaunch={launch} launching={launching} />
       </div>
       <p className="mt-2 hidden text-center text-xs text-muted-foreground/70 md:block">Tap any AI around the bird to preview what Corvane sends it.</p>
     </div>

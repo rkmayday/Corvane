@@ -82,7 +82,7 @@ export function Descent() {
 
   return (
     <section ref={ref} data-descent aria-label="How Corvane works" style={{ height: "320svh" }}>
-      <div className="sticky top-0 h-[100svh] overflow-hidden">
+      <div className="atlas-grid sticky top-0 h-[100svh] overflow-hidden">
         {BEATS.map((b, bi) => (
           <div key={bi} data-beat className="absolute inset-0" style={{ opacity: bi === 0 ? 1 : 0 }}>
             {/* Headline above the raven: the second line steps right, as in Atlas's hero. */}

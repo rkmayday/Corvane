@@ -5,7 +5,6 @@ import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring 
 import { ArrowUp, Loader2 } from "lucide-react";
 import { GOAL_MAX, GOAL_MIN, MODES, RunRequestSchema, type Mode, type RunRequest } from "@/lib/run-request";
 import { loadPreferences } from "@/lib/preferences";
-import type { Template } from "@/lib/templates";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,11 +12,9 @@ import { cn } from "@/lib/utils";
  * what happens next. The whole bar drifts a few pixels toward the pointer and its edge lights where you aim.
  */
 export function PromptBar({
-  template,
   onLaunch,
   launching,
 }: {
-  template?: Template;
   onLaunch: (req: RunRequest) => void;
   launching: boolean;
 }) {
@@ -25,17 +22,17 @@ export function PromptBar({
   const textRef = React.useRef<HTMLTextAreaElement>(null);
   const reduce = useReducedMotion();
 
-  const [goal, setGoal] = React.useState(template?.goal ?? "");
-  const [mode, setMode] = React.useState<Mode>(template?.mode ?? "hybrid");
+  const [goal, setGoal] = React.useState("");
+  const [mode, setMode] = React.useState<Mode>("hybrid");
   const [cap, setCap] = React.useState(0);
   const [error, setError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     const p = loadPreferences();
-    if (!template) setMode(p.mode);
+    setMode(p.mode);
     const b = Number(p.budget);
     if (Number.isFinite(b) && b > 0) setCap(Math.min(100, Math.round(b)));
-  }, [template]);
+  }, []);
 
   React.useEffect(() => {
     const el = textRef.current;
@@ -63,7 +60,7 @@ export function PromptBar({
 
   function submit() {
     setError(null);
-    const parsed = RunRequestSchema.safeParse({ goal, stack: template?.stack ?? [], mode, budgetUsd: cap > 0 ? cap : null });
+    const parsed = RunRequestSchema.safeParse({ goal, stack: [], mode, budgetUsd: cap > 0 ? cap : null });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Check the goal and try again.");
       textRef.current?.focus();
