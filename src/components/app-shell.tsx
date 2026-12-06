@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { NightSky } from "@/components/backgrounds/night-sky";
+import { ArcticFilm } from "@/components/backgrounds/arctic-film";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { Command as CommandIcon } from "lucide-react";
@@ -18,7 +18,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh">
-      <NightSky dim={0.55} />
+      <ArcticFilm dim={0.5} />
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-border bg-card/40 px-3 py-4 backdrop-blur md:flex">
         <Logo />
         <nav className="mt-6 flex flex-col gap-0.5" aria-label="App">

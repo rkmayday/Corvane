@@ -7,7 +7,7 @@ import type { BirdMood } from "@/components/bird/bird";
 import { GLIDE, PERCHED, flapPose, lerpPose, type Pose } from "./pose";
 
 /**
- * The 3D raven, perched in a small window in front of a low moon: the workspace's status bird. Its mood comes from
+ * The 3D raven, perched in a small window: the workspace's status bird. Its mood comes from
  * the run (theater/bird-status.tsx) and maps to real behaviour:
  * - listening: alert posture, head up, watching the cursor
  * - planning: head tilts and turns, considering
@@ -132,20 +132,6 @@ export function RavenPerch3D({ mood, size = 200, title, bare = false }: { mood: 
     <div className="relative mx-auto" style={{ width: w, height: h }} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
       {!bare && (
         <>
-      {/* A low moon behind the bird: it is backlit, so its outline and gloss read against the light. */}
-      <span
-        aria-hidden
-        className="absolute rounded-full"
-        style={{
-          width: w * 0.62,
-          height: w * 0.62,
-          left: w * 0.3,
-          top: h * 0.04,
-          background: "radial-gradient(circle at 42% 40%, #eef0f6 0%, #d9dce6 45%, #b9bfcf 70%, #9aa2b8 100%)",
-          boxShadow: "0 0 60px 10px rgb(120 140 200 / 0.18)",
-          opacity: 0.85,
-        }}
-      />
       <span aria-hidden className="absolute inset-x-[6%] bottom-[11%] h-px" style={{ background: "linear-gradient(90deg, transparent, rgb(255 255 255 / 0.25), transparent)" }} />
         </>
       )}

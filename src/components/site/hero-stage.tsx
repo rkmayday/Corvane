@@ -273,7 +273,6 @@ export function HeroStage() {
             className="pointer-events-none absolute left-0 top-0 z-20"
             style={{ offsetPath: `path("${courier.d}")`, offsetRotate: "0deg", offsetAnchor: "50% 50%", willChange: "offset-distance, transform" }}
           >
-            <span className="block size-3 rounded-full bg-[#eef6ff] shadow-[0_0_14px_4px_rgb(127_217_204/0.7)]" />
           </div>
         </>
       )}
@@ -302,7 +301,6 @@ export function HeroStage() {
             className="pointer-events-none absolute left-0 top-0 z-20"
             style={{ offsetPath: `path("${flight.d}")`, offsetRotate: "0deg", offsetAnchor: "50% 50%", willChange: "offset-distance, transform" }}
           >
-            <span className="block size-4 rounded-full bg-[#eef6ff] shadow-[0_0_14px_4px_rgb(127_217_204/0.7)]" />
           </div>
         </>
       )}

@@ -1,10 +1,10 @@
-import { NightSky } from "@/components/backgrounds/night-sky";
+import { ArcticFilm } from "@/components/backgrounds/arctic-film";
 import { SiteFooter, SiteHeader } from "@/components/site/site-chrome";
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <NightSky />
+      <ArcticFilm />
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
