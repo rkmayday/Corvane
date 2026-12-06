@@ -345,3 +345,13 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Pricing cap slider: a hairline track with a bright knob. */
+.cap-range { appearance: none; height: 18px; background: transparent; cursor: pointer; }
+.cap-range::-webkit-slider-runnable-track { height: 1px; background: rgb(243 239 230 / 0.25); }
+.cap-range::-moz-range-track { height: 1px; background: rgb(243 239 230 / 0.25); }
+.cap-range::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -9px; border-radius: 999px; background: #f3efe6; box-shadow: 0 0 0 6px rgb(243 239 230 / 0.08); }
+.cap-range::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 999px; background: #f3efe6; }
+.cap-range:focus-visible { outline: none; }
+.cap-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--accent); }
+.faq summary::-webkit-details-marker { display: none; }
