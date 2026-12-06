@@ -355,3 +355,8 @@
 .cap-range:focus-visible { outline: none; }
 .cap-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--accent); }
 .faq summary::-webkit-details-marker { display: none; }
+
+/* Sound toggle level bars (transform only). */
+.sound-bar { height: 12px; transform-origin: bottom; animation: sound-bar 0.9s ease-in-out infinite alternate; }
+@keyframes sound-bar { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .sound-bar { animation: none; transform: scaleY(0.6); } }

@@ -13,6 +13,7 @@ import { DesignProviders } from "@/design/providers";
 import { INTRO_BOOT_SCRIPT, LogoIntro } from "@/components/brand/logo-intro";
 import { Cursor } from "@/components/site/cursor";
 import { FrostTransition } from "@/components/site/frost-transition";
+import { Decoder } from "@/components/motion/decoder";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <LogoIntro />
           <Cursor />
           <FrostTransition />
+          <Decoder />
         </DesignProviders>
       </body>
     </html>

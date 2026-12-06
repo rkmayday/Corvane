@@ -38,6 +38,10 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   No DeepSeek anywhere (Rex); the open-weight tool is labelled "Open models".
 - Page transitions: `site/frost-transition.tsx` (root layout), a WebGL freeze from the click point, the destination's
   name, then a thaw onto the new page. Internal same-tab links only; `data-no-transition` opts a link out.
+- Opening: `brand/logo-intro.tsx` grows CORVANE out of black ice (WebGL, pointer torch) then thaws onto the site.
+  Mono labels (`.eyebrow`, `[data-decode]`) decode into place on first view (`motion/decoder.tsx`). Optional
+  synthesised wind + ice-crackle sound (`site/ambient-sound.tsx`, marketing pages, off by default). Competitor
+  benchmark: igloo.inc (Awwwards SOTY 2024).
 - Depth: fixed grain layer (body::after), vignette, optical `.glass` (lit edge via masked ::before, layered shadows).
 - Audit of the site against Rex's brief: `docs/AUDIT.md` (lists what's next).
 - Interactive backgrounds (`src/components/backgrounds/`): canvas scenes frost, aurora, ripple, feathers behind

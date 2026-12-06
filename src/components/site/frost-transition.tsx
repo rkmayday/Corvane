@@ -233,6 +233,7 @@ export function FrostTransition() {
       s.from = location.pathname;
       s.phase = "cover";
       s.t0 = performance.now();
+      window.dispatchEvent(new Event("corvane:frost"));
       setLabel(NAMES[url.pathname] ?? (a.textContent?.trim().slice(0, 32) || ""));
       const canvas = canvasRef.current!;
       canvas.style.visibility = "visible";
