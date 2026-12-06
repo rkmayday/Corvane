@@ -16,9 +16,10 @@ import { cn } from "@/lib/utils";
  *         step three
  *
  * It opens like the old gallery: the title on the left and step one's photo on the right, sliding sideways until the
- * photo is centred; then the photo slowly opens out until it fills the screen, and its details surface. Scrolling on, the camera pulls back a touch and glides down-left into step two (the AIs talking
+ * photo is centred; then the photo slowly opens out until it fills the screen, and its details surface. Scrolling on, the camera glides down-left into step two (the AIs talking
  * to each other, not to you), then down-right into step three (the checks, and the one message that does come to
- * you: it's done). Scroll-scrubbed with a smoothed progress (transform and opacity only) on one rAF that runs only
+ * you: it's done). Every square the camera crosses is a photograph, and the site's film shows around the card at the
+ * start, so there is never a black screen. Scroll-scrubbed with a smoothed progress (transform and opacity only) on one rAF that runs only
  * while the section is on screen. The details are plain type: no borders, no boxes.
  * Reduced motion: the three steps stack, details shown.
  */
@@ -31,11 +32,11 @@ const STEPS: Step[] = [
   { n: "03", kicker: "Step three", title: ["Then we", "verify"], line: "Builds, tests and browser checks on every change, until it all passes.", src: "/arctic/cave-explorer.jpg", pos: [0, 2] },
 ];
 
-/** The empty squares of the board, seen only while the camera travels. */
-const FILLERS: { pos: [number, number]; text: string; note: string }[] = [
-  { pos: [-1, 0], text: "02", note: "Down to route & talk" },
-  { pos: [0, 1], text: "03", note: "On to verify" },
-  { pos: [-1, 2], text: "→", note: "Then it ships" },
+/** The in-between squares of the board, seen while the camera travels: photographs too, so it never crosses black. */
+const FILLERS: { pos: [number, number]; text: string; note: string; src: string }[] = [
+  { pos: [-1, 0], text: "02", note: "Down to route & talk", src: "/arctic/ice-ceiling.jpg" },
+  { pos: [0, 1], text: "03", note: "On to verify", src: "/arctic/igloo.jpg" },
+  { pos: [-1, 2], text: "→", note: "Then it ships", src: "/arctic/healy.jpg" },
 ];
 
 const PLAN = [
@@ -198,12 +199,12 @@ export function StepJourney() {
   React.useEffect(() => {
     if (reduce) return;
     const section = sectionRef.current!;
-    const scaler = scalerRef.current!;
     const world = worldRef.current!;
     const first = firstRef.current!;
     const lead = leadRef.current!;
     const panels = [...world.querySelectorAll<HTMLElement>("[data-panel]")];
     const imgs = panels.map((p) => p.querySelector<HTMLElement>("[data-img]")!);
+    const fillerImgs = [...world.querySelectorAll<HTMLElement>("[data-filler-img]")];
     const reveals = panels.map((p) => [...p.querySelectorAll<HTMLElement>("[data-reveal]")]);
     const navItems = [...navRef.current!.querySelectorAll<HTMLElement>("[data-nav]")];
     let raf = 0;
@@ -228,22 +229,18 @@ export function StepJourney() {
       lead.style.transform = `translate3d(${(-sl * vw * 0.45).toFixed(1)}px, 0, 0)`;
       lead.style.opacity = (1 - glide(span(q, 0.03, 0.12))).toFixed(3);
 
-      // The camera: hold, glide down-left, hold, glide down-right, hold. A slight pull-back mid-glide.
+      // The camera: hold, glide down-left, hold, glide down-right, hold. No pull-back: it never sees past the board.
       let cx = 0;
       let cy = 0;
-      let pull = 0;
       if (q >= T.pan1[0] && q < T.pan2[0]) {
         const u = span(q, T.pan1[0], T.pan1[1]);
         cx = -glide(u);
         cy = glide(u);
-        pull = Math.sin(Math.PI * u);
       } else if (q >= T.pan2[0]) {
         const u = span(q, T.pan2[0], T.pan2[1]);
         cx = -1 + glide(u);
         cy = 1 + glide(u);
-        pull = Math.sin(Math.PI * u);
       }
-      scaler.style.transform = `scale(${(1 - 0.12 * pull).toFixed(4)})`;
       world.style.transform = `translate3d(${(-cx * 100).toFixed(3)}%, ${(-cy * 100).toFixed(3)}%, 0)`;
 
       // Each photograph drifts against the camera, so the frames have depth as they pass.
@@ -251,6 +248,11 @@ export function StepJourney() {
         const dx = s.pos[0] - cx;
         const dy = s.pos[1] - cy;
         imgs[i].style.transform = `translate3d(${(-dx * 7).toFixed(2)}%, ${(-dy * 7).toFixed(2)}%, 0) scale(1.18)`;
+      });
+      FILLERS.forEach((f, i) => {
+        const dx = f.pos[0] - cx;
+        const dy = f.pos[1] - cy;
+        fillerImgs[i].style.transform = `translate3d(${(-dx * 7).toFixed(2)}%, ${(-dy * 7).toFixed(2)}%, 0) scale(1.18)`;
       });
 
       // Details surface one by one during each hold, each fading in gently.
@@ -309,15 +311,18 @@ export function StepJourney() {
 
   return (
     <section ref={sectionRef} aria-label="How a build moves" data-cursor="Scroll" style={{ height: "760svh" }}>
-      <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#03050a]">
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
         <div ref={scalerRef} className="absolute inset-0 will-change-transform">
           <div ref={worldRef} className="absolute inset-0 will-change-transform">
             {FILLERS.map((f) => (
-              <div key={f.text} aria-hidden className="absolute flex h-full w-full flex-col items-center justify-center" style={{ left: `${f.pos[0] * 100}%`, top: `${f.pos[1] * 100}%` }}>
-                <span className="text-[clamp(10rem,30vw,26rem)] font-semibold leading-none tracking-[-0.06em] text-[#f3efe6]/[0.05]">
-                  {f.text}
-                </span>
-                <span className="mt-4 font-mono text-[11px] uppercase tracking-[0.2em] text-[#f3efe6]/35">{f.note}</span>
+              <div key={f.text} aria-hidden className="absolute h-full w-full overflow-hidden" style={{ left: `${f.pos[0] * 100}%`, top: `${f.pos[1] * 100}%` }}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- transformed every frame */}
+                <img data-filler-img src={f.src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover will-change-transform" style={{ transform: "scale(1.18)" }} />
+                <span className="absolute inset-0 bg-[#03050a]/55" />
+                <div className="relative flex h-full flex-col items-center justify-center">
+                  <span className="text-[clamp(10rem,30vw,26rem)] font-semibold leading-none tracking-[-0.06em] text-[#f3efe6]/[0.12]">{f.text}</span>
+                  <span className="mt-4 font-mono text-[11px] uppercase tracking-[0.2em] text-[#f3efe6]/60">{f.note}</span>
+                </div>
               </div>
             ))}
             {STEPS.map((s, i) => (

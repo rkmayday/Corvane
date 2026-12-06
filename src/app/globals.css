@@ -88,7 +88,6 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-display: var(--font-instrument), ui-serif, Georgia, serif;
   --font-heading: var(--font-schibsted), var(--font-geist-sans), ui-sans-serif, sans-serif;
-  --font-script: var(--font-pinyon), "Snell Roundhand", cursive;
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 3px);
   --radius-lg: var(--radius);

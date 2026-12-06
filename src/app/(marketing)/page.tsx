@@ -2,15 +2,16 @@ import Link from "next/link";
 import { HeroStage } from "@/components/site/hero-stage";
 import { Descent } from "@/components/journey/descent";
 import { StepJourney } from "@/components/journey/step-journey";
-import { FlockWallet } from "@/components/journey/flock-wallet";
+import { Exploded } from "@/components/journey/exploded";
+import { Numbers } from "@/components/journey/numbers";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
 import { LineWipe, Marquee, RiseIn } from "@/components/motion/scroll";
 
 /**
  * Home, after atlasmotion.com, cut like a film: the hero; a pinned descent with line-wipe headlines; a giant
  * marquee that slides sideways with the scroll; the three steps as one camera move (step one opens out to full screen,
- * then the camera glides down-left to step two and down-right to step three); the flock as a wallet of cards that fly
- * one by one into "By the numbers"; and a closing title card. The arctic film plays behind all of it.
+ * then the camera glides down-left to step two and down-right to step three); the flock, whose columns shear as they rise;
+ * By the numbers; and a closing title card. The arctic film plays behind all of it.
  */
 export default function Home() {
   return (
@@ -24,7 +25,8 @@ export default function Home() {
         <Marquee text="Figma · Lovable · Claude Code · Cursor · Gemini ·" speed={-0.35} outline className="text-[clamp(3rem,9vw,8rem)]" />
       </section>
       <StepJourney />
-      <FlockWallet />
+      <Exploded />
+      <Numbers />
       <section className="relative mx-auto max-w-6xl px-4 pb-40 md:px-6">
         <LineWipe
           lines={["Ready when", "you are."]}

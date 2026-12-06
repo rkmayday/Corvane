@@ -48,8 +48,8 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
 - Home steps (`journey/step-journey.tsx`): opens like the old gallery (title left, step one's photo sliding in from the
   right), then one smoothed camera move over a board of three full-screen photos. Step one opens out to full bleed, then down-left to step two (the AIs talk to each other; Corvane only talks to you
   when you ask or when it's finished), then down-right to step three (checks, then the one message to you). Details are plain type: no borders or boxes (Rex).
-- Home flock (`journey/flock-wallet.tsx`): the nine AIs as wallet cards (names in Pinyon Script, `--font-script`) that
-  lift out one by one and fly into the "AIs in the flock" counter of By the numbers.
+- Home flock: the "One core. Nine minds." list (`journey/exploded.tsx`) then By the numbers (`journey/numbers.tsx`).
+  Rex tried wallet cards with a calligraphic font and asked to go back to this; don't reintroduce them.
 - Depth: fixed grain layer (body::after), vignette, optical `.glass` (lit edge via masked ::before, layered shadows).
 - Audit of the site against Rex's brief: `docs/AUDIT.md` (lists what's next).
 - Interactive backgrounds (`src/components/backgrounds/`): canvas scenes frost, aurora, ripple, feathers behind
