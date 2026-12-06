@@ -3,8 +3,10 @@ import { ArrowRight } from "lucide-react";
 import { HeroStage } from "@/components/site/hero-stage";
 import { RavenJourney } from "@/components/journey/raven-journey";
 import { RavenPerch } from "@/components/journey/raven-perch";
+import { HowItMoves } from "@/components/journey/how-it-moves";
+import { NightSky } from "@/components/backgrounds/night-sky";
+import { SmoothScroll } from "@/components/site/smooth-scroll";
 import { findTemplate } from "@/lib/templates";
-import { cn } from "@/lib/utils";
 
 const STEPS = [
   {
@@ -34,25 +36,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         <HeroStage template={template} />
       </section>
 
-      {/* The raven lands beside each step as you scroll (RavenJourney); steps alternate sides so it swoops across. */}
-      <section className="mx-auto max-w-6xl px-4 pt-24 md:px-6">
-        <p className="eyebrow">How a build moves</p>
-        <ol className="mt-4">
-          {STEPS.map((s, i) => {
-            const flip = i % 2 === 1;
-            return (
-              <li key={s.n} className="grid items-center gap-8 py-12 md:min-h-[64vh] md:grid-cols-2 md:gap-16">
-                <div className={cn("border-t border-border pt-6", flip && "md:order-2")}>
-                  <span className="font-mono text-xs text-muted-foreground">{s.n}</span>
-                  <h2 className="mt-4 text-3xl font-medium tracking-[-0.03em] md:text-4xl">{s.title}</h2>
-                  <p className="mt-3 max-w-md leading-relaxed text-muted-foreground">{s.text}</p>
-                </div>
-                <RavenPerch face={flip ? "right" : "left"} className={cn("justify-self-center", flip && "md:order-1")} />
-              </li>
-            );
-          })}
-        </ol>
-      </section>
+      {/* Pinned: scrolling slides Plan, Route & talk and Verify past sideways while the raven rides along. */}
+      <HowItMoves steps={STEPS} />
 
       <section className="relative mx-auto max-w-6xl px-4 pb-32 pt-48 md:px-6 md:pt-64">
         {/* The raven's last perch: the top edge of the workspace card, above "Start from a template". */}
@@ -77,6 +62,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         </div>
       </section>
 
+      <NightSky />
+      <SmoothScroll />
       <RavenJourney />
     </>
   );

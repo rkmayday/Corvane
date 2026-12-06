@@ -26,11 +26,13 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   rotating at the shoulder + feathers fanning around their own roots. Moods: idle, listening, planning, negotiating,
   alert, perched, spread, flying. Labs: `/bird-lab`, `/bird-lab/sheet`. The logo mark is the same silhouette, still.
 - Home hero: the still logo mark at 290px (same drawing as the header mark, no throat hackles, fully opaque rim).
-  Scroll journey (`src/components/journey/`): on the first scroll the mark twists into a raven drawn in code
-  (`src/components/raven/rig.ts`: a 3D wing/tail/leg rig projected to canvas; lab at `/raven-lab`). Scroll picks the
-  goal perch (`<RavenPerch>` beside Plan, Route & talk, Verify, the workspace card); `flight.ts` flies it there in
-  real time (leap, beats, glide, flare, land, fold, hop-turn). At the bottom it lands on the footer logo
-  (`data-raven-home`) and twists back into the mark. Off for reduced motion.
+  On the first scroll it turns edge-on and a real-time 3D raven (three.js, `src/components/raven/raven3d.ts`: lofted
+  body, ~1,000 textured contour feathers, a shoulder/elbow/wrist/hand wing rig with primaries, secondaries and
+  coverts, wedge tail, legs; lab at `/raven-lab`) turns into view. `src/components/journey/raven-journey.tsx` ties
+  its position to scroll (wingbeat speed follows scroll speed): hero -> Plan, then the pinned sideways section
+  (`how-it-moves.tsx`: Plan, Route & talk, Verify slide left) -> workspace card -> footer logo, where it turns back
+  into the mark. Night sky (`backgrounds/night-sky.tsx`, WebGL) and Lenis smooth scroll on the home page. Footer
+  credits Lusion for the motion reference (user's request). All off with reduced motion.
 - Home routing preview: tapping an AI node sends a messenger bird along a comet-trail path carrying that tool's packet.
 - Depth: fixed grain layer (body::after), vignette, optical `.glass` (lit edge via masked ::before, layered shadows).
 - Audit of the site against Rex's brief: `docs/AUDIT.md` (lists what's next).
@@ -39,7 +41,7 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
 
 ## Stack
 
-Next.js 15 App Router, React 19, TypeScript strict, Tailwind v4, Motion, Lucide, cmdk, next-themes, zod.
+Next.js 15 App Router, React 19, TypeScript strict, Tailwind v4, Motion, three.js, Lenis, Lucide, cmdk, next-themes, zod.
 
 ## Commands (Node lives in ~/.local/node/bin)
 

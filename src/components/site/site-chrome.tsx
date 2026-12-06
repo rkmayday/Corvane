@@ -97,6 +97,13 @@ export function SiteFooter() {
       <div className="border-t border-border">
         <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground md:px-6">
           © {new Date().getFullYear()} Corvane. You own 100% of the code Corvane builds for you.
+          <span className="mt-1 block text-muted-foreground/60">
+            Motion and interaction inspired by Atlas Motion Systems by{" "}
+            <a href="https://lusion.co" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:text-foreground hover:underline">
+              Lusion
+            </a>
+            .
+          </span>
         </p>
       </div>
     </footer>
