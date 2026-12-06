@@ -159,3 +159,29 @@ export function Marquee({ text, speed = 0.6, className, outline = false }: { tex
     </div>
   );
 }
+
+/** A bar that fills to `value` (0..1) as it scrolls into view. */
+export function ScrubBar({ value, className, color = "#f3efe6" }: { value: number; className?: string; color?: string }) {
+  const ref = useScrub<HTMLSpanElement>((p) => {
+    const t = ease((p - 0.08) / 0.35);
+    (ref.current!.firstElementChild as HTMLElement).style.transform = `scaleX(${(t * value).toFixed(4)})`;
+  }, [value]);
+  return (
+    <span ref={ref} className={cn("relative block h-px overflow-hidden bg-white/[0.1]", className)}>
+      <span className="absolute inset-0 origin-left" style={{ background: color, transform: "scaleX(0)" }} />
+    </span>
+  );
+}
+
+/** A number that counts up to `to` as it scrolls into view (formatting via prefix/suffix and padding). */
+export function ScrubNumber({ to, prefix = "", suffix = "", pad = 0, className }: { to: number; prefix?: string; suffix?: string; pad?: number; className?: string }) {
+  const ref = useScrub<HTMLSpanElement>((p) => {
+    const t = ease((p - 0.08) / 0.32);
+    ref.current!.textContent = `${prefix}${String(Math.round(t * to)).padStart(pad, "0")}${suffix}`;
+  }, [to, prefix, suffix, pad]);
+  return (
+    <span ref={ref} className={cn("tabular-nums", className)}>
+      {`${prefix}${String(to).padStart(pad, "0")}${suffix}`}
+    </span>
+  );
+}

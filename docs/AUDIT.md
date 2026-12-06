@@ -9,7 +9,7 @@ Status key: **Done** already meets the brief · **This pass** fixed now · **Nex
 | Clean, spacious, calm first load | Done | Hero is bird + headline + one input. |
 | Single-prompt input, Free/Hybrid/Paid, hard budget cap | Done | Magnetic prompt bar. |
 | Interactive routing previews | **This pass** | Was a static constellation; now click any AI to watch a messenger bird carry the right packet there along a glowing path with a motion trail. |
-| All nine AIs (Base44, Lovable, Figma, Claude Code, ChatGPT, Gemini, Cursor, Windsurf, DeepSeek) | **This pass** | Cursor and Windsurf were missing from the tool registry. |
+| All nine AIs (Base44, Lovable, Figma, Claude Code, ChatGPT, Gemini, Cursor, Windsurf, open models) | **This pass** | Cursor and Windsurf were missing from the tool registry. |
 | Launch: bird spreads wings and flies between nodes | Done | Flight path, node lighting; now also leaves a motion trail. |
 
 ## The bird

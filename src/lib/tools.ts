@@ -5,7 +5,7 @@ export const TOOLS: Record<ToolId, { label: string; short: string; color: string
   "claude-code": { label: "Claude Code", short: "CC", color: "#a78bfa", kind: "Agentic CLI" },
   openai: { label: "ChatGPT", short: "GP", color: "#e5e7eb", kind: "Frontier model" },
   gemini: { label: "Gemini", short: "GE", color: "#38bdf8", kind: "Frontier model" },
-  oss: { label: "DeepSeek", short: "DS", color: "#60a5fa", kind: "Open-source model" },
+  oss: { label: "Open models", short: "OM", color: "#60a5fa", kind: "Open-source model" },
   lovable: { label: "Lovable", short: "LV", color: "#34d399", kind: "App builder" },
   base44: { label: "Base44", short: "B4", color: "#10b981", kind: "App builder" },
   figma: { label: "Figma", short: "FG", color: "#f5a524", kind: "Design" },

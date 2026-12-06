@@ -17,7 +17,6 @@ const ZDR: { id: keyof Preferences["zeroRetention"]; label: string }[] = [
   { id: "anthropic", label: "Anthropic" },
   { id: "openai", label: "OpenAI" },
   { id: "google", label: "Google" },
-  { id: "deepseek", label: "DeepSeek" },
 ];
 
 export default function SettingsPage() {

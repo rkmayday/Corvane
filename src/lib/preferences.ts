@@ -10,7 +10,7 @@ export type Preferences = {
   monthlyLimit: string;
   autoPush: { enabled: boolean; privateRepo: boolean; branch: string };
   /** Ask providers not to retain prompts, where they support it. */
-  zeroRetention: Record<"anthropic" | "openai" | "google" | "deepseek", boolean>;
+  zeroRetention: Record<"anthropic" | "openai" | "google", boolean>;
 };
 
 const KEY = "corvane:prefs";
@@ -21,7 +21,7 @@ export const DEFAULT_PREFS: Preferences = {
   stack: [],
   monthlyLimit: "",
   autoPush: { enabled: false, privateRepo: true, branch: "main" },
-  zeroRetention: { anthropic: true, openai: true, google: true, deepseek: true },
+  zeroRetention: { anthropic: true, openai: true, google: true },
 };
 
 export function loadPreferences(): Preferences {

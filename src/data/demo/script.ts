@@ -23,7 +23,7 @@ type Step = "plan" | "design" | "scaffold" | "backend" | "fix" | "qa";
 
 const ROUTES: Record<Step, Record<Mode, Omit<Route, "rationale">>> = {
   plan: {
-    free: { tool: "oss", model: "deepseek-v3 · free tier", costPerTurn: 0 },
+    free: { tool: "oss", model: "open model · free tier", costPerTurn: 0 },
     hybrid: { tool: "planner", model: "claude-sonnet-5-5", costPerTurn: 0.04 },
     paid: { tool: "planner", model: "claude-opus-5-5", costPerTurn: 0.22 },
   },
@@ -38,7 +38,7 @@ const ROUTES: Record<Step, Record<Mode, Omit<Route, "rationale">>> = {
     paid: { tool: "lovable", model: "Lovable · paid credits", costPerTurn: 0.45 },
   },
   backend: {
-    free: { tool: "oss", model: "deepseek-v3 · free tier", costPerTurn: 0 },
+    free: { tool: "oss", model: "open model · free tier", costPerTurn: 0 },
     hybrid: { tool: "claude-code", model: "claude-sonnet-5-5", costPerTurn: 0.35 },
     paid: { tool: "claude-code", model: "claude-opus-5-5", costPerTurn: 0.9 },
   },

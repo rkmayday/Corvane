@@ -3,6 +3,7 @@ import { HeroStage } from "@/components/site/hero-stage";
 import { Descent } from "@/components/journey/descent";
 import { PhotoGallery, type Panel } from "@/components/motion/photo-gallery";
 import { Exploded } from "@/components/journey/exploded";
+import { Numbers } from "@/components/journey/numbers";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
 import { LineWipe, Marquee, RiseIn } from "@/components/motion/scroll";
 
@@ -48,6 +49,7 @@ export default function Home() {
       </section>
       <PhotoGallery eyebrow="How a build moves" heading="Into the *machine*" panels={STEPS} />
       <Exploded />
+      <Numbers />
       <section className="relative mx-auto max-w-6xl px-4 pb-40 md:px-6">
         <LineWipe
           lines={["Ready when", "you are."]}

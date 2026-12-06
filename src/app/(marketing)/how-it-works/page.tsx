@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/site/page-header";
 import { Reveal } from "@/components/site/reveal";
 import { RiseIn } from "@/components/motion/scroll";
 import { PhotoGallery } from "@/components/motion/photo-gallery";
+import { RoutePaths } from "./route-paths";
 import { RoutingPulse } from "@/components/site/routing-pulse";
 
 export const metadata: Metadata = { title: "How it works" };
@@ -64,9 +65,9 @@ const STAGES = [
 ];
 
 const PATHS = [
-  { mode: "Free Only", route: "Gemini (free) → Figma (free) → Base44 (free tier) → DeepSeek (free)", spend: "$0", note: "Slower, more fix loops" },
-  { mode: "Hybrid", route: "Sonnet plan → Figma → Lovable (free tier) → Claude Code for integrations", spend: "≈ $2", note: "Paid only where it earns it" },
-  { mode: "Max Paid", route: "Opus plan → Figma Make → Lovable credits → Claude Code on the top model", spend: "≈ $5–6", note: "Fewest loops, fastest" },
+  { mode: "Free only", steps: ["Gemini (free)", "Figma (free)", "Base44 free tier", "Open models"], spend: 0, spendLabel: "Per build", note: "Slower, more fix loops" },
+  { mode: "Hybrid", steps: ["Sonnet plans", "Figma", "Lovable free tier", "Claude Code"], spend: 2, spendLabel: "Per build", note: "Paid only where it earns it" },
+  { mode: "Max paid", steps: ["Opus plans", "Figma Make", "Lovable credits", "Claude Code, top model"], spend: 6, spendLabel: "Per build, up to", note: "Fewest loops, fastest" },
 ];
 
 export default function HowItWorks() {
@@ -129,34 +130,13 @@ export default function HowItWorks() {
       <section className="border-t border-white/[0.06]">
         <div className="mx-auto max-w-6xl px-4 py-20 md:px-6">
           <Reveal>
-            <h2 className="text-3xl font-medium tracking-[-0.035em]">Free vs paid routing paths</h2>
+            <h2 className="text-[clamp(2.2rem,5vw,4.4rem)] font-semibold uppercase leading-[0.95] tracking-[-0.045em] text-[#f3efe6]">Three ways <span className="font-[family-name:var(--font-display)] normal-case italic tracking-[-0.02em]">to route</span> one goal</h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">
               The same goal (a SaaS waitlist with Stripe billing) routed three ways. Spend figures come from Corvane&apos;s
               simulated demo run and are illustrative, not a benchmark.
             </p>
           </Reveal>
-          <div className="glass mt-8 overflow-x-auto rounded-2xl">
-            <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Mode</th>
-                  <th className="px-4 py-3 font-medium">Routing path</th>
-                  <th className="px-4 py-3 font-medium">Spend</th>
-                  <th className="px-4 py-3 font-medium">Trade-off</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {PATHS.map((p) => (
-                  <tr key={p.mode}>
-                    <td className="px-4 py-3 font-medium">{p.mode}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{p.route}</td>
-                    <td className="px-4 py-3 font-mono">{p.spend}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{p.note}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <RoutePaths paths={PATHS} />
           <Button asChild className="mt-10">
             <Link href="/">
               Try it with your goal <ArrowRight />

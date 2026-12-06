@@ -87,6 +87,7 @@
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-display: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-heading: var(--font-schibsted), var(--font-geist-sans), ui-sans-serif, sans-serif;
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 3px);
   --radius-lg: var(--radius);
@@ -144,6 +145,7 @@
   h1,
   h2,
   h3 {
+    font-family: var(--font-heading);
     letter-spacing: -0.028em;
     text-wrap: balance;
   }
@@ -287,6 +289,7 @@
 
 /* App page titles: the same voice as the site's headlines, smaller, rising in on load. */
 .app-title {
+  font-family: var(--font-heading);
   font-size: clamp(1.9rem, 3vw, 2.7rem);
   font-weight: 600;
   line-height: 1;

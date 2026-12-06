@@ -19,12 +19,12 @@ export default function IntegrationsPage() {
         heading="Plug in, *your way*"
         panels={[
           { src: "/arctic/black-ice.jpg", kicker: "OAuth", title: "Sign in *once*", line: "Connect Figma, Lovable, Base44 and GitHub with the accounts you already have.", tags: ["One click", "Scoped access", "Revoke any time"] },
-          { src: "/arctic/wickersham.jpg", kicker: "BYOK", title: "Your *keys*", line: "Anthropic, OpenAI, Google and DeepSeek keys, encrypted at rest, never sent to the browser.", tags: ["Encrypted", "Last four shown", "Per-provider caps"] },
+          { src: "/arctic/wickersham.jpg", kicker: "BYOK", title: "Your *keys*", line: "Anthropic, OpenAI and Google keys, encrypted at rest, never sent to the browser.", tags: ["Encrypted", "Last four shown", "Per-provider caps"] },
           { src: "/arctic/cabin.jpg", kicker: "Platform credits", title: "Or *ours*", line: "No accounts to wire up: run on Corvane's compute and pay as you go.", tags: ["No setup", "Usage billing", "Priority workers"] },
         ]}
       />
       <div aria-hidden className="py-6">
-        <Marquee text="Claude Code · Lovable · Base44 · Figma · ChatGPT · Gemini · DeepSeek · Cursor · Windsurf ·" speed={0.5} outline className="text-[clamp(3rem,8vw,7rem)]" />
+        <Marquee text="Claude Code · Lovable · Base44 · Figma · ChatGPT · Gemini · Cursor · Windsurf ·" speed={0.5} outline className="text-[clamp(3rem,8vw,7rem)]" />
       </div>
       <section className="mx-auto max-w-6xl px-4 py-16 md:px-6">
         <IntegrationsGrid />

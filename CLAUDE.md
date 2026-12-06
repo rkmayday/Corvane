@@ -32,6 +32,10 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   all scroll-scrubbed on one rAF loop. Home: hero, pinned descent, marquee band, pinned sideways steps, the flock
   (columns that shear as they rise), closing title card. How it works: stacking stage cards. Templates removed.
 - Home routing preview: tapping an AI node sends a messenger bird along a comet-trail path carrying that tool's packet.
+- Type: Geist (body), Schibsted Grotesk (`--font-heading`, h1-h3 and `.app-title`), Instrument Serif
+  (`--font-display`, italic accents). Data is shown visually, not in tables: `ScrubBar`/`ScrubNumber` in
+  `motion/scroll.tsx`, `journey/numbers.tsx` (home "By the numbers"), `how-it-works/route-paths.tsx` (routing modes).
+  No DeepSeek anywhere (Rex); the open-weight tool is labelled "Open models".
 - Depth: fixed grain layer (body::after), vignette, optical `.glass` (lit edge via masked ::before, layered shadows).
 - Audit of the site against Rex's brief: `docs/AUDIT.md` (lists what's next).
 - Interactive backgrounds (`src/components/backgrounds/`): canvas scenes frost, aurora, ripple, feathers behind
