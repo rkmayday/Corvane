@@ -27,7 +27,8 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   alert, perched, spread, flying. Labs: `/bird-lab`, `/bird-lab/sheet`. The logo mark is the same silhouette, still.
 - Home follows atlasmotion.com (cited in the footer with Lusion). No mountains, moon, bird or centre ball (Rex).
   Backgrounds: `backgrounds/arctic-film.tsx`, every page a short arctic film of real photographs (`public/arctic`,
-  credited). Scroll motion kit: `components/motion/scroll.tsx` (Parallax, RiseIn, LineWipe, ScrollWords, Marquee),
+  credited; real night shots only, no day-for-night). Cuts assemble the next shot like a puzzle, tile by tile.
+  Scroll motion kit: `components/motion/scroll.tsx` (Parallax, RiseIn, LineWipe, ScrollWords, Marquee),
   all scroll-scrubbed on one rAF loop. Home: hero, pinned descent, marquee band, pinned sideways steps, the flock
   (columns that shear as they rise), closing title card. How it works: stacking stage cards. Templates removed.
 - Home routing preview: tapping an AI node sends a messenger bird along a comet-trail path carrying that tool's packet.

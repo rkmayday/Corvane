@@ -10,8 +10,8 @@ import { pointer } from "@/design/pointer";
  * The site's background: every page is a short arctic film you scroll through, after atlasmotion.com.
  *
  * Each page has a sequence of shots (real photographs, public/arctic, credits in its CREDITS.md). Scrolling moves
- * through them: each shot has its own slow camera move (push-in and drift), and the cut to the next (the last 20%
- * of a shot) is a snow squall that sweeps the frame to a near whiteout and clears on the new shot. On top, always:
+ * through them: each shot has its own slow camera move (push-in and drift), and the cut to the next (the last 38%
+ * of a shot) assembles the new image like a puzzle: tiles slide into place one by one, their seams catching light. On top, always:
  * - snowfall in three depths, falling with the wind, streaking when you scroll fast;
  * - the aurora in the photographs ripples, as real aurora does;
  * - daylight shots are graded day-for-night, everything gets a cold film grade, grain and a vignette;
@@ -38,35 +38,43 @@ const S = {
   alaska: "/arctic/aurora-alaska.jpg",
   lake: "/arctic/aurora-lake.jpg",
   arc: "/arctic/aurora-arc.jpg",
-  bergs: "/arctic/icebergs.jpg",
-  ice: "/arctic/sea-ice.jpg",
+  birch: "/arctic/birch.jpg",
+  tornetrask: "/arctic/tornetrask.jpg",
+  teepee: "/arctic/teepee.jpg",
+  strand: "/arctic/strand.jpg",
+  camp: "/arctic/camp.jpg",
+  teepees: "/arctic/teepees.jpg",
 };
 
+/**
+ * Every shot is a real night photograph, as shot (no day-for-night). Each page opens on its own image; a few
+ * reappear later in other films, like a recurring location.
+ */
 const FILMS: Record<string, Shot[]> = {
   home: [
-    { src: S.alaska, night: 0, aurora: 1, snow: 0.25, from: [1.0, 0, 0], to: [1.18, 0.02, -0.03] },
-    { src: S.ice, night: 1, aurora: 0, snow: 0.95, from: [1.1, -0.02, 0], to: [1.25, 0.03, 0.02] },
-    { src: S.bergs, night: 0.85, aurora: 0, snow: 0.3, from: [1.05, -0.04, 0], to: [1.2, 0.05, 0.01] },
-    { src: S.arc, exp: 3.2, night: 0, aurora: 1, snow: 0.15, from: [1.2, 0.03, -0.02], to: [1.02, 0, 0] },
+    { src: S.alaska, night: 0, aurora: 1, snow: 0.22, from: [1.0, 0, 0], to: [1.16, 0.02, -0.03] },
+    { src: S.birch, night: 0, aurora: 1, snow: 0.3, from: [1.14, 0.03, -0.02], to: [1.02, -0.02, 0] },
+    { src: S.camp, night: 0, aurora: 1, snow: 0.15, from: [1.0, -0.03, 0.02], to: [1.18, 0.03, -0.02] },
+    { src: S.teepees, night: 0, aurora: 1, snow: 0.25, from: [1.2, 0, -0.03], to: [1.04, 0, 0] },
   ],
   how: [
-    { src: S.alaska, night: 0, aurora: 1, snow: 0.2, from: [1.1, -0.04, -0.02], to: [1.28, 0.03, -0.05] },
-    { src: S.arc, exp: 3.2, night: 0, aurora: 1, snow: 0.35, from: [1.12, -0.03, 0], to: [1.0, 0.02, 0] },
+    { src: S.tornetrask, exp: 1.7, night: 0, aurora: 1, snow: 0.2, from: [1.05, 0.04, -0.06], to: [1.2, 0.0, -0.08] },
+    { src: S.arc, exp: 3.2, night: 0, aurora: 1, snow: 0.3, from: [1.12, 0.02, 0], to: [1.0, -0.02, 0] },
   ],
   integrations: [
-    { src: S.bergs, night: 1, aurora: 0, snow: 0.2, from: [1.0, -0.03, 0], to: [1.18, 0.04, 0] },
+    { src: S.teepee, night: 0, aurora: 1, snow: 0.2, from: [1.0, 0.04, -0.06], to: [1.14, 0.02, -0.04] },
     { src: S.lake, exp: 3.4, night: 0, aurora: 1, snow: 0.25, from: [1.12, 0.02, 0], to: [1.0, -0.02, 0] },
   ],
   pricing: [
-    { src: S.arc, exp: 3.2, night: 0, aurora: 1, snow: 0.25, from: [1.0, 0, 0], to: [1.15, 0.03, -0.02] },
-    { src: S.ice, night: 1, aurora: 0, snow: 0.85, from: [1.15, 0, 0], to: [1.28, -0.03, 0.02] },
+    { src: S.strand, exp: 2.4, night: 0, aurora: 1, snow: 0.18, from: [1.1, 0.12, -0.02], to: [1.3, 0.14, -0.06] },
+    { src: S.camp, night: 0, aurora: 1, snow: 0.2, from: [1.16, 0, 0], to: [1.02, 0.02, 0] },
   ],
   legal: [
-    { src: S.ice, night: 1, aurora: 0, snow: 0.6, from: [1.05, 0, 0], to: [1.2, 0.02, 0] },
-    { src: S.lake, exp: 3.4, night: 0, aurora: 1, snow: 0.2, from: [1.1, 0, 0], to: [1.0, 0, 0] },
+    { src: S.lake, exp: 3.4, night: 0, aurora: 1, snow: 0.25, from: [1.05, 0, 0], to: [1.18, 0.02, 0] },
+    { src: S.strand, exp: 2.4, night: 0, aurora: 1, snow: 0.2, from: [1.2, 0.12, 0], to: [1.1, 0.1, 0] },
   ],
-  login: [{ src: S.alaska, night: 0, aurora: 1, snow: 0.3, from: [1.05, 0, 0], to: [1.15, 0.02, -0.02] }],
-  app: [{ src: S.lake, exp: 3.4, night: 0, aurora: 1, snow: 0.12, from: [1.04, 0, 0], to: [1.1, 0.01, 0] }],
+  login: [{ src: S.teepees, night: 0, aurora: 1, snow: 0.3, from: [1.05, 0, 0], to: [1.15, 0.02, -0.02] }],
+  app: [{ src: S.strand, exp: 2.2, night: 0, aurora: 1, snow: 0.1, from: [1.15, 0.12, 0], to: [1.22, 0.13, 0] }],
 };
 
 function filmFor(path: string, app: boolean) {
@@ -161,8 +169,20 @@ float flakes(vec2 uv, float depth, float density, float t) {
 void main() {
   vec2 uv = vUv;
   vec3 a = shot(uA, uv, uAspect.x, uCamA, uFxA);
-  vec3 b = shot(uB, uv, uAspect.y, uCamB, uFxB);
-  vec3 col = mix(a, b, smoothstep(0.0, 1.0, uMix));
+  // The cut: the next shot assembles like a puzzle. The frame is a grid of tiles; each, at its own moment, slides
+  // a short way into place and settles, so the new image comes together piece by piece.
+  vec2 grid = vec2(9.0, 5.0) * vec2(uRes.x / uRes.y / 1.6, 1.0);
+  vec2 tile = floor(uv * grid);
+  float order = hash(tile + 3.7) * 0.55 + (tile.x / grid.x) * 0.3 + (1.0 - tile.y / grid.y) * 0.15;
+  float tt = smoothstep(order * 0.75, order * 0.75 + 0.25, uMix);
+  vec2 dir = normalize(vec2(hash(tile + 1.1), hash(tile + 9.2)) - 0.5 + 0.0001);
+  vec3 bt = shot(uB, uv + dir * (1.0 - tt) * 0.035, uAspect.y, uCamB, uFxB);
+  vec3 col = mix(a, bt, tt);
+  // Seams catch the light while the puzzle is forming.
+  vec2 cellUv = fract(uv * grid);
+  float seam = (1.0 - smoothstep(0.0, 0.012 * grid.x, min(min(cellUv.x, 1.0 - cellUv.x), min(cellUv.y, 1.0 - cellUv.y)) * 1.0));
+  // Only a tile in motion shows its edge, like a piece clicking into place.
+  col += vec3(0.78, 0.92, 1.0) * seam * tt * (1.0 - tt) * 4.0 * 0.22;
 
   // Cold film grade: slight S-curve, blue-teal shadows, a breath of contrast.
   col = col * col * (3.0 - 2.0 * col) * 0.35 + col * 0.65;
@@ -170,11 +190,9 @@ void main() {
 
   // The squall at a cut: driven snow haze that whites the frame out, then clears.
   float squall = uSquall;
-  float haze = squall * (0.55 + 0.45 * fbm(vec2(uv.x * 3.0 - uTime * 0.9, uv.y * 2.0 + uTime * 0.2)));
-  col = mix(col, vec3(0.6, 0.66, 0.76), haze * 0.88);
 
   // Snow in three depths.
-  float snow = min(1.0, mix(uFxA.z, uFxB.z, uMix) + squall * 0.35);
+  float snow = min(1.0, mix(uFxA.z, uFxB.z, uMix) + squall * 0.15);
   float t = uTime;
   float s = 0.0;
   s += flakes(uv, 0.0, 0.008 + 0.03 * snow, t);
@@ -290,7 +308,7 @@ export function ArcticFilm({ dim = 1 }: { dim?: number }) {
         const i = Math.min(n - 1, Math.floor(pos));
         const j = Math.min(n - 1, i + 1);
         const local = pos - i;
-        const cut = n > 1 && i < n - 1 ? Math.min(1, Math.max(0, (local - 0.8) / 0.2)) : 0;
+        const cut = n > 1 && i < n - 1 ? Math.min(1, Math.max(0, (local - 0.62) / 0.38)) : 0;
         const A = film[i];
         const B = film[j];
         const ta = tex(A.src);
@@ -299,7 +317,7 @@ export function ArcticFilm({ dim = 1 }: { dim?: number }) {
         uniforms.uB.value = tb.image ? tb : blank;
         uniforms.uAspect.value.set(aspect(ta), aspect(tb));
         cam(A, Math.min(1, local), uniforms.uCamA.value);
-        cam(B, Math.max(0, local - 0.8) * 0.4, uniforms.uCamB.value);
+        cam(B, Math.max(0, local - 0.62) * 0.3, uniforms.uCamB.value);
         uniforms.uFxA.value.set(A.night, A.aurora, A.snow, A.exp ?? 1);
         uniforms.uFxB.value.set(B.night, B.aurora, B.snow, B.exp ?? 1);
         uniforms.uMix.value = cut;
