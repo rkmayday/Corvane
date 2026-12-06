@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/site/page-header";
+import { PhotoGallery } from "@/components/motion/photo-gallery";
 import { IntegrationsGrid } from "./integrations-grid";
 import { Marquee } from "@/components/motion/scroll";
 
@@ -12,6 +13,16 @@ export default function IntegrationsPage() {
         What each tool is good at, how you connect it, and whether it has a free tier. Connect your own accounts with
         OAuth, bring your own API keys, or use platform credits.
       </PageHeader>
+
+      <PhotoGallery
+        eyebrow="Three ways to connect"
+        heading="Plug in, *your way*"
+        panels={[
+          { src: "/arctic/black-ice.jpg", kicker: "OAuth", title: "Sign in *once*", line: "Connect Figma, Lovable, Base44 and GitHub with the accounts you already have.", tags: ["One click", "Scoped access", "Revoke any time"] },
+          { src: "/arctic/wickersham.jpg", kicker: "BYOK", title: "Your *keys*", line: "Anthropic, OpenAI, Google and DeepSeek keys, encrypted at rest, never sent to the browser.", tags: ["Encrypted", "Last four shown", "Per-provider caps"] },
+          { src: "/arctic/cabin.jpg", kicker: "Platform credits", title: "Or *ours*", line: "No accounts to wire up: run on Corvane's compute and pay as you go.", tags: ["No setup", "Usage billing", "Priority workers"] },
+        ]}
+      />
       <div aria-hidden className="py-6">
         <Marquee text="Claude Code · Lovable · Base44 · Figma · ChatGPT · Gemini · DeepSeek · Cursor · Windsurf ·" speed={0.5} outline className="text-[clamp(3rem,8vw,7rem)]" />
       </div>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/page-header";
+import { PhotoGallery } from "@/components/motion/photo-gallery";
 import { RiseIn } from "@/components/motion/scroll";
 import { cn } from "@/lib/utils";
 
@@ -75,6 +76,16 @@ export default function PricingPage() {
       <PageHeader eyebrow="Pricing" title="Transparent compute. No markup on your own keys.">
         Start free on free models. Bring your own keys when you want more power, and cap every run.
       </PageHeader>
+
+      <PhotoGallery
+        eyebrow="Three ways to run"
+        heading="Pay for *exactly* what you use"
+        panels={[
+          { src: "/arctic/frost-b.jpg", kicker: "Free · $0 forever", title: "Start *free*", line: "Free models and the free tiers of the accounts you connect. No paid model is ever called.", tags: ["Free Only mode", "Your own free tiers", "Full theater"] },
+          { src: "/arctic/corona.jpg", kicker: "Pro Orchestrator · coming soon", title: "Go *further*", line: "Platform compute and priority workers for long multi-tool builds.", tags: ["No keys needed", "Priority sandboxes", "Parallel tasks"] },
+          { src: "/arctic/swirl.jpg", kicker: "Bring your own keys", title: "Zero *markup*", line: "Your Anthropic, OpenAI and Google keys, billed by them at their prices.", tags: ["Hard budget caps", "Approve overspend", "Spend telemetry"] },
+        ]}
+      />
 
       <section className="mx-auto grid max-w-6xl gap-5 px-4 py-16 md:px-6 lg:grid-cols-3">
         {PLANS.map((p, i) => (

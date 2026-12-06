@@ -216,39 +216,6 @@ export function HeroStage() {
   return (
     <div className="relative">
     <div ref={stageRef} className="relative mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-6xl flex-col items-center px-4 pb-16 pt-10 md:px-6">
-      {/* AI constellation: tap a node to preview what Corvane routes there. */}
-      <ul aria-label="AI tools Corvane works with" className="pointer-events-none absolute inset-0 hidden md:block">
-        {NODES.map((n, i) => {
-          const on = lit >= i || hovered === n.tool || courier?.idx === i || delivered === i;
-          const color = TOOLS[n.tool].color;
-          return (
-            <li key={n.tool} className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${n.x}%`, top: `${n.y}%` }}>
-              <button
-                type="button"
-                onClick={() => sendCourier(i)}
-                onPointerEnter={() => setHovered(n.tool)}
-                onPointerLeave={() => setHovered(null)}
-                aria-label={`Preview routing to ${TOOLS[n.tool].label}: Corvane sends ${n.out}, gets back ${n.back}`}
-                className={cn(
-                  "glass flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5 text-[13px] transition-[opacity,box-shadow,transform] duration-500",
-                  on ? "scale-105 opacity-100" : "opacity-55 hover:opacity-90",
-                )}
-                style={on ? { boxShadow: `0 0 0 1px ${color}66, 0 0 32px -6px ${color}` } : undefined}
-              >
-                <span className="grid size-6 place-items-center rounded-full font-mono text-[9px] font-semibold" style={{ background: `${color}1f`, color }}>
-                  {TOOLS[n.tool].short}
-                </span>
-                {TOOLS[n.tool].label}
-              </button>
-              {delivered === i && (
-                <span className="absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/60 px-2.5 py-1 font-mono text-[10px] text-muted-foreground backdrop-blur">
-                  → {n.out} · ← {n.back}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
 
       {/* Routing preview messenger: comet trail + small flying bird carrying its packet. */}
       {courier && (
@@ -306,34 +273,36 @@ export function HeroStage() {
       )}
 
       {/* Where routing previews and the launch flight start from: the middle of the stage, above the headline. */}
-      <div ref={perchRef} aria-hidden className={cn("relative mt-16 h-24 w-24 md:mt-24", flight && "opacity-0")} />
+      <div ref={perchRef} aria-hidden className={cn("relative mt-10 h-6 w-6 md:mt-16", flight && "opacity-0")} />
 
-      {/* Same headline treatment as every page: uppercase, words rising out of a mask one after another. */}
+      {/* One image, one statement: Atlas's opening. Staggered uppercase lines, the middle one stepped right. */}
       <h1
         aria-label="Say what to build. We'll handle the rest."
-        className="mt-4 max-w-5xl text-center text-[clamp(2.2rem,4.9vw,4.4rem)] font-semibold uppercase leading-[0.95] tracking-[-0.045em] text-[#f3efe6]"
+        className="w-full max-w-6xl text-[clamp(2.6rem,7.2vw,7rem)] font-semibold uppercase leading-[0.9] tracking-[-0.05em] text-[#f3efe6]"
       >
-        {["Say", "what", "to", "build."].map((w, i) => (
-          <span key={w} aria-hidden className="word-rise">
-            <span style={{ animationDelay: `${150 + i * 60}ms` }}>{w}</span>
-          </span>
-        ))}
-        <br />
-        {["We'll", "handle", "the", "rest."].map((w, i) => (
-          <span key={w} aria-hidden className="word-rise text-[#f3efe6]/45">
-            <span style={{ animationDelay: `${420 + i * 60}ms` }}>{w}</span>
+        {[
+          { words: ["Say", "what"], pad: "0" },
+          { words: ["to", "build."], pad: "clamp(2rem,16vw,15rem)" },
+          { words: ["We'll", "handle", "the", "rest."], pad: "clamp(1rem,6vw,6rem)", dim: true },
+        ].map((line, li) => (
+          <span key={li} aria-hidden className="block" style={{ paddingLeft: line.pad }}>
+            {line.words.map((w, i) => (
+              <span key={w} className={`word-rise ${line.dim ? "font-[family-name:var(--font-display)] normal-case italic tracking-[-0.02em] text-[#f3efe6]/70" : ""}`}>
+                <span style={{ animationDelay: `${150 + (li * 3 + i) * 70}ms` }}>{w}</span>
+              </span>
+            ))}
           </span>
         ))}
       </h1>
-      <p className="mt-5 max-w-xl text-center text-[17px] leading-relaxed text-muted-foreground">
+      <p className="mt-8 max-w-md self-start text-[17px] leading-relaxed text-[#f3efe6]/80 md:ml-[38%]">
         Corvane hands each part of your project to the AI that&apos;s best at it, from Figma and Lovable to Claude Code,
         and keeps them talking until it&apos;s built, tested and ready.
       </p>
 
-      <div className="mt-10 w-full max-w-2xl">
+      <div className="mt-10 w-full max-w-2xl self-start md:ml-[38%]">
         <PromptBar onLaunch={launch} launching={launching} />
       </div>
-      <p className="mt-2 hidden text-center text-xs text-muted-foreground/70 md:block">Tap any AI around the bird to preview what Corvane sends it.</p>
+      <p aria-hidden className="pointer-events-none absolute bottom-6 right-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f3efe6]/60 md:right-6">Scroll down to explore</p>
     </div>
     </div>
   );

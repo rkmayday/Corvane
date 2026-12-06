@@ -20,3 +20,12 @@ Real night photographs from Wikimedia Commons, resized to 2560px; graded live in
 - `greenland.jpg`: Aurora borealis seen from Greenland 2013.jpg by Walt Petersen(?), NASA, Public domain. https://commons.wikimedia.org/wiki/File:Aurora_borealis_seen_from_Greenland_2013.jpg
 - `healy.jpg`: Healy under the Aurora Borealis (51524401710).jpg by Commander U.S. Coast Guard Atlantic Area, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Healy_under_the_Aurora_Borealis_(51524401710).jpg
 - `sea-aurora.jpg`: Northen Lights (Aurora Borealis) - Flickr - nick russill.jpg by Nick Russill from Cardiff, UK, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Northen_Lights_(Aurora_Borealis)_-_Flickr_-_nick_russill.jpg
+- `black-ice.jpg`: Frozen Enäjärvi 9.jpg by kallerna, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Frozen_En%C3%A4j%C3%A4rvi_9.jpg
+- `ice-shards.jpg`: Frozen Enäjärvi 6.jpg by kallerna, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Frozen_En%C3%A4j%C3%A4rvi_6.jpg
+- `frost-a.jpg`: Hoar frost ice crystals in Tuntorp 10.jpg by W.carter, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Hoar_frost_ice_crystals_in_Tuntorp_10.jpg
+- `frost-b.jpg`: Hoar frost ice crystals in Tuntorp 14.jpg by W.carter, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Hoar_frost_ice_crystals_in_Tuntorp_14.jpg
+- `frost-c.jpg`: Hoar frost ice crystals in Tuntorp 19.jpg by W.carter, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Hoar_frost_ice_crystals_in_Tuntorp_19.jpg
+- `corona.jpg`: Red and green Aurora borealis corona through cloud gap in Skibotndalen Storfjord Norway by Alshemal Norway.jpg by Alshemal Norway, CC BY 4.0. https://commons.wikimedia.org/wiki/File:Red_and_green_Aurora_borealis_corona_through_cloud_gap_in_Skibotndalen_Storfjord_Norway_by_Alshemal_Norway.jpg
+- `cabin.jpg`: Aurora - Fairbanks.jpg by Deepti Hari, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Aurora_-_Fairbanks.jpg
+- `wickersham.jpg`: Aurora Borealis - Wickersham Dome - Alaska - 16 March 2013.jpg by FairbanksMike, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Aurora_Borealis_-_Wickersham_Dome_-_Alaska_-_16_March_2013.jpg
+- `swirl.jpg`: GPTempDownload Copy.jpg by Yuo7si, CC BY 4.0. https://commons.wikimedia.org/wiki/File:GPTempDownload_Copy.jpg
