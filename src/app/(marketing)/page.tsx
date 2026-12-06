@@ -4,7 +4,7 @@ import { Descent } from "@/components/journey/descent";
 import { PhotoGallery, type Panel } from "@/components/motion/photo-gallery";
 import { Exploded } from "@/components/journey/exploded";
 import { Numbers } from "@/components/journey/numbers";
-import { FrozenSea } from "@/components/frozen-sea/frozen-sea";
+import { FrostWindow } from "@/components/frost-window/frost-window";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
 import { LineWipe, Marquee, RiseIn } from "@/components/motion/scroll";
 
@@ -35,7 +35,7 @@ const STEPS: Panel[] = [
 /**
  * Home, after atlasmotion.com, cut like a film: the hero; a pinned descent with line-wipe headlines; a giant
  * marquee that slides sideways with the scroll; a pinned photo gallery of the three steps; the flock, whose columns shear as they
- * rise; a 3D flight over a frozen sea past the nine AIs in ice (click to open each); and a closing title card. Each scene moves differently; the arctic film plays behind all of it.
+ * rise; a frosted window onto a real aurora photograph that you wipe clear to find the nine AIs (click to open each); and a closing title card. Each scene moves differently; the arctic film plays behind all of it.
  */
 export default function Home() {
   return (
@@ -50,7 +50,7 @@ export default function Home() {
       </section>
       <PhotoGallery eyebrow="How a build moves" heading="Into the *machine*" panels={STEPS} />
       <Exploded />
-      <FrozenSea />
+      <FrostWindow />
       <Numbers />
       <section className="relative mx-auto max-w-6xl px-4 pb-40 md:px-6">
         <LineWipe
