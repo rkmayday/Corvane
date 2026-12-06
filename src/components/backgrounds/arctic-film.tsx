@@ -44,22 +44,22 @@ const S = {
   strand: "/arctic/strand.jpg",
   camp: "/arctic/camp.jpg",
   teepees: "/arctic/teepees.jpg",
+  greenland: "/arctic/greenland.jpg",
 };
 
 /**
- * Every shot is a real night photograph, as shot (no day-for-night). Each page opens on its own image; a few
- * reappear later in other films, like a recurring location.
+ * Every shot is a real night photograph. No photograph is used on two pages (the gallery photographs inside pages
+ * are separate again), so each page is its own film.
  */
 const FILMS: Record<string, Shot[]> = {
   home: [
     { src: S.alaska, night: 0, aurora: 1, snow: 0.22, from: [1.0, 0, 0], to: [1.16, 0.02, -0.03] },
     { src: S.birch, night: 0, aurora: 1, snow: 0.3, from: [1.14, 0.03, -0.02], to: [1.02, -0.02, 0] },
     { src: S.camp, night: 0, aurora: 1, snow: 0.15, from: [1.0, -0.03, 0.02], to: [1.18, 0.03, -0.02] },
-    { src: S.teepees, night: 0, aurora: 1, snow: 0.25, from: [1.2, 0, -0.03], to: [1.04, 0, 0] },
   ],
   how: [
     { src: S.tornetrask, exp: 1.7, night: 0, aurora: 1, snow: 0.2, from: [1.05, 0.04, -0.06], to: [1.2, 0.0, -0.08] },
-    { src: S.arc, exp: 3.2, night: 0, aurora: 1, snow: 0.3, from: [1.12, 0.02, 0], to: [1.0, -0.02, 0] },
+    { src: S.greenland, exp: 1.3, night: 0, aurora: 1, snow: 0.25, from: [1.12, 0.02, -0.04], to: [1.0, -0.02, -0.02] },
   ],
   integrations: [
     { src: S.teepee, night: 0, aurora: 1, snow: 0.2, from: [1.0, 0.04, -0.06], to: [1.14, 0.02, -0.04] },
@@ -67,14 +67,10 @@ const FILMS: Record<string, Shot[]> = {
   ],
   pricing: [
     { src: S.strand, exp: 2.4, night: 0, aurora: 1, snow: 0.18, from: [1.1, 0.12, -0.02], to: [1.3, 0.14, -0.06] },
-    { src: S.camp, night: 0, aurora: 1, snow: 0.2, from: [1.16, 0, 0], to: [1.02, 0.02, 0] },
   ],
-  legal: [
-    { src: S.lake, exp: 3.4, night: 0, aurora: 1, snow: 0.25, from: [1.05, 0, 0], to: [1.18, 0.02, 0] },
-    { src: S.strand, exp: 2.4, night: 0, aurora: 1, snow: 0.2, from: [1.2, 0.12, 0], to: [1.1, 0.1, 0] },
-  ],
+  legal: [{ src: S.arc, exp: 3.2, night: 0, aurora: 1, snow: 0.25, from: [1.05, 0, 0], to: [1.18, 0.02, 0] }],
   login: [{ src: S.teepees, night: 0, aurora: 1, snow: 0.3, from: [1.05, 0, 0], to: [1.15, 0.02, -0.02] }],
-  app: [{ src: S.strand, exp: 2.2, night: 0, aurora: 1, snow: 0.1, from: [1.15, 0.12, 0], to: [1.22, 0.13, 0] }],
+  app: [{ src: S.arc, exp: 2.8, night: 0, aurora: 1, snow: 0.1, from: [1.04, 0, 0], to: [1.1, 0.01, 0] }],
 };
 
 function filmFor(path: string, app: boolean) {

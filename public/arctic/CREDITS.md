@@ -11,3 +11,12 @@ Real night photographs from Wikimedia Commons, resized to 2560px; graded live in
 - `strand.jpg`: Aurora Borealis - Yellowknife, Canada (5325765642).jpg by TravelingOtter from Houston, Texas, USA, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File:Aurora_Borealis_-_Yellowknife,_Canada_(5325765642).jpg
 - `camp.jpg`: Camping Under the Stars and Aurora Borealis - Flickr - stevehfung.jpg by Steve FUNG, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Camping_Under_the_Stars_and_Aurora_Borealis_-_Flickr_-_stevehfung.jpg
 - `teepees.jpg`: Northern Lights - Teepees (ann23043u).jpg by Oanh Vuong/IAU OAE (CC BY 4.0), CC BY 4.0. https://commons.wikimedia.org/wiki/File:Northern_Lights_-_Teepees_(ann23043u).jpg
+- `cave-figure.jpg`: Glacier-cave-man-iceland (Unsplash).jpg by Davide Cantelli cant89, CC0. https://commons.wikimedia.org/wiki/File:Glacier-cave-man-iceland_(Unsplash).jpg
+- `cave-roof.jpg`: Ice Cave Blue Roof - Iceland.jpg by Eric Kilby, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File:Ice_Cave_Blue_Roof_-_Iceland.jpg
+- `cave-explorer.jpg`: Ice Cave Explorer - Iceland.jpg by Eric Kilby, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File:Ice_Cave_Explorer_-_Iceland.jpg
+- `cave-vatna.jpg`: Vatnajokull, Iceland (Unsplash).jpg by Jan northlandscapes, CC0. https://commons.wikimedia.org/wiki/File:Vatnajokull,_Iceland_(Unsplash).jpg
+- `ice-ceiling.jpg`: Ice Cave Sandwich - Iceland.jpg by Eric Kilby, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File:Ice_Cave_Sandwich_-_Iceland.jpg
+- `igloo.jpg`: Aurora australis dancing over an LED illuminated igloo.jpg by Ross Burgener, Public domain. https://commons.wikimedia.org/wiki/File:Aurora_australis_dancing_over_an_LED_illuminated_igloo.jpg
+- `greenland.jpg`: Aurora borealis seen from Greenland 2013.jpg by Walt Petersen(?), NASA, Public domain. https://commons.wikimedia.org/wiki/File:Aurora_borealis_seen_from_Greenland_2013.jpg
+- `healy.jpg`: Healy under the Aurora Borealis (51524401710).jpg by Commander U.S. Coast Guard Atlantic Area, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Healy_under_the_Aurora_Borealis_(51524401710).jpg
+- `sea-aurora.jpg`: Northen Lights (Aurora Borealis) - Flickr - nick russill.jpg by Nick Russill from Cardiff, UK, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Northen_Lights_(Aurora_Borealis)_-_Flickr_-_nick_russill.jpg

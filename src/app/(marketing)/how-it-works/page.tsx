@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/page-header";
 import { Reveal } from "@/components/site/reveal";
 import { RiseIn } from "@/components/motion/scroll";
+import { PhotoGallery } from "@/components/motion/photo-gallery";
 import { RoutingPulse } from "@/components/site/routing-pulse";
 
 export const metadata: Metadata = { title: "How it works" };
@@ -75,6 +76,18 @@ export default function HowItWorks() {
         You write one goal. Corvane plans it, routes it, talks each AI through its part, bridges the context between
         them, and tests the result, over and over, until it&apos;s done.
       </PageHeader>
+
+      <PhotoGallery
+        eyebrow="The loop, stage by stage"
+        heading="Five stages, *one loop*"
+        panels={[
+          { src: "/arctic/ice-ceiling.jpg", kicker: "Stage 01", title: "The *planner*", line: "One sentence becomes a plan.", tags: ["PRD", "Data model", "Task DAG"] },
+          { src: "/arctic/cave-vatna.jpg", kicker: "Stage 02", title: "The *router*", line: "Every subtask goes to the tool that does it best.", tags: ["Scoring", "Cost aware", "Free or paid"] },
+          { src: "/arctic/igloo.jpg", kicker: "Stage 03", title: "The *talker*", line: "The client every AI wishes it had.", tags: ["Briefs", "Critiques", "Follow-ups"] },
+          { src: "/arctic/healy.jpg", kicker: "Stage 04", title: "Context *bridge*", line: "Tools hand off through git, not copy and paste.", tags: ["Git", "Repo sync", "Tokens"] },
+          { src: "/arctic/sea-aurora.jpg", kicker: "Stage 05", title: "Self-*healing* QA", line: "Nothing ships until it passes.", tags: ["Lint", "Tests", "Browser", "3-strike stop"] },
+        ]}
+      />
 
       <section className="mx-auto grid max-w-6xl gap-16 px-4 py-20 md:px-6 lg:grid-cols-[1fr_auto]">
         <ol className="space-y-6">
