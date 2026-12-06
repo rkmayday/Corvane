@@ -24,7 +24,7 @@ export function Numbers() {
               <ScrubNumber to={s.to} pad={s.pad} suffix={s.suffix} />
             </p>
             <p className="mt-3 font-[family-name:var(--font-display)] text-2xl italic text-[#f3efe6]">{s.label}</p>
-            <p className="mt-2 max-w-[16rem] text-sm leading-snug text-[#f3efe6]/60">{s.note}</p>
+            <p className="mt-2 max-w-[18rem] text-[15px] leading-snug text-[#f3efe6]/80">{s.note}</p>
           </RiseIn>
         ))}
       </div>

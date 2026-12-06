@@ -1,43 +1,24 @@
 "use client";
 
 import * as React from "react";
-import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Search } from "lucide-react";
 import { INTEGRATIONS, type Category, type Connection } from "@/lib/integrations";
-import { pointer, startPointerTracking } from "@/design/pointer";
 import { cn } from "@/lib/utils";
 
 const CATEGORIES: ("All" | Category)[] = ["All", "App builders", "Design", "Coding agents", "Models"];
 const CONNECTIONS: ("Any" | Connection)[] = ["Any", "OAuth", "BYOK", "Platform credits"];
 
-/** The photograph that floats beside the cursor while a row is hovered (visual only, so it lives here). */
-const PHOTO: Record<string, string> = {
-  "Claude Code": "/arctic/ice-shards.jpg",
-  Lovable: "/arctic/aurora-lake.jpg",
-  Base44: "/arctic/igloo.jpg",
-  Figma: "/arctic/frost-c.jpg",
-  ChatGPT: "/arctic/healy.jpg",
-  Gemini: "/arctic/sea-aurora.jpg",
-  Cursor: "/arctic/cave-vatna.jpg",
-  Windsurf: "/arctic/greenland.jpg",
-};
-
 /**
  * The integrations as an editorial index, after the project lists on atlasmotion.com: one large row per tool,
- * filters set as a single line of type. Hovering a row brings up that tool's photograph, which trails the cursor
- * (rAF, written straight to the DOM). Touch screens and reduced motion get the rows without the photograph.
+ * filters set as a single line of type. Hovering a row slides its name over. (No floating photographs: Rex found
+ * they covered the text.)
  */
 export function IntegrationsGrid() {
-  const reduce = useReducedMotion();
   const [category, setCategory] = React.useState<(typeof CATEGORIES)[number]>("All");
   const [connection, setConnection] = React.useState<(typeof CONNECTIONS)[number]>("Any");
   const [freeOnly, setFreeOnly] = React.useState(false);
   const [query, setQuery] = React.useState("");
-  const previewRef = React.useRef<HTMLDivElement>(null);
-  const hovered = React.useRef<string | null>(null);
-  const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => setMounted(true), []);
 
   const items = INTEGRATIONS.filter(
     (i) =>
@@ -46,30 +27,6 @@ export function IntegrationsGrid() {
       (!freeOnly || i.freeTier) &&
       (!query.trim() || `${i.name} ${i.bestAt}`.toLowerCase().includes(query.trim().toLowerCase())),
   );
-
-  React.useEffect(() => {
-    const el = previewRef.current;
-    if (reduce || !el || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    startPointerTracking();
-    let raf = 0;
-    let x = pointer.x;
-    let y = pointer.y;
-    let shown = 0;
-    const loop = () => {
-      const on = hovered.current ? 1 : 0;
-      x += (pointer.x - x) * 0.14;
-      y += (pointer.y - y) * 0.14;
-      shown += (on - shown) * 0.16;
-      el.style.opacity = shown.toFixed(3);
-      el.style.transform = `translate3d(${(x + 28).toFixed(1)}px, ${(y - 130).toFixed(1)}px, 0) scale(${(0.86 + 0.14 * shown).toFixed(3)}) rotate(${Math.max(-6, Math.min(6, (pointer.x - x) * 0.04)).toFixed(2)}deg)`;
-      el.querySelectorAll<HTMLElement>("[data-photo]").forEach((img) => {
-        img.style.opacity = img.dataset.photo === hovered.current ? "1" : "0";
-      });
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [reduce, mounted]);
 
   return (
     <div>
@@ -128,7 +85,7 @@ export function IntegrationsGrid() {
         </div>
       </div>
 
-      <motion.ol layout className="mt-2" onPointerLeave={() => (hovered.current = null)}>
+      <motion.ol layout className="mt-2">
         <AnimatePresence mode="popLayout" initial={false}>
           {items.map((i) => (
             <motion.li
@@ -138,7 +95,6 @@ export function IntegrationsGrid() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              onPointerEnter={() => (hovered.current = i.name)}
               className="group grid grid-cols-[2.5rem_minmax(0,1fr)] items-baseline gap-x-4 gap-y-3 border-b border-white/[0.08] py-7 md:grid-cols-[3rem_minmax(0,1.15fr)_minmax(0,1fr)_auto] md:gap-x-8"
             >
               <span className="font-mono text-[11px] text-[#f3efe6]/40">{String(INTEGRATIONS.indexOf(i) + 1).padStart(2, "0")}</span>
@@ -169,31 +125,6 @@ export function IntegrationsGrid() {
         </AnimatePresence>
       </motion.ol>
       {items.length === 0 && <p className="mt-10 text-center text-sm text-muted-foreground">No tools match those filters.</p>}
-
-      {!reduce &&
-        mounted &&
-        // Portalled to <body>: the page-enter wrapper keeps a transform, which would pin `fixed` to it instead.
-        createPortal(
-        <div
-          ref={previewRef}
-          aria-hidden
-          className="pointer-events-none fixed left-0 top-0 z-30 hidden h-[220px] w-[320px] overflow-hidden rounded-[14px] opacity-0 shadow-[0_40px_90px_-30px_rgb(0_0_0/0.9)] will-change-transform [@media(hover:hover)_and_(pointer:fine)]:block"
-        >
-          {INTEGRATIONS.map((i) => (
-            // eslint-disable-next-line @next/next/no-img-element -- crossfaded by the rAF loop
-            <img
-              key={i.name}
-              data-photo={i.name}
-              src={PHOTO[i.name] ?? "/arctic/frost-a.jpg"}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300"
-            />
-          ))}
-        </div>,
-        document.body,
-      )}
     </div>
   );
 }

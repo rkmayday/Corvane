@@ -38,7 +38,7 @@ export function Exploded() {
       />
       <ScrollWords
         text="Corvane is the core. Each AI plugs into it, and Corvane decides who builds what, briefs them, and keeps them talking until it ships."
-        className="mt-10 max-w-md text-lg font-medium leading-snug text-[#f3efe6] md:ml-[38%]"
+        className="mt-10 max-w-xl text-[clamp(1.2rem,1.9vw,1.6rem)] font-medium leading-snug text-[#f3efe6] md:ml-[clamp(2rem,20vw,18rem)]"
       />
       <div className="mt-20 grid gap-x-10 gap-y-2 md:grid-cols-3">
         {COLUMNS.map((col, c) => (
@@ -50,7 +50,7 @@ export function Exploded() {
                     <span className="text-2xl font-semibold uppercase tracking-[-0.03em] text-[#f3efe6] md:text-3xl">{TOOLS[tool].label}</span>
                     <span className="size-2 shrink-0 rounded-full" style={{ background: TOOLS[tool].color }} />
                   </div>
-                  <p className="mt-2 text-sm text-[#f3efe6]/55 transition-colors group-hover:text-[#f3efe6]/85">{role}</p>
+                  <p className="mt-2 text-[15px] text-[#f3efe6]/75 transition-colors group-hover:text-[#f3efe6]">{role}</p>
                 </div>
               </RiseIn>
             ))}

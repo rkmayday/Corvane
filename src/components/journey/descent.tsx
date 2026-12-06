@@ -4,9 +4,9 @@ import * as React from "react";
 import { useReducedMotion } from "motion/react";
 
 /**
- * The descent: a pinned, full-screen section (after Atlas Motion's "built to ramp with you" beat) that the camera
- * falls through. The raven holds the centre of the screen; each beat's headline wipes up line by line above it and
- * its copy brightens word by word below it, all tied to scroll. Reduced motion: the beats simply stack.
+ * The descent: a pinned, full-screen section (after Atlas Motion's "built to ramp with you" beat). Each beat's
+ * headline wipes up line by line in the middle of the screen with its copy right beneath it, large and readable from
+ * the start, brightening word by word as you scroll. Reduced motion: the beats simply stack.
  */
 
 const BEATS = [
@@ -50,7 +50,7 @@ export function Descent() {
         const words = beat.querySelectorAll<HTMLElement>("[data-word]");
         words.forEach((w, i) => {
           const t = clamp01((local - 0.22) / 0.5 - i / words.length + 0.08);
-          w.style.opacity = (0.16 + 0.84 * clamp01(t * 3)).toFixed(3);
+          w.style.opacity = (0.45 + 0.55 * clamp01(t * 3)).toFixed(3);
         });
       });
     };
@@ -73,7 +73,7 @@ export function Descent() {
         {BEATS.map((b) => (
           <div key={b.lines.join(" ")}>
             <h2 className="text-5xl font-semibold uppercase tracking-[-0.04em] md:text-7xl">{b.lines.join(" ")}</h2>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">{b.body}</p>
+            <p className="mt-6 max-w-xl text-xl leading-relaxed text-[#f3efe6]/85">{b.body}</p>
           </div>
         ))}
       </section>
@@ -83,28 +83,33 @@ export function Descent() {
   return (
     <section ref={ref} data-descent aria-label="How Corvane works" style={{ height: "320svh" }}>
       <div className="atlas-grid sticky top-0 h-[100svh] overflow-hidden">
+        {/* A soft dark backing behind the words so they read over bright aurora frames. */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{ background: "radial-gradient(70% 60% at 38% 50%, rgb(3 5 10 / 0.6) 0%, rgb(3 5 10 / 0.25) 55%, transparent 80%)" }}
+        />
         {BEATS.map((b, bi) => (
-          <div key={bi} data-beat className="absolute inset-0" style={{ opacity: bi === 0 ? 1 : 0 }}>
-            {/* Headline above the raven: the second line steps right, as in Atlas's hero. */}
-            <h2 className="absolute inset-x-0 top-[10%] mx-auto max-w-6xl px-4 text-[clamp(2.6rem,6.6vw,6.6rem)] font-semibold uppercase leading-[0.92] tracking-[-0.045em] text-[#f3efe6] md:px-6">
-              {b.lines.map((l, i) => (
-                <span key={l} className="block overflow-hidden pb-[0.06em]" style={{ paddingLeft: i === 1 ? "clamp(2rem, 18vw, 16rem)" : 0 }}>
-                  <span data-line className="block will-change-transform" style={{ transform: "translate3d(0,105%,0)" }}>
-                    {l}
+          <div key={bi} data-beat className="absolute inset-0 flex items-center" style={{ opacity: bi === 0 ? 1 : 0 }}>
+            {/* Headline and its copy together, in the middle of the screen; the copy lines up with the stepped line. */}
+            <div className="mx-auto w-full max-w-6xl px-4 md:px-6">
+              <h2 className="text-[clamp(2.6rem,6.6vw,6.6rem)] font-semibold uppercase leading-[0.92] tracking-[-0.045em] text-[#f3efe6]">
+                {b.lines.map((l, i) => (
+                  <span key={l} className="block overflow-hidden pb-[0.06em]" style={{ paddingLeft: i === 1 ? "clamp(2rem, 18vw, 16rem)" : 0 }}>
+                    <span data-line className="block will-change-transform" style={{ transform: "translate3d(0,105%,0)" }}>
+                      {l}
+                    </span>
                   </span>
-                </span>
-              ))}
-            </h2>
-            {/* Copy below the raven, brightening word by word as you scroll. */}
-            <p className="absolute inset-x-0 bottom-[8%] mx-auto max-w-6xl px-4 md:px-6">
-              <span className="block max-w-[30rem] text-[clamp(1.05rem,1.6vw,1.4rem)] font-medium leading-snug text-[#f3efe6] md:ml-[38%]">
+                ))}
+              </h2>
+              <p className="mt-8 max-w-[38rem] text-[clamp(1.25rem,2.1vw,1.85rem)] font-medium leading-snug text-[#f3efe6] md:mt-10 md:ml-[clamp(2rem,18vw,16rem)]">
                 {b.body.split(" ").map((w, i) => (
-                  <span key={i} data-word style={{ opacity: 0.16 }}>
+                  <span key={i} data-word style={{ opacity: 0.45 }}>
                     {w}{" "}
                   </span>
                 ))}
-              </span>
-            </p>
+              </p>
+            </div>
           </div>
         ))}
         <p className="pointer-events-none absolute bottom-5 right-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3efe6]/70 md:right-8">

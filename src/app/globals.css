@@ -361,20 +361,4 @@
 @keyframes sound-bar { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .sound-bar { animation: none; transform: scaleY(0.6); } }
 
-/* Frozen-sea detail panel entrance. */
-.frost-panel { animation: frost-panel 0.55s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
-@keyframes frost-panel { from { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.98); } }
-@media (prefers-reduced-motion: reduce) { .frost-panel { animation: none; } }
 
-/* Frost window markers: faint behind frost, lit once found, labelled on clear glass. */
-.frost-marker { transition: opacity 0.6s ease, scale 0.6s cubic-bezier(0.2, 0.7, 0.1, 1); }
-.frost-marker[data-state="hidden"] { opacity: 0.18; scale: 0.88; }
-.frost-marker[data-state="found"] { opacity: 0.7; }
-.frost-marker[data-state="clear"] { opacity: 1; }
-.frost-marker-label { opacity: 0; translate: -50% 6px; transition: opacity 0.5s ease, translate 0.5s ease; }
-.frost-marker[data-state="clear"] .frost-marker-label,
-.frost-marker:hover .frost-marker-label,
-.frost-marker:focus-visible .frost-marker-label { opacity: 1; translate: -50% 0; }
-.frost-marker-dot { background: rgb(3 5 10 / 0.35); backdrop-filter: blur(2px); transition: scale 0.4s ease; }
-.frost-marker:hover .frost-marker-dot { scale: 1.12; }
-@media (prefers-reduced-motion: reduce) { .frost-marker, .frost-marker-label { transition: none; } }

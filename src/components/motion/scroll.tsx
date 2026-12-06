@@ -129,7 +129,7 @@ export function ScrollWords({ text, className }: { text: string; className?: str
     const words = ref.current!.querySelectorAll<HTMLElement>("[data-w]");
     words.forEach((w, i) => {
       const t = clamp01(((p - 0.12) / 0.4 - i / words.length) * 4);
-      w.style.opacity = (0.2 + 0.8 * t).toFixed(3);
+      w.style.opacity = (0.45 + 0.55 * t).toFixed(3);
     });
   }, [text]);
   return (
