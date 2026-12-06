@@ -49,7 +49,7 @@ function Card({ tool, role, index, flat }: { tool: ToolId; role: string; index: 
   return (
     <article
       className={cn(
-        "wallet-card overflow-hidden rounded-[18px] border border-white/[0.14] shadow-[0_-10px_30px_-12px_rgb(0_0_0/0.8),0_30px_60px_-30px_rgb(0_0_0/0.9)]",
+        "wallet-card overflow-hidden rounded-[18px] shadow-[0_-10px_30px_-12px_rgb(0_0_0/0.8),0_30px_60px_-30px_rgb(0_0_0/0.9)]",
         flat ? "relative h-[186px] w-full" : "absolute left-0 h-[var(--ch)] w-[var(--cw)] will-change-transform",
       )}
       style={{
@@ -61,7 +61,7 @@ function Card({ tool, role, index, flat }: { tool: ToolId; role: string; index: 
       {/* The strip that shows while it sits in the wallet: the name, in a calligraphic hand. */}
       <div className="flex h-[var(--off)] items-center justify-between gap-3 px-5" style={flat ? { height: 40 } : undefined}>
         <span className="truncate font-[family-name:var(--font-script)] text-[clamp(1.45rem,2.3vw,2rem)] leading-none text-[#f6f1e7]">{t.label}</span>
-        <span className="shrink-0 rounded-[5px] border border-white/20 px-1.5 py-0.5 font-mono text-[9px] tracking-[0.12em] text-[#f3efe6]/70">{t.short}</span>
+        <span className="shrink-0 font-mono text-[10px] tracking-[0.14em] text-[#f3efe6]/60">{t.short}</span>
       </div>
       {/* The face, seen when it lifts out. */}
       <div className="px-5 pt-3">
@@ -72,7 +72,7 @@ function Card({ tool, role, index, flat }: { tool: ToolId; role: string; index: 
       </div>
       <div className="absolute inset-x-5 bottom-4 flex items-end justify-between">
         <span className="font-mono text-[10px] tracking-[0.14em] text-[#f3efe6]/45">{String(index + 1).padStart(2, "0")} / 09</span>
-        <span aria-hidden className="h-6 w-9 rounded-[5px] border border-white/15" style={{ background: `linear-gradient(135deg, ${t.color}55, transparent)` }} />
+        <span aria-hidden className="h-6 w-9 rounded-[5px]" style={{ background: `linear-gradient(135deg, ${t.color}66, ${t.color}11)` }} />
       </div>
       <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
     </article>
@@ -184,9 +184,9 @@ export function FlockWallet() {
   const numbers = (live: boolean) => (
     <div>
       <p className="eyebrow">By the numbers</p>
-      <dl className="mt-3 grid grid-cols-4 border-t border-white/[0.12]">
+      <dl className="mt-3 grid grid-cols-4 gap-x-3 md:gap-x-8">
         {STATS.map((s, i) => (
-          <div key={s.key} className={cn("py-3 pr-2 md:py-5 md:pr-4", i > 0 && "border-l border-white/[0.12] pl-2.5 md:pl-6")}>
+          <div key={s.key} className="py-3 md:py-5">
             <dt className="sr-only">{s.label}</dt>
             <dd>
               <span
@@ -238,7 +238,7 @@ export function FlockWallet() {
             style={{ width: "var(--cw)", height: "calc(var(--ch) + 8 * var(--off))" }}
           >
             {/* The wallet's empty slot, seen once every card has gone to work. */}
-            <div aria-hidden className="absolute inset-0 grid place-items-center rounded-[20px] border border-dashed border-white/[0.14]">
+            <div aria-hidden className="absolute inset-0 grid place-items-center">
               <p ref={emptyRef} className="font-[family-name:var(--font-display)] text-xl italic text-[#f3efe6]/60" style={{ opacity: 0 }}>
                 All nine, at work.
               </p>

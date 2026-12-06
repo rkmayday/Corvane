@@ -15,10 +15,11 @@ import { cn } from "@/lib/utils";
  *               │ down and to the right
  *         step three
  *
- * Step one arrives as a framed photo, pins in the middle of the screen and opens out until it fills it, then its
- * details surface. Scrolling on, the camera pulls back a touch and glides down-left into step two (the AIs talking
+ * It opens like the old gallery: the title on the left and step one's photo on the right, sliding sideways until the
+ * photo is centred; then the photo slowly opens out until it fills the screen, and its details surface. Scrolling on, the camera pulls back a touch and glides down-left into step two (the AIs talking
  * to each other, not to you), then down-right into step three (the checks, and the one message that does come to
- * you: it's done). Everything is scroll-scrubbed (transform and opacity only) on one rAF.
+ * you: it's done). Scroll-scrubbed with a smoothed progress (transform and opacity only) on one rAF that runs only
+ * while the section is on screen. The details are plain type: no borders, no boxes.
  * Reduced motion: the three steps stack, details shown.
  */
 
@@ -65,7 +66,17 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 const span = (q: number, a: number, b: number) => clamp01((q - a) / (b - a));
 
 // The timeline, in section progress (0..1).
-const T = { expand: [0, 0.1], hold1: [0.1, 0.3], pan1: [0.3, 0.44], hold2: [0.44, 0.66], pan2: [0.66, 0.8], hold3: [0.8, 1] } as const;
+const T = {
+  slide: [0, 0.12],
+  expand: [0.1, 0.25],
+  hold1: [0.25, 0.39],
+  pan1: [0.39, 0.56],
+  hold2: [0.56, 0.71],
+  pan2: [0.71, 0.88],
+  hold3: [0.88, 1],
+} as const;
+/** A softer curve than cubic for the long camera moves: slow out, slow in, no lurch in the middle. */
+const glide = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(t));
 
 function Title({ step, className }: { step: Step; className?: string }) {
   return (
@@ -77,20 +88,20 @@ function Title({ step, className }: { step: Step; className?: string }) {
 }
 
 function Details({ index }: { index: number }) {
-  const row = "flex gap-4 border-t border-white/[0.12] py-3 md:py-3.5";
+  const label = "font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3efe6]/55";
   if (index === 0)
     return (
       <div>
-        <p data-reveal className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3efe6]/55">
+        <p data-reveal className={label}>
           Goal · “A habit tracker with daily streaks”
         </p>
-        <ol className="mt-4">
+        <ol className="mt-5 space-y-4">
           {PLAN.map(([k, v], i) => (
-            <li key={k} data-reveal className={row}>
-              <span className="w-6 shrink-0 font-mono text-[11px] text-[#f3efe6]/40">{String(i + 1).padStart(2, "0")}</span>
+            <li key={k} data-reveal className="flex gap-4">
+              <span className="w-6 shrink-0 pt-0.5 font-mono text-[11px] text-[#f3efe6]/40">{String(i + 1).padStart(2, "0")}</span>
               <span>
                 <span className="block text-[15px] font-medium text-[#f3efe6] md:text-base">{k}</span>
-                <span className="block text-[13px] leading-snug text-[#f3efe6]/65 md:text-sm">{v}</span>
+                <span className="block text-[13px] leading-snug text-[#f3efe6]/70 md:text-sm">{v}</span>
               </span>
             </li>
           ))}
@@ -100,31 +111,25 @@ function Details({ index }: { index: number }) {
   if (index === 1)
     return (
       <div>
-        <p data-reveal className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3efe6]/55">
+        <p data-reveal className={label}>
           Live between the AIs
         </p>
-        <ol className="mt-4 space-y-2.5">
+        <ol className="mt-5 space-y-3.5">
           {TALK.map((m, i) => {
             const fromTool = !!m.tool;
             return (
-              <li key={i} data-reveal className={cn("flex", fromTool ? "justify-end" : "justify-start", i > 3 && "max-md:hidden")}>
-                <div
-                  className={cn(
-                    "max-w-[85%] rounded-2xl border px-3.5 py-2.5 backdrop-blur-md",
-                    fromTool ? "rounded-br-md border-white/10 bg-white/[0.06]" : "rounded-bl-md border-accent/25 bg-accent/[0.08]",
-                  )}
-                >
-                  <p className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[#f3efe6]/55">
-                    <span className="size-1.5 rounded-full" style={{ background: m.tool ? TOOLS[m.tool].color : "var(--accent)" }} />
-                    {m.from} → {m.to}
-                  </p>
-                  <p className="mt-1 text-[13px] leading-snug text-[#f3efe6]/90 md:text-sm">{m.text}</p>
-                </div>
+              <li key={i} data-reveal className={cn("max-w-[88%]", fromTool ? "ml-auto text-right" : "", i > 3 && "max-md:hidden")}>
+                <p className={cn("flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[#f3efe6]/55", fromTool && "justify-end")}>
+                  <span className="size-1.5 rounded-full" style={{ background: m.tool ? TOOLS[m.tool].color : "var(--accent)" }} />
+                  {m.from} → {m.to}
+                </p>
+                <p className="mt-1 text-[13px] leading-snug text-[#f3efe6]/90 md:text-[15px]">{m.text}</p>
               </li>
             );
           })}
         </ol>
-        <p data-reveal className="mt-5 border-l-2 border-accent/70 pl-3 text-[13px] leading-snug text-[#f3efe6]/85 md:text-sm">
+        <p data-reveal className="mt-7 text-[13px] leading-snug text-[#f3efe6] md:text-[15px]">
+          <span className="mb-1 block font-mono text-[9px] uppercase tracking-[0.16em] text-accent">And you?</span>
           You&apos;re not in this conversation. Corvane talks to the AIs for you, and only talks to you when you ask, or
           when the build is finished.
         </p>
@@ -132,25 +137,25 @@ function Details({ index }: { index: number }) {
     );
   return (
     <div>
-      <p data-reveal className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3efe6]/55">
+      <p data-reveal className={label}>
         Every change, every time
       </p>
-      <ol className="mt-4">
+      <ol className="mt-5 space-y-4">
         {CHECKS.map(([k, v]) => (
-          <li key={k} data-reveal className={row}>
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent/15 text-accent">
-              <Check className="size-3.5" />
-            </span>
+          <li key={k} data-reveal className="flex gap-4">
+            <Check className="mt-0.5 size-4 shrink-0 text-accent" />
             <span>
               <span className="block text-[15px] font-medium text-[#f3efe6] md:text-base">{k}</span>
-              <span className="block text-[13px] leading-snug text-[#f3efe6]/65 md:text-sm">{v}</span>
+              <span className="block text-[13px] leading-snug text-[#f3efe6]/70 md:text-sm">{v}</span>
             </span>
           </li>
         ))}
       </ol>
-      <div data-reveal className="mt-5 rounded-2xl rounded-bl-md border border-[#f3efe6]/25 bg-[#f3efe6]/[0.08] px-4 py-3 backdrop-blur-md">
-        <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-accent">Corvane → you · the only message you get</p>
-        <p className="mt-1.5 text-sm leading-snug text-[#f3efe6] md:text-[15px]">Your habit tracker is ready. 48 tests passing, and the preview is live.</p>
+      <div data-reveal className="mt-7">
+        <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-accent">Corvane → you · the only message you get</p>
+        <p className="mt-1.5 font-[family-name:var(--font-display)] text-[clamp(1.25rem,1.9vw,1.6rem)] italic leading-snug text-[#f3efe6]">
+          “Your habit tracker is ready. 48 tests passing, and the preview is live.”
+        </p>
       </div>
     </div>
   );
@@ -159,9 +164,10 @@ function Details({ index }: { index: number }) {
 function PanelBody({ step, index }: { step: Step; index: number }) {
   return (
     <>
+      {/* Step one's frame bleeds 24px past the screen, so its shade does too (else the bare photo rims the card). */}
       <span
         aria-hidden
-        className="absolute inset-0"
+        className={cn("absolute", index === 0 ? "-inset-6" : "inset-0")}
         style={{ background: "linear-gradient(90deg, rgb(3 5 10 / 0.82) 0%, rgb(3 5 10 / 0.45) 45%, rgb(3 5 10 / 0.7) 100%), linear-gradient(180deg, transparent 50%, rgb(3 5 10 / 0.6) 100%)" }}
       />
       <div className="relative mx-auto grid h-full max-w-6xl grid-rows-[auto_1fr] gap-6 px-5 pb-20 pt-24 md:grid-cols-[1fr_minmax(0,26rem)] md:grid-rows-1 md:items-center md:gap-12 md:px-6 md:pb-16 md:pt-20">
@@ -201,33 +207,43 @@ export function StepJourney() {
     const reveals = panels.map((p) => [...p.querySelectorAll<HTMLElement>("[data-reveal]")]);
     const navItems = [...navRef.current!.querySelectorAll<HTMLElement>("[data-nav]")];
     let raf = 0;
+    let visible = false;
+    let qs = -1;
 
-    const sync = () => {
+    const frame = () => {
       raf = 0;
       const r = section.getBoundingClientRect();
-      const q = clamp01(-r.top / Math.max(1, r.height - window.innerHeight));
+      const target = clamp01(-r.top / Math.max(1, r.height - window.innerHeight));
+      // Smooth the scroll position, so every move eases in and out however the wheel is spun.
+      qs = qs < 0 ? target : qs + (target - qs) * 0.085;
+      if (Math.abs(target - qs) < 0.0002) qs = target;
+      const q = qs;
 
-      // Step one opens out from a framed photo to full screen.
-      const e = ease(span(q, T.expand[0], T.expand[1]));
-      first.style.transform = `scale(${(0.56 + 0.44 * e).toFixed(4)})`;
-      lead.style.opacity = (1 - span(q, 0.02, 0.08)).toFixed(3);
+      // First the old sideways slide: the title on the left, step one's photo coming in from the right until it
+      // is centred. Then the photo slowly opens out to full screen.
+      const sl = glide(span(q, T.slide[0], T.slide[1]));
+      const e = glide(span(q, T.expand[0], T.expand[1]));
+      const vw = window.innerWidth;
+      first.style.transform = `translate3d(${((1 - sl) * vw * 0.26).toFixed(1)}px, 0, 0) scale(${(0.5 + 0.5 * e).toFixed(4)})`;
+      lead.style.transform = `translate3d(${(-sl * vw * 0.45).toFixed(1)}px, 0, 0)`;
+      lead.style.opacity = (1 - glide(span(q, 0.03, 0.12))).toFixed(3);
 
       // The camera: hold, glide down-left, hold, glide down-right, hold. A slight pull-back mid-glide.
       let cx = 0;
       let cy = 0;
       let pull = 0;
       if (q >= T.pan1[0] && q < T.pan2[0]) {
-        const t = ease(span(q, T.pan1[0], T.pan1[1]));
-        cx = -t;
-        cy = t;
-        pull = Math.sin(Math.PI * span(q, T.pan1[0], T.pan1[1]));
+        const u = span(q, T.pan1[0], T.pan1[1]);
+        cx = -glide(u);
+        cy = glide(u);
+        pull = Math.sin(Math.PI * u);
       } else if (q >= T.pan2[0]) {
-        const t = ease(span(q, T.pan2[0], T.pan2[1]));
-        cx = -1 + t;
-        cy = 1 + t;
-        pull = Math.sin(Math.PI * span(q, T.pan2[0], T.pan2[1]));
+        const u = span(q, T.pan2[0], T.pan2[1]);
+        cx = -1 + glide(u);
+        cy = 1 + glide(u);
+        pull = Math.sin(Math.PI * u);
       }
-      scaler.style.transform = `scale(${(1 - 0.16 * pull).toFixed(4)})`;
+      scaler.style.transform = `scale(${(1 - 0.12 * pull).toFixed(4)})`;
       world.style.transform = `translate3d(${(-cx * 100).toFixed(3)}%, ${(-cy * 100).toFixed(3)}%, 0)`;
 
       // Each photograph drifts against the camera, so the frames have depth as they pass.
@@ -237,34 +253,43 @@ export function StepJourney() {
         imgs[i].style.transform = `translate3d(${(-dx * 7).toFixed(2)}%, ${(-dy * 7).toFixed(2)}%, 0) scale(1.18)`;
       });
 
-      // Details surface one by one during each hold.
+      // Details surface one by one during each hold, each fading in gently.
       const holds = [
-        [T.hold1[0], T.hold1[1] - 0.04],
-        [T.hold2[0] + 0.01, T.hold2[1] - 0.03],
-        [T.hold3[0] + 0.01, T.hold3[1] - 0.06],
+        [T.expand[1] - 0.02, T.hold1[1] - 0.02],
+        [T.hold2[0], T.hold2[1] - 0.02],
+        [T.hold3[0], T.hold3[1] - 0.03],
       ];
       reveals.forEach((items, i) => {
         const rr = span(q, holds[i][0], holds[i][1]);
         items.forEach((el, j) => {
-          const t = clamp01((rr - (j / items.length) * 0.85) / 0.15);
+          const t = glide(clamp01((rr - (j / items.length) * 0.75) / 0.25));
           el.style.opacity = t.toFixed(3);
-          el.style.transform = `translate3d(0, ${((1 - t) * 14).toFixed(1)}px, 0)`;
+          el.style.transform = `translate3d(0, ${((1 - t) * 18).toFixed(1)}px, 0)`;
         });
       });
 
-      const active = q < T.pan1[0] + 0.07 ? 0 : q < T.pan2[0] + 0.07 ? 1 : 2;
+      const active = q < T.pan1[0] + 0.08 ? 0 : q < T.pan2[0] + 0.08 ? 1 : 2;
       navItems.forEach((n, i) => (n.dataset.active = String(i === active)));
+
+      if (visible || qs !== target) raf = requestAnimationFrame(frame);
     };
-    const on = () => {
-      if (!raf) raf = requestAnimationFrame(sync);
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
     };
-    sync();
-    window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
+    const io = new IntersectionObserver(
+      ([en]) => {
+        visible = en.isIntersecting;
+        kick();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    io.observe(section);
+    frame();
+    window.addEventListener("resize", kick);
     return () => {
+      io.disconnect();
       cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", on);
-      window.removeEventListener("resize", on);
+      window.removeEventListener("resize", kick);
     };
   }, [reduce]);
 
@@ -283,13 +308,13 @@ export function StepJourney() {
   }
 
   return (
-    <section ref={sectionRef} aria-label="How a build moves" data-cursor="Scroll" style={{ height: "640svh" }}>
+    <section ref={sectionRef} aria-label="How a build moves" data-cursor="Scroll" style={{ height: "760svh" }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#03050a]">
         <div ref={scalerRef} className="absolute inset-0 will-change-transform">
           <div ref={worldRef} className="absolute inset-0 will-change-transform">
             {FILLERS.map((f) => (
               <div key={f.text} aria-hidden className="absolute flex h-full w-full flex-col items-center justify-center" style={{ left: `${f.pos[0] * 100}%`, top: `${f.pos[1] * 100}%` }}>
-                <span className="text-[clamp(10rem,30vw,26rem)] font-semibold leading-none tracking-[-0.06em]" style={{ color: "transparent", WebkitTextStroke: "1px rgb(243 239 230 / 0.16)" }}>
+                <span className="text-[clamp(10rem,30vw,26rem)] font-semibold leading-none tracking-[-0.06em] text-[#f3efe6]/[0.05]">
                   {f.text}
                 </span>
                 <span className="mt-4 font-mono text-[11px] uppercase tracking-[0.2em] text-[#f3efe6]/35">{f.note}</span>
@@ -308,7 +333,7 @@ export function StepJourney() {
                 <div
                   ref={i === 0 ? firstRef : undefined}
                   className={cn("absolute overflow-hidden", i === 0 ? "-inset-6 rounded-[24px] will-change-transform" : "inset-0")}
-                  style={i === 0 ? { transform: "scale(0.56)" } : undefined}
+                  style={i === 0 ? { transform: "translate3d(26vw,0,0) scale(0.5)" } : undefined}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- transformed every frame */}
                   <img data-img src={s.src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover will-change-transform" style={{ transform: "scale(1.18)" }} />
@@ -321,8 +346,14 @@ export function StepJourney() {
           </div>
         </div>
 
-        <div ref={leadRef} className="pointer-events-none absolute inset-x-0 top-20 mx-auto max-w-6xl px-5 md:top-24 md:px-6">
-          <p className="eyebrow">How a build moves</p>
+        <div ref={leadRef} className="pointer-events-none absolute inset-y-0 left-0 flex w-full items-center will-change-transform md:w-[42vw]">
+          <div className="px-5 md:pl-[8vw] md:pr-0">
+            <p className="eyebrow">How a build moves</p>
+            <h2 className="mt-5 font-[family-name:var(--font-display)] text-[clamp(3rem,6.5vw,6.4rem)] leading-[0.92] text-[#f3efe6]">
+              Into the <em>machine</em>
+            </h2>
+            <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f3efe6]/60">Keep scrolling →</p>
+          </div>
         </div>
 
         <ol ref={navRef} aria-hidden className="step-nav pointer-events-none absolute inset-x-0 bottom-6 mx-auto max-md:hidden flex max-w-6xl items-center gap-5 px-5 font-mono text-[10px] uppercase tracking-[0.16em] md:px-6">
