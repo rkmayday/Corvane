@@ -30,3 +30,4 @@ Real night photographs from Wikimedia Commons, resized to 2560px; graded live in
 - `wickersham.jpg`: Aurora Borealis - Wickersham Dome - Alaska - 16 March 2013.jpg by FairbanksMike, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Aurora_Borealis_-_Wickersham_Dome_-_Alaska_-_16_March_2013.jpg
 - `swirl.jpg`: GPTempDownload Copy.jpg by Yuo7si, CC BY 4.0. https://commons.wikimedia.org/wiki/File:GPTempDownload_Copy.jpg
 - `kirkjufell.jpg`: Aurora Borealis activity on top of the Kirkjufell mountain in September 2018, by vaidyanathan, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Aurora_Borealis_activity_on_top_of_the_Kirkjufell_mountain_in_September_2018.jpg
+- `lagoon.jpg`: Aurora borealis (13027146284), Jökulsárlón, Iceland, by Moyan Brenn, CC BY 2.0 (bottom strip with the photographer's watermark trimmed). https://commons.wikimedia.org/wiki/File:Aurora_borealis_(13027146284).jpg

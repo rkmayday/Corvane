@@ -52,13 +52,11 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   a quarter screen, fading in over it (CSS mask), so the backgrounds blend. Details are plain type: no borders, boxes,
   lines, coloured dots or teal accents (Rex). At the end, step three fades while "One core. Nine minds." (pulled up a screen,
   `.after-steps`) rises over it. No coloured dots beside AI names anywhere (Rex).
-- Integrations (`integrations/connect-journey.tsx`): opens on "Three means of connection" beside a Roman numeral III;
-  scrolling, III's caps fade, its bars break in half and the six halves become a connected _|_|_| staircase (lower
-  halves -> treads, upper -> risers), drawn as light in the scene (own layer, screen blend, soft glow, fading into
-  the ground) over Kirkjufell (kirkjufell.jpg, CC BY-SA 4.0), a card of each page on its step. Scroll: the camera dollies into step one's card until it is the page
-  ("Sign in once"), back out while the scene and stair colour change (teal → green → amber), into step two ("Your
-  keys"), out, into step three ("Or ours"); then the index (`.after-pinned`) rises as it fades. Mobile menu starts
-  with Home.
+- Integrations (`integrations/connect-journey.tsx`): "Three means of connection" with a Roman numeral III beside the
+  words, over Kirkjufell. Scrolling, III breaks into square blocks that fly out and assemble page one's world
+  (lagoon.jpg, Jökulsárlón, CC BY 2.0). Pages two and three arrive as block transitions sweeping upwards (bottom row
+  first, alternate squares). Blocks show exactly the page's slice of photo, so the hand-over is seamless. Then the
+  index (`.after-pinned`) rises as it fades. No staircase (Rex removed it). Mobile menu starts with Home.
 - Scroll feel: Lenis (lerp 0.1) on home and integrations; the pinned journeys read the scroll directly (no second
   smoothing layer), with short holds and a mostly-linear camera ease, so pages move with the hand (Rex: "natural").
 - Design doc (Claude Docs): https://claude.ai/artifact/1qYox83EVVNWL9zd3hGY7S
