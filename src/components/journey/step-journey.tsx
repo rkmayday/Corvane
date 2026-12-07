@@ -13,8 +13,8 @@ import { cn } from "@/lib/utils";
  *               │ down and to the right
  *         step three
  *
- * The moment the section reaches the top of the screen the screen flashes black, and step one comes back full screen
- * as the end of a checkerboard transition (tiles clearing in a sweep, alternate squares first); its details surface. Scrolling on, the camera glides down-left into step two (the AIs talking
+ * Scrolling down into it, the plan page arrives as a checkerboard of its own photograph (tiles dropping in row by row,
+ * alternate squares first, scrubbed with the scroll); then its title and details surface. Scrolling on, the camera glides down-left into step two (the AIs talking
  * to each other, not to you), then down-right into step three (the checks, and the one message that does come to
  * you: it's done). Each step's photograph runs on into the square beside it, so the camera only ever crosses the
  * steps' own photos: no extra pictures, no black. The details are plain type: no lines, dots or accent colours.
@@ -64,10 +64,14 @@ const T = {
   hold3: [0.86, 1],
 } as const;
 
-/** The checkerboard the flash resolves through: tiles that clear in a sweep, alternate squares first. */
+/** The checkerboard the plan page arrives through: tiles of its photo that drop in row by row, alternate squares first. */
 const COLS = 8;
 const ROWS = 5;
-const TILES = Array.from({ length: COLS * ROWS }, (_, i) => ({ c: i % COLS, r: Math.floor(i / COLS) }));
+/** Shading shared by the page and the checkerboard's tiles, so the hand-over between them is invisible. */
+const SHADE = "rgb(3 5 10 / 0.55)";
+const PANEL_SHADE = "radial-gradient(50% 50% at 50% 50%, rgb(3 5 10 / 0.38) 0%, rgb(3 5 10 / 0.18) 60%, transparent 100%)";
+/** Each step's photo reaches a quarter screen above and below its own square; the next one fades in over the overlap. */
+const BLEED = 0.25;
 /** A softer curve than cubic for the long camera moves: slow out, slow in, no lurch in the middle. */
 const glide = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(t));
 
@@ -152,10 +156,10 @@ function PanelBody({ step, index }: { step: Step; index: number }) {
       <span
         aria-hidden
         className="absolute inset-0"
-        style={{ background: "radial-gradient(50% 50% at 50% 50%, rgb(3 5 10 / 0.38) 0%, rgb(3 5 10 / 0.18) 60%, transparent 100%)" }}
+        style={{ background: PANEL_SHADE }}
       />
       <div className="relative mx-auto grid h-full max-w-6xl grid-rows-[auto_1fr] gap-6 px-5 pb-20 pt-24 md:grid-cols-[1fr_minmax(0,26rem)] md:grid-rows-1 md:items-center md:gap-12 md:px-6 md:pb-16 md:pt-20">
-        <div>
+        <div data-lead>
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#f3efe6]/65">
             {step.n} · {step.kicker}
           </p>
@@ -175,68 +179,113 @@ export function StepJourney() {
   const sectionRef = React.useRef<HTMLElement>(null);
   const scalerRef = React.useRef<HTMLDivElement>(null);
   const worldRef = React.useRef<HTMLDivElement>(null);
-  const tilesRef = React.useRef<HTMLDivElement>(null);
+  const stickyRef = React.useRef<HTMLDivElement>(null);
   const navRef = React.useRef<HTMLOListElement>(null);
 
   React.useEffect(() => {
     if (reduce) return;
     const section = sectionRef.current!;
+    const sticky = stickyRef.current!;
     const world = worldRef.current!;
     const scaler = scalerRef.current!;
-    const tiles = [...tilesRef.current!.children] as HTMLElement[];
     const panels = [...world.querySelectorAll<HTMLElement>("[data-panel]")];
+    const lead = panels[0].querySelector<HTMLElement>("[data-lead]")!;
     const imgs = [...world.querySelectorAll<HTMLElement>("[data-img]")];
     const reveals = panels.map((p) => [...p.querySelectorAll<HTMLElement>("[data-reveal]")]);
     const navItems = [...navRef.current!.querySelectorAll<HTMLElement>("[data-nav]")];
     let raf = 0;
     let visible = false;
     let qs = -1;
-    let played = false;
-    let anims: Animation[] = [];
-    let timer = 0;
 
-    // Until the flash, the board is hidden and the site's film shows through (never a black block rising up).
-    scaler.style.opacity = "0";
-    const flash = () => {
-      played = true;
-      anims.forEach((a) => a.cancel());
-      tiles.forEach((t) => (t.style.opacity = "1"));
-      scaler.style.opacity = "1";
-      window.clearTimeout(timer);
-      // Hold the black for a beat, then clear the tiles: a sweep left to right, alternate squares first.
-      timer = window.setTimeout(() => {
-        anims = tiles.map((t, i) => {
-          const c = i % COLS;
-          const rr = Math.floor(i / COLS);
-          const delay = (c / COLS) * 720 + ((c + rr) % 2) * 260 + rr * 40;
-          return t.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay, easing: "cubic-bezier(0.33, 0, 0.15, 1)", fill: "forwards" });
-        });
-      }, 220);
+    // The checkerboard: a fixed layer on <body> (outside the page's transformed wrapper) of tiles that each show
+    // their piece of the plan page's photo, lined up exactly with the page as it will sit once pinned.
+    const layer = document.createElement("div");
+    layer.setAttribute("aria-hidden", "true");
+    layer.style.cssText = "position:fixed;inset:0;z-index:35;pointer-events:none;visibility:hidden";
+    const tiles = Array.from({ length: COLS * ROWS }, () => {
+      const t = document.createElement("div");
+      t.style.cssText = "position:absolute;background-repeat:no-repeat;opacity:0;will-change:opacity,transform";
+      layer.appendChild(t);
+      return t;
+    });
+    document.body.appendChild(layer);
+    let photo: { w: number; h: number } | null = null;
+    const pre = new Image();
+    pre.onload = () => {
+      photo = { w: pre.naturalWidth, h: pre.naturalHeight };
+      layout();
     };
-    const unflash = () => {
-      played = false;
-      window.clearTimeout(timer);
-      anims.forEach((a) => a.cancel());
-      anims = [];
-      tiles.forEach((t) => (t.style.opacity = "0"));
-      scaler.style.opacity = "0";
+    pre.src = STEPS[0].src;
+
+    const layout = () => {
+      const vw = sticky.clientWidth;
+      const vh = sticky.clientHeight;
+      const tw = Math.ceil(vw / COLS);
+      const th = Math.ceil(vh / ROWS);
+      // Where step one's photo sits in the pinned page: a box two screens wide and 1 + 2 x BLEED tall, object-cover,
+      // scaled 1.12 about its centre and nudged 1.5% of its width (the parallax at the camera's start).
+      let L = 0;
+      let Tt = 0;
+      let W = vw;
+      let H = vh;
+      if (photo) {
+        const bw = 2 * vw;
+        const bh = (1 + 2 * BLEED) * vh;
+        const x0 = -vw;
+        const y0 = -BLEED * vh;
+        const cs = Math.max(bw / photo.w, bh / photo.h);
+        const w = photo.w * cs;
+        const h = photo.h * cs;
+        const cx = x0 + bw / 2;
+        const cy = y0 + bh / 2;
+        W = w * 1.12;
+        H = h * 1.12;
+        L = cx - (cx - (x0 + (bw - w) / 2)) * 1.12 + 0.015 * bw;
+        Tt = cy - (cy - (y0 + (bh - h) / 2)) * 1.12;
+      }
+      tiles.forEach((t, i) => {
+        const x = (i % COLS) * tw;
+        const y = Math.floor(i / COLS) * th;
+        t.style.left = `${x}px`;
+        t.style.top = `${y}px`;
+        t.style.width = `${tw + 1}px`;
+        t.style.height = `${th + 1}px`;
+        t.style.backgroundImage = `${PANEL_SHADE}, linear-gradient(${SHADE}, ${SHADE}), url(${STEPS[0].src})`;
+        t.style.backgroundSize = `${vw}px ${vh}px, 100% 100%, ${W.toFixed(1)}px ${H.toFixed(1)}px`;
+        t.style.backgroundPosition = `${-x}px ${-y}px, 0 0, ${(L - x).toFixed(1)}px ${(Tt - y).toFixed(1)}px`;
+      });
     };
+    layout();
 
     const frame = () => {
       raf = 0;
       const r = section.getBoundingClientRect();
-      const target = clamp01(-r.top / Math.max(1, r.height - window.innerHeight));
+      const vh = window.innerHeight;
+      const target = clamp01(-r.top / Math.max(1, r.height - vh));
       // Smooth the scroll position, so every move eases in and out however the wheel is spun.
       qs = qs < 0 ? target : qs + (target - qs) * 0.085;
       if (Math.abs(target - qs) < 0.0002) qs = target;
       const q = qs;
 
-      // The moment the steps reach the top of the screen: flash black, then cut in through the checkerboard.
-      // Scrolled back above them: reset, so it plays again next time.
-      if (r.top <= 1 && !played) flash();
-      else if (r.top > 2 && played) unflash();
+      // Coming down into the steps: the plan page arrives as a checkerboard of its own photo, row by row from the
+      // top, alternate squares first, scrubbed with the scroll (it runs backwards going up). Once the section is
+      // pinned the real page takes over, identical underneath.
+      const e = clamp01(1 - r.top / vh);
+      const arriving = e > 0 && e < 1;
+      layer.style.visibility = arriving ? "visible" : "hidden";
+      scaler.style.opacity = e >= 1 ? "1" : "0";
+      if (arriving) {
+        tiles.forEach((t, i) => {
+          const c = i % COLS;
+          const rr = Math.floor(i / COLS);
+          const start = (rr / ROWS) * 0.55 + ((c + rr) % 2) * 0.2;
+          const p = glide((e - start) / 0.24);
+          t.style.opacity = p.toFixed(3);
+          t.style.transform = `translate3d(0, ${(-(1 - p) * 18).toFixed(1)}px, 0)`;
+        });
+      }
 
-      // The camera: hold, glide down-left, hold, glide down-right, hold. No pull-back: it never sees past the board.
+      // The camera: hold, glide down-left, hold, glide down-right, hold.
       let cx = 0;
       let cy = 0;
       if (q >= T.pan1[0] && q < T.pan2[0]) {
@@ -251,16 +300,19 @@ export function StepJourney() {
       world.style.transform = `translate3d(${(-cx * 100).toFixed(3)}%, ${(-cy * 100).toFixed(3)}%, 0)`;
 
       // Each photograph drifts against the camera, so the frames have depth as they pass.
-      // (A row is two squares wide and centred at x = -0.5.)
+      // (A photo is two squares wide and centred at x = -0.5.)
       STEPS.forEach((s, i) => {
         const dx = -0.5 - cx;
         const dy = s.pos[1] - cy;
         imgs[i].style.transform = `translate3d(${(-dx * 3).toFixed(2)}%, ${(-dy * 6).toFixed(2)}%, 0) scale(1.12)`;
       });
 
-      // Details surface one by one during each hold, each fading in gently.
+      // Step one's title fades in just after the checkerboard lands; then the details surface one by one.
+      const l = glide(span(q, 0, 0.05));
+      lead.style.opacity = l.toFixed(3);
+      lead.style.transform = `translate3d(0, ${((1 - l) * 18).toFixed(1)}px, 0)`;
       const holds = [
-        [T.hold1[0] + 0.03, T.hold1[1] - 0.03],
+        [T.hold1[0] + 0.04, T.hold1[1] - 0.03],
         [T.hold2[0], T.hold2[1] - 0.02],
         [T.hold3[0], T.hold3[1] - 0.03],
       ];
@@ -281,22 +333,25 @@ export function StepJourney() {
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(frame);
     };
+    const onResize = () => {
+      layout();
+      kick();
+    };
     const io = new IntersectionObserver(
       ([en]) => {
         visible = en.isIntersecting;
         kick();
       },
-      { rootMargin: "200px 0px" },
+      { rootMargin: "100% 0px" },
     );
     io.observe(section);
     frame();
-    window.addEventListener("resize", kick);
+    window.addEventListener("resize", onResize);
     return () => {
-      window.clearTimeout(timer);
-      anims.forEach((a) => a.cancel());
       io.disconnect();
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", kick);
+      window.removeEventListener("resize", onResize);
+      layer.remove();
     };
   }, [reduce]);
 
@@ -316,34 +371,40 @@ export function StepJourney() {
 
   return (
     <section ref={sectionRef} aria-label="How a build moves" data-cursor="Scroll" style={{ height: "680svh" }}>
-      <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <div ref={scalerRef} className="absolute inset-0 will-change-transform">
+      <div ref={stickyRef} className="sticky top-0 h-[100svh] overflow-hidden">
+        <div ref={scalerRef} className="absolute inset-0" style={{ opacity: 0 }}>
           <div ref={worldRef} className="absolute inset-0 will-change-transform">
-            {STEPS.map((s, i) => (
-              // One row per step, two squares wide: the step's photo fills both, so as the camera crosses the empty
-              // square it sees the same photograph carry on, never a different picture.
-              <div key={s.n} data-row className="absolute h-full w-[200%] overflow-hidden" style={{ left: "-100%", top: `${s.pos[1] * 100}%` }}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- transformed every frame */}
-                <img data-img src={s.src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover will-change-transform" style={{ transform: "scale(1.12)" }} />
-                <span aria-hidden className="absolute inset-0 bg-[#03050a]/55" />
+            {/* The photographs. Each is two squares wide and reaches a quarter screen past its own square above and
+                below; each later one fades in over the one before across that overlap, so the backgrounds blend
+                into each other as the camera moves down, with no hard edge. */}
+            {STEPS.map((s, i) => {
+              const fade = i === 0 ? undefined : `linear-gradient(to bottom, transparent 0%, #000 ${((2 * BLEED) / (1 + 2 * BLEED)) * 100}%)`;
+              return (
                 <div
-                  data-panel
-                  className="absolute top-0 h-full w-1/2"
-                  style={{ left: s.pos[0] === 0 ? "50%" : "0%" }}
-                  aria-label={`${s.n} ${s.kicker}: ${s.title.join(" ")}`}
+                  key={s.n}
+                  aria-hidden
+                  className="absolute w-[200%] overflow-hidden"
+                  style={{ left: "-100%", top: `${(s.pos[1] - BLEED) * 100}%`, height: `${(1 + 2 * BLEED) * 100}%`, maskImage: fade, WebkitMaskImage: fade }}
                 >
-                  <PanelBody step={s} index={i} />
+                  {/* eslint-disable-next-line @next/next/no-img-element -- transformed every frame */}
+                  <img data-img src={s.src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover will-change-transform" style={{ transform: "scale(1.12)" }} />
+                  <span className="absolute inset-0" style={{ background: SHADE }} />
                 </div>
+              );
+            })}
+            {/* The pages: words over the photographs, one screen each. */}
+            {STEPS.map((s, i) => (
+              <div
+                key={s.n}
+                data-panel
+                className="absolute h-full w-full"
+                style={{ left: `${s.pos[0] * 100}%`, top: `${s.pos[1] * 100}%` }}
+                aria-label={`${s.n} ${s.kicker}: ${s.title.join(" ")}`}
+              >
+                <PanelBody step={s} index={i} />
               </div>
             ))}
           </div>
-        </div>
-
-        {/* The flash: black tiles over the board that clear in a checkerboard sweep onto step one. */}
-        <div ref={tilesRef} aria-hidden className="pointer-events-none absolute inset-0 z-20 grid" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)`, gridTemplateRows: `repeat(${ROWS}, 1fr)` }}>
-          {TILES.map((t) => (
-            <span key={`${t.c}-${t.r}`} className="-m-px bg-black" style={{ opacity: 0 }} />
-          ))}
         </div>
 
         <ol ref={navRef} aria-hidden className="step-nav pointer-events-none absolute inset-x-0 bottom-6 mx-auto max-md:hidden flex max-w-6xl items-center gap-5 px-5 font-mono text-[10px] uppercase tracking-[0.16em] md:px-6">
