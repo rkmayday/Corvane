@@ -29,4 +29,4 @@ Real night photographs from Wikimedia Commons, resized to 2560px; graded live in
 - `cabin.jpg`: Aurora - Fairbanks.jpg by Deepti Hari, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Aurora_-_Fairbanks.jpg
 - `wickersham.jpg`: Aurora Borealis - Wickersham Dome - Alaska - 16 March 2013.jpg by FairbanksMike, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Aurora_Borealis_-_Wickersham_Dome_-_Alaska_-_16_March_2013.jpg
 - `swirl.jpg`: GPTempDownload Copy.jpg by Yuo7si, CC BY 4.0. https://commons.wikimedia.org/wiki/File:GPTempDownload_Copy.jpg
-- `snowpeak.jpg` (and `snowpeak-blur.jpg`, a blurred copy): Orion Setting Over Snowy Mountain, by Eric Kilby, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File:Orion_Setting_Over_Snowy_Mountain.jpg
+- `snowpeak.jpg` (and two versions made from it: `snowpeak-blur.jpg`, blurred, and `snowpeak-sky.jpg`, the same sky with the mountains replaced by reflected sky): Orion Setting Over Snowy Mountain, by Eric Kilby, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File:Orion_Setting_Over_Snowy_Mountain.jpg

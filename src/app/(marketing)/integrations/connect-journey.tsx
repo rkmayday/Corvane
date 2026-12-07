@@ -11,8 +11,9 @@ import { SNOWPEAK_RIDGE, SNOWPEAK_SIZE } from "./ridge";
  * mountain at night that is still out of focus. Scrolling down, the numeral's caps fall away and its three strokes
  * bend and stretch into the edge of the mountains, each tracing a third of the skyline (traced from the photo, see
  * ./ridge.ts). As the line settles, the mountain comes into focus and the white line gradually disappears: the sharp
- * snowy world is page one, "Sign in once". Pages two ("Your keys") and three ("Or ours") then arrive as smooth
- * upward blends: the next page rises into place, soft at its leading edge, while the current one drifts up and fades.
+ * snowy world is page one, "Sign in once". Then the mountains fade away while the sky stays exactly where it is (page
+ * two's background is the same photograph with the mountains removed) and "Your keys" pops up. Page three ("Or
+ * ours") rises in as a smooth upward blend.
  * The integrations index (`.after-pinned`) then rises over the last page as it fades.
  *
  * Scroll-scrubbed (it runs backwards going up), transform and opacity only, plus the line's SVG path, in one rAF
@@ -41,7 +42,8 @@ const WAYS: Way[] = [
     kicker: "Bring your own keys",
     title: ["Your", "keys"],
     line: "Use your Anthropic, OpenAI and Google keys, and pay the providers directly at their prices.",
-    src: "/arctic/wickersham.jpg",
+    // The same night as page one with the mountains taken away (made from that photograph), so the sky stays put.
+    src: "/arctic/snowpeak-sky.jpg",
     points: [
       ["Encrypted at rest", "Keys are stored sealed and never reach the browser."],
       ["Only the last four shown", "Enough to recognise a key, never enough to use it."],
@@ -239,14 +241,21 @@ export function ConnectJourney() {
         const el = pages[k];
         el.style.opacity = e.toFixed(3);
         el.style.visibility = e > 0 ? "visible" : "hidden";
-        el.style.transform = `translate3d(0, ${((1 - e) * 16).toFixed(2)}svh, 0)`;
+        // Page two is the same sky without the mountains: it fades in exactly in place, so only the mountains go.
+        // Page three rises in from below.
+        el.style.transform = k === 1 ? "none" : `translate3d(0, ${((1 - e) * 16).toFixed(2)}svh, 0)`;
       });
       pages.forEach((p, k) => {
-        const inn = k === 0 ? 1 : span(arrive[k], 0.45, 1);
-        const out = k < 2 ? span(arrive[k + 1], 0, 0.5) : 0;
+        // Page two's words pop up once the mountains have gone; page three's come in through the second half.
+        const inn = k === 0 ? 1 : k === 1 ? span(arrive[1], 0.62, 0.92) : span(arrive[2], 0.45, 1);
+        const out = k === 0 ? span(arrive[1], 0, 0.35) : k === 1 ? span(arrive[2], 0, 0.5) : 0;
         const content = p.querySelector<HTMLElement>("[data-content]")!;
         content.style.opacity = (inn * (1 - out)).toFixed(3);
-        content.style.transform = `translate3d(0, ${(-out * 8).toFixed(2)}svh, 0)`;
+        const pop = k === 1 ? 1 - Math.pow(1 - inn, 3) : 1;
+        content.style.transform =
+          k === 1 && inn < 1
+            ? `translate3d(0, ${((1 - pop) * 4 - out * 8).toFixed(2)}svh, 0) scale(${(0.94 + 0.06 * pop).toFixed(4)})`
+            : `translate3d(0, ${(-out * 8).toFixed(2)}svh, 0)`;
       });
 
       // Each page's details surface while it holds.
@@ -318,10 +327,14 @@ export function ConnectJourney() {
           </div>
         </div>
 
-        {/* Pages two and three: each reaches a little above the screen, soft at that edge, and rises into place. */}
-        {WAYS.slice(1).map((w) => (
+        {/* Page two (the same sky, no mountains) fades in in place; page three reaches a little above the screen, soft
+            at that edge, and rises into place. */}
+        {WAYS.slice(1).map((w, i) => (
           <div key={w.n} data-page className="absolute inset-0 will-change-transform" style={{ opacity: 0, visibility: "hidden" }} aria-label={`${w.n} ${w.kicker}: ${w.title.join(" ")}`}>
-            <div className="absolute inset-x-0 bottom-0" style={{ top: `${-LEAD * 100}%`, maskImage: leadMask, WebkitMaskImage: leadMask }}>
+            <div
+              className="absolute inset-x-0 bottom-0"
+              style={i === 0 ? { top: 0 } : { top: `${-LEAD * 100}%`, maskImage: leadMask, WebkitMaskImage: leadMask }}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element -- moved with its page */}
               <img src={w.src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
               <span aria-hidden className="absolute inset-0" style={{ background: SHADE }} />

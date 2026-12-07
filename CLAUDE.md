@@ -55,8 +55,9 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
 - Integrations (`integrations/connect-journey.tsx`): "Three means of connection" with a white Roman numeral III
   beside the words, over a snowy mountain at night (snowpeak.jpg, CC BY-SA 2.0) that starts blurred (crossfade from
   snowpeak-blur.jpg). Scrolling, III's strokes mold into the mountains' skyline (traced from the photo, `ridge.ts`),
-  the mountain comes into focus and the line fades: that world is page one. Pages two and three arrive as smooth
-  upward blends (soft leading edge; words hand over in turn). No blocks, no staircase (Rex). Then the index
+  once traced, the mountain comes into focus and the line fades: that world is page one. Page two's background is
+  the same photo with the mountains replaced by reflected sky (snowpeak-sky.jpg), so the mountains fade away in place
+  and "Your keys" pops up; page three rises in as a smooth upward blend. No blocks, no staircase (Rex). Then the index
   (`.after-pinned`) rises as it fades. Mobile menu starts with Home.
 - Scroll feel: Lenis (lerp 0.1) on home and integrations; the pinned journeys read the scroll directly (no second
   smoothing layer), with short holds and a mostly-linear camera ease, so pages move with the hand (Rex: "natural").
