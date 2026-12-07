@@ -47,9 +47,9 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   hover photos (they covered the text).
 - Home steps (`journey/step-journey.tsx`): the moment the section reaches the top of the screen it flashes black and
   step one comes back full screen through a checkerboard of tiles (time-based, about 1.3 s; resets when you scroll back
-  above). Then one smoothed camera move over a board of six photos: down-left to step two (the AIs talk to each other;
+  above). Then one smoothed camera move; each step's photo runs on into the square beside it (no extra photos): down-left to step two (the AIs talk to each other;
   Corvane only talks to you when you ask or when it's finished), down-right to step three (checks, then the one
-  message to you). Never black except that flash. Details are plain type: no borders or boxes (Rex).
+  message to you). Never black except that flash. Details are plain type: no borders, boxes, lines, coloured dots or teal accents (Rex).
 - Design doc (Claude Docs): https://claude.ai/artifact/1qYox83EVVNWL9zd3hGY7S
 - Home flock: the "One core. Nine minds." list (`journey/exploded.tsx`) then By the numbers (`journey/numbers.tsx`).
   Rex tried wallet cards with a calligraphic font and asked to go back to this; don't reintroduce them.

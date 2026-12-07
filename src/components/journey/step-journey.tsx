@@ -2,8 +2,6 @@
 
 import * as React from "react";
 import { useReducedMotion } from "motion/react";
-import { Check } from "lucide-react";
-import { TOOLS } from "@/lib/tools";
 import { cn } from "@/lib/utils";
 
 /**
@@ -18,48 +16,39 @@ import { cn } from "@/lib/utils";
  * The moment the section reaches the top of the screen the screen flashes black, and step one comes back full screen
  * as the end of a checkerboard transition (tiles clearing in a sweep, alternate squares first); its details surface. Scrolling on, the camera glides down-left into step two (the AIs talking
  * to each other, not to you), then down-right into step three (the checks, and the one message that does come to
- * you: it's done). Every square the camera crosses is a photograph, and the site's film shows around the card at the
- * start, so there is never a black screen. Scroll-scrubbed with a smoothed progress (transform and opacity only) on one rAF that runs only
- * while the section is on screen. The details are plain type: no borders, no boxes.
- * Reduced motion: the three steps stack, details shown.
+ * you: it's done). Each step's photograph runs on into the square beside it, so the camera only ever crosses the
+ * steps' own photos: no extra pictures, no black. The details are plain type: no lines, dots or accent colours.
  */
 
 type Step = { n: string; kicker: string; title: [string, string]; line: string; src: string; pos: [number, number] };
 
 const STEPS: Step[] = [
-  { n: "01", kicker: "Step one", title: ["The", "plan"], line: "One sentence becomes a spec, a data model and a map of small tasks.", src: "/arctic/cave-figure.jpg", pos: [0, 0] },
-  { n: "02", kicker: "Step two", title: ["Route &", "talk"], line: "Each task goes to the AI best at it. Corvane briefs them, reads every reply, and sends back anything half done.", src: "/arctic/cave-roof.jpg", pos: [-1, 1] },
-  { n: "03", kicker: "Step three", title: ["Then we", "verify"], line: "Builds, tests and browser checks on every change, until it all passes.", src: "/arctic/cave-explorer.jpg", pos: [0, 2] },
-];
-
-/** The in-between squares of the board, seen while the camera travels: photographs too, so it never crosses black. */
-const FILLERS: { pos: [number, number]; text: string; note: string; src: string }[] = [
-  { pos: [-1, 0], text: "02", note: "Down to route & talk", src: "/arctic/ice-ceiling.jpg" },
-  { pos: [0, 1], text: "03", note: "On to verify", src: "/arctic/igloo.jpg" },
-  { pos: [-1, 2], text: "→", note: "Then it ships", src: "/arctic/healy.jpg" },
+  { n: "01", kicker: "Step one", title: ["The", "plan"], line: "You write one sentence. Corvane turns it into a full plan before a single line of code is written.", src: "/arctic/cave-figure.jpg", pos: [0, 0] },
+  { n: "02", kicker: "Step two", title: ["Route &", "talk"], line: "Each task goes to the AI that does it best. Corvane writes the brief, reads every reply, and sends back anything half done.", src: "/arctic/cave-roof.jpg", pos: [-1, 1] },
+  { n: "03", kicker: "Step three", title: ["Then we", "verify"], line: "Every change is built, tested and clicked through in a real browser, round after round, until everything passes.", src: "/arctic/cave-explorer.jpg", pos: [0, 2] },
 ];
 
 const PLAN = [
-  ["Spec", "Pages, flows and the edge cases, written down."],
-  ["Data model", "Users, habits, check-ins, streaks."],
-  ["Task graph", "14 small tasks, each one checkable."],
-  ["Pass criteria", "What “done” means, agreed before any code."],
+  ["The spec", "Every page, flow and edge case, written down before anything is built."],
+  ["The data model", "Users, habits, check-ins and streaks, and how they connect."],
+  ["The tasks", "Fourteen small jobs, each one small enough to check."],
+  ["What done means", "The tests and checks that must pass, agreed up front."],
 ] as const;
 
-const TALK: { from: string; to: string; tool?: keyof typeof TOOLS; text: string }[] = [
-  { from: "Corvane", to: "Figma", text: "Screens for the streaks page: calendar, today, settings. Use the brand tokens." },
-  { from: "Figma", to: "Corvane", tool: "figma", text: "Three frames and a token file. The calendar has an empty state." },
-  { from: "Corvane", to: "Claude Code", text: "Build the streak counter from the spec. Test the midnight rollover." },
-  { from: "Claude Code", to: "Corvane", tool: "claude-code", text: "Done: 6 files, 14 tests passing." },
-  { from: "Corvane", to: "Gemini", text: "Review the whole diff against the spec." },
-  { from: "Gemini", to: "Corvane", tool: "gemini", text: "One gap: streaks break across time zones. Fix attached." },
+const TALK: { from: string; to: string; text: string }[] = [
+  { from: "Corvane", to: "Figma", text: "Design the streaks screen: a calendar, today’s habits and settings. Use our brand tokens." },
+  { from: "Figma", to: "Corvane", text: "Three screens and a token file. The calendar has an empty state too." },
+  { from: "Corvane", to: "Claude Code", text: "Build the streak counter from the spec, and test what happens at midnight." },
+  { from: "Claude Code", to: "Corvane", text: "Done. Six files changed, fourteen tests passing." },
+  { from: "Corvane", to: "Gemini", text: "Read the whole change against the spec." },
+  { from: "Gemini", to: "Corvane", text: "One gap: streaks break across time zones. A fix is attached." },
 ];
 
 const CHECKS = [
-  ["Build", "Compiles clean"],
-  ["Tests", "48 of 48 passing"],
-  ["Browser check", "Every page clicked through"],
-  ["Accessibility", "Contrast, labels, keyboard"],
+  ["It builds", "Compiles with no errors or warnings."],
+  ["The tests pass", "48 of 48, including the midnight rollover."],
+  ["It works in a browser", "Every page opened and clicked through."],
+  ["Anyone can use it", "Contrast, labels and keyboard checked."],
 ] as const;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -92,21 +81,24 @@ function Title({ step, className }: { step: Step; className?: string }) {
 }
 
 function Details({ index }: { index: number }) {
-  const label = "font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3efe6]/55";
+  const label = "font-mono text-[10px] uppercase tracking-[0.18em] text-[#f3efe6]/55";
+  const name = "block text-[16px] font-medium leading-snug text-[#f3efe6] md:text-[17px]";
+  const desc = "mt-0.5 block text-[14px] leading-snug text-[#f3efe6]/72 md:text-[15px]";
+  const quote = "font-[family-name:var(--font-display)] text-[clamp(1.35rem,2vw,1.75rem)] italic leading-snug text-[#f3efe6]";
   if (index === 0)
     return (
       <div>
         <p data-reveal className={label}>
-          Goal · “A habit tracker with daily streaks”
+          The goal
         </p>
-        <ol className="mt-5 space-y-4">
-          {PLAN.map(([k, v], i) => (
-            <li key={k} data-reveal className="flex gap-4">
-              <span className="w-6 shrink-0 pt-0.5 font-mono text-[11px] text-[#f3efe6]/40">{String(i + 1).padStart(2, "0")}</span>
-              <span>
-                <span className="block text-[15px] font-medium text-[#f3efe6] md:text-base">{k}</span>
-                <span className="block text-[13px] leading-snug text-[#f3efe6]/70 md:text-sm">{v}</span>
-              </span>
+        <p data-reveal className={cn(quote, "mt-2")}>
+          “A habit tracker with daily streaks.”
+        </p>
+        <ol className="mt-7 space-y-5">
+          {PLAN.map(([k, v]) => (
+            <li key={k} data-reveal>
+              <span className={name}>{k}</span>
+              <span className={desc}>{v}</span>
             </li>
           ))}
         </ol>
@@ -116,50 +108,39 @@ function Details({ index }: { index: number }) {
     return (
       <div>
         <p data-reveal className={label}>
-          Live between the AIs
+          Between the AIs, not you
         </p>
-        <ol className="mt-5 space-y-3.5">
-          {TALK.map((m, i) => {
-            const fromTool = !!m.tool;
-            return (
-              <li key={i} data-reveal className={cn("max-w-[88%]", fromTool ? "ml-auto text-right" : "", i > 3 && "max-md:hidden")}>
-                <p className={cn("flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[#f3efe6]/55", fromTool && "justify-end")}>
-                  <span className="size-1.5 rounded-full" style={{ background: m.tool ? TOOLS[m.tool].color : "var(--accent)" }} />
-                  {m.from} → {m.to}
-                </p>
-                <p className="mt-1 text-[13px] leading-snug text-[#f3efe6]/90 md:text-[15px]">{m.text}</p>
-              </li>
-            );
-          })}
+        <ol className="mt-5 space-y-4">
+          {TALK.map((m, i) => (
+            <li key={i} data-reveal className={cn(m.from !== "Corvane" && "pl-6 md:pl-10", i > 3 && "max-md:hidden")}>
+              <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3efe6]/50">
+                {m.from} to {m.to}
+              </span>
+              <span className="mt-1 block text-[14px] leading-snug text-[#f3efe6]/90 md:text-[15px]">{m.text}</span>
+            </li>
+          ))}
         </ol>
-        <p data-reveal className="mt-7 text-[13px] leading-snug text-[#f3efe6] md:text-[15px]">
-          <span className="mb-1 block font-mono text-[9px] uppercase tracking-[0.16em] text-accent">And you?</span>
-          You&apos;re not in this conversation. Corvane talks to the AIs for you, and only talks to you when you ask, or
-          when the build is finished.
+        <p data-reveal className={cn(quote, "mt-7")}>
+          You stay out of it. Corvane only talks to you when you ask, or when the build is done.
         </p>
       </div>
     );
   return (
     <div>
       <p data-reveal className={label}>
-        Every change, every time
+        Checked on every change
       </p>
-      <ol className="mt-5 space-y-4">
+      <ol className="mt-5 space-y-5">
         {CHECKS.map(([k, v]) => (
-          <li key={k} data-reveal className="flex gap-4">
-            <Check className="mt-0.5 size-4 shrink-0 text-accent" />
-            <span>
-              <span className="block text-[15px] font-medium text-[#f3efe6] md:text-base">{k}</span>
-              <span className="block text-[13px] leading-snug text-[#f3efe6]/70 md:text-sm">{v}</span>
-            </span>
+          <li key={k} data-reveal>
+            <span className={name}>{k}</span>
+            <span className={desc}>{v}</span>
           </li>
         ))}
       </ol>
-      <div data-reveal className="mt-7">
-        <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-accent">Corvane → you · the only message you get</p>
-        <p className="mt-1.5 font-[family-name:var(--font-display)] text-[clamp(1.25rem,1.9vw,1.6rem)] italic leading-snug text-[#f3efe6]">
-          “Your habit tracker is ready. 48 tests passing, and the preview is live.”
-        </p>
+      <div data-reveal className="mt-8">
+        <p className={label}>Then, the one message to you</p>
+        <p className={cn(quote, "mt-2")}>“Your habit tracker is ready. Everything passes, and the preview is live.”</p>
       </div>
     </div>
   );
@@ -171,7 +152,7 @@ function PanelBody({ step, index }: { step: Step; index: number }) {
       <span
         aria-hidden
         className="absolute inset-0"
-        style={{ background: "linear-gradient(90deg, rgb(3 5 10 / 0.82) 0%, rgb(3 5 10 / 0.45) 45%, rgb(3 5 10 / 0.7) 100%), linear-gradient(180deg, transparent 50%, rgb(3 5 10 / 0.6) 100%)" }}
+        style={{ background: "radial-gradient(50% 50% at 50% 50%, rgb(3 5 10 / 0.38) 0%, rgb(3 5 10 / 0.18) 60%, transparent 100%)" }}
       />
       <div className="relative mx-auto grid h-full max-w-6xl grid-rows-[auto_1fr] gap-6 px-5 pb-20 pt-24 md:grid-cols-[1fr_minmax(0,26rem)] md:grid-rows-1 md:items-center md:gap-12 md:px-6 md:pb-16 md:pt-20">
         <div>
@@ -204,8 +185,7 @@ export function StepJourney() {
     const scaler = scalerRef.current!;
     const tiles = [...tilesRef.current!.children] as HTMLElement[];
     const panels = [...world.querySelectorAll<HTMLElement>("[data-panel]")];
-    const imgs = panels.map((p) => p.querySelector<HTMLElement>("[data-img]")!);
-    const fillerImgs = [...world.querySelectorAll<HTMLElement>("[data-filler-img]")];
+    const imgs = [...world.querySelectorAll<HTMLElement>("[data-img]")];
     const reveals = panels.map((p) => [...p.querySelectorAll<HTMLElement>("[data-reveal]")]);
     const navItems = [...navRef.current!.querySelectorAll<HTMLElement>("[data-nav]")];
     let raf = 0;
@@ -271,15 +251,11 @@ export function StepJourney() {
       world.style.transform = `translate3d(${(-cx * 100).toFixed(3)}%, ${(-cy * 100).toFixed(3)}%, 0)`;
 
       // Each photograph drifts against the camera, so the frames have depth as they pass.
+      // (A row is two squares wide and centred at x = -0.5.)
       STEPS.forEach((s, i) => {
-        const dx = s.pos[0] - cx;
+        const dx = -0.5 - cx;
         const dy = s.pos[1] - cy;
-        imgs[i].style.transform = `translate3d(${(-dx * 7).toFixed(2)}%, ${(-dy * 7).toFixed(2)}%, 0) scale(1.18)`;
-      });
-      FILLERS.forEach((f, i) => {
-        const dx = f.pos[0] - cx;
-        const dy = f.pos[1] - cy;
-        fillerImgs[i].style.transform = `translate3d(${(-dx * 7).toFixed(2)}%, ${(-dy * 7).toFixed(2)}%, 0) scale(1.18)`;
+        imgs[i].style.transform = `translate3d(${(-dx * 3).toFixed(2)}%, ${(-dy * 6).toFixed(2)}%, 0) scale(1.12)`;
       });
 
       // Details surface one by one during each hold, each fading in gently.
@@ -343,35 +319,20 @@ export function StepJourney() {
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <div ref={scalerRef} className="absolute inset-0 will-change-transform">
           <div ref={worldRef} className="absolute inset-0 will-change-transform">
-            {FILLERS.map((f) => (
-              <div key={f.text} aria-hidden className="absolute h-full w-full overflow-hidden" style={{ left: `${f.pos[0] * 100}%`, top: `${f.pos[1] * 100}%` }}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- transformed every frame */}
-                <img data-filler-img src={f.src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover will-change-transform" style={{ transform: "scale(1.18)" }} />
-                <span className="absolute inset-0 bg-[#03050a]/55" />
-                <div className="relative flex h-full flex-col items-center justify-center">
-                  <span className="text-[clamp(10rem,30vw,26rem)] font-semibold leading-none tracking-[-0.06em] text-[#f3efe6]/[0.12]">{f.text}</span>
-                  <span className="mt-4 font-mono text-[11px] uppercase tracking-[0.2em] text-[#f3efe6]/60">{f.note}</span>
-                </div>
-              </div>
-            ))}
             {STEPS.map((s, i) => (
-              <div
-                key={s.n}
-                data-panel
-                className="absolute h-full w-full"
-                style={{ left: `${s.pos[0] * 100}%`, top: `${s.pos[1] * 100}%` }}
-                aria-label={`${s.n} ${s.kicker}: ${s.title.join(" ")}`}
-              >
-                {/* Step one's frame is a little larger than the screen with rounded corners, so once it has opened
-                    out the corners sit off screen and the photo is full bleed. */}
+              // One row per step, two squares wide: the step's photo fills both, so as the camera crosses the empty
+              // square it sees the same photograph carry on, never a different picture.
+              <div key={s.n} data-row className="absolute h-full w-[200%] overflow-hidden" style={{ left: "-100%", top: `${s.pos[1] * 100}%` }}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- transformed every frame */}
+                <img data-img src={s.src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover will-change-transform" style={{ transform: "scale(1.12)" }} />
+                <span aria-hidden className="absolute inset-0 bg-[#03050a]/55" />
                 <div
-                  className="absolute inset-0 overflow-hidden"
+                  data-panel
+                  className="absolute top-0 h-full w-1/2"
+                  style={{ left: s.pos[0] === 0 ? "50%" : "0%" }}
+                  aria-label={`${s.n} ${s.kicker}: ${s.title.join(" ")}`}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- transformed every frame */}
-                  <img data-img src={s.src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover will-change-transform" style={{ transform: "scale(1.18)" }} />
-                  <div className="absolute inset-0">
-                    <PanelBody step={s} index={i} />
-                  </div>
+                  <PanelBody step={s} index={i} />
                 </div>
               </div>
             ))}
@@ -387,8 +348,7 @@ export function StepJourney() {
 
         <ol ref={navRef} aria-hidden className="step-nav pointer-events-none absolute inset-x-0 bottom-6 mx-auto max-md:hidden flex max-w-6xl items-center gap-5 px-5 font-mono text-[10px] uppercase tracking-[0.16em] md:px-6">
           {STEPS.map((s) => (
-            <li key={s.n} data-nav data-active="false" className="flex items-center gap-2">
-              <span className="step-nav-bar h-px w-8 origin-left bg-[#f3efe6]" />
+            <li key={s.n} data-nav data-active="false">
               {s.n} {s.title.join(" ")}
             </li>
           ))}
