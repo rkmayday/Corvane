@@ -228,16 +228,10 @@ export function StepJourney() {
         anims = tiles.map((t, i) => {
           const c = i % COLS;
           const rr = Math.floor(i / COLS);
-          const delay = (c / COLS) * 420 + ((c + rr) % 2) * 190 + rr * 18;
-          return t.animate(
-            [
-              { opacity: 1, transform: "scale(1)" },
-              { opacity: 0, transform: "scale(0.86)" },
-            ],
-            { duration: 340, delay, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" },
-          );
+          const delay = (c / COLS) * 720 + ((c + rr) % 2) * 260 + rr * 40;
+          return t.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay, easing: "cubic-bezier(0.33, 0, 0.15, 1)", fill: "forwards" });
         });
-      }, 150);
+      }, 220);
     };
     const unflash = () => {
       played = false;
@@ -375,7 +369,7 @@ export function StepJourney() {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- transformed every frame */}
                   <img data-img src={s.src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover will-change-transform" style={{ transform: "scale(1.18)" }} />
-                  <div className={cn("absolute", i === 0 ? "inset-6" : "inset-0")}>
+                  <div className="absolute inset-0">
                     <PanelBody step={s} index={i} />
                   </div>
                 </div>
