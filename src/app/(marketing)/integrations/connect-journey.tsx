@@ -6,8 +6,10 @@ import { useReducedMotion } from "motion/react";
 /**
  * Three ways to connect, as a staircase.
  *
- * Over a night photograph (Kirkjufell, Iceland) stands a flat staircase of three steps rising left to right, in a
- * colour taken from the photo, with a small framed card of each page standing on its step. Scrolling down, the
+ * It opens on a formal title, "Three means of connection", beside a large Roman numeral III drawn in a colour taken
+ * from the photo (Kirkjufell, Iceland). Scrolling down, III's serif caps fall away and its three bars break in half;
+ * the six halves fly into place as the staircase's six connected pieces, _|_|_| (lower halves lie down as treads,
+ * upper halves stand as risers), and a small framed card of each page steps onto its tread. Scrolling down, the
  * camera goes to the first step and moves into its card until the card fills the screen and becomes the page
  * ("Sign in once"); its details surface. Scrolling on, the camera comes back out, the background changes and the
  * staircase takes on the next page's colour, and it goes in to the second step ("Your keys"); then the same for the
@@ -77,12 +79,17 @@ const glide = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(t));
 
 /** Per page: go in, stay (details surface), come back out. The last page fades instead as the index rises. */
 const PAGES = [
-  { inn: [0.05, 0.16], hold: [0.16, 0.26], out: [0.26, 0.33] },
-  { inn: [0.33, 0.44], hold: [0.44, 0.54], out: [0.54, 0.61] },
-  { inn: [0.61, 0.72], hold: [0.72, 0.815], out: [2, 3] },
+  { inn: [0.15, 0.25], hold: [0.25, 0.34], out: [0.34, 0.41] },
+  { inn: [0.41, 0.51], hold: [0.51, 0.6], out: [0.6, 0.67] },
+  { inn: [0.67, 0.77], hold: [0.77, 0.839], out: [2, 3] },
 ] as const;
-// Starts where the index's top reaches the bottom of the screen: (640 - 200) / (640 - 100) svh.
-const FADE = [0.815, 0.97] as const;
+// Starts where the index's top reaches the bottom of the screen: (720 - 200) / (720 - 100) svh.
+const FADE = [0.839, 0.97] as const;
+/** The opening: III's caps fall away and its bars break in half, then the six halves become the staircase, then the
+ *  cards step onto it. */
+const FORM = { split: [0.02, 0.05], fly: [0.05, 0.12], cards: [0.1, 0.15] } as const;
+
+type Box = { x: number; y: number; w: number; h: number };
 
 /** Card size as a share of the screen (same proportions as the screen, so a filled card is exactly the page). */
 const CARD = 0.24;
@@ -145,11 +152,18 @@ export function ConnectJourney() {
     const pages = [...stage.querySelectorAll<HTMLElement>("[data-page]")];
     const reveals = pages.map((p) => [...p.querySelectorAll<HTMLElement>("[data-reveal]")]);
     const body = svg.querySelector<SVGPathElement>("[data-stair-body]")!;
-    const treads = [...svg.querySelectorAll<SVGRectElement>("[data-tread]")];
+    const segs = [...svg.querySelectorAll<SVGRectElement>("[data-seg]")];
+    const caps = [...svg.querySelectorAll<SVGRectElement>("[data-cap]")];
     const stops = [...svg.querySelectorAll<SVGStopElement>("stop")];
     let raf = 0;
     let visible = false;
-    let geo = { vw: 1, vh: 1, cw: 1, centres: [] as [number, number][] };
+    let geo = { vw: 1, vh: 1, cw: 1, centres: [] as [number, number][], from: [] as Box[], to: [] as Box[], lift: 1 };
+    const put = (el: SVGRectElement, b: Box) => {
+      el.setAttribute("x", b.x.toFixed(1));
+      el.setAttribute("y", b.y.toFixed(1));
+      el.setAttribute("width", Math.max(0, b.w).toFixed(1));
+      el.setAttribute("height", Math.max(0, b.h).toFixed(1));
+    };
 
     // Lay the staircase out for this screen: three steps rising left to right, a card standing on each.
     const layout = () => {
@@ -161,15 +175,38 @@ export function ConnectJourney() {
       const x0 = vw * 0.1;
       const centres: [number, number][] = [0, 1, 2].map((k) => [x0 + stepW * (k + 0.5), vh * (0.66 - 0.2 * k)]);
       const tops = centres.map(([, y]) => y + ch / 2 + vh * 0.018);
-      // The silhouette: up and along each tread, then down past the foot of the screen and back.
-      const d = `M${x0} ${vh * 1.6}V${tops[0]}H${x0 + stepW}V${tops[1]}H${x0 + 2 * stepW}V${tops[2]}H${vw * 1.4}V${vh * 1.6}Z`;
-      body.setAttribute("d", d);
-      treads.forEach((t, k) => {
-        t.setAttribute("x", String(x0 + stepW * k));
-        t.setAttribute("y", String(tops[k]));
-        t.setAttribute("width", String(k === 2 ? vw * 1.4 - (x0 + stepW * 2) : stepW));
-        t.setAttribute("height", String(Math.max(4, vh * 0.012)));
+      const rise = tops[0] - tops[1];
+      const th = Math.max(4, Math.min(vw, vh) * 0.011);
+      // The staircase as six connected pieces, _|_|_| : each tread, then the riser up from its right end.
+      const to: Box[] = [];
+      [0, 1, 2].forEach((k) => {
+        const left = x0 + stepW * k;
+        const right = left + stepW;
+        const up = k < 2 ? tops[k + 1] : tops[2] - rise;
+        to.push({ x: left, y: tops[k], w: stepW, h: th }); // tread
+        to.push({ x: right - th, y: up, w: th, h: tops[k] - up + th }); // riser
       });
+      // A faint body under the outline, following the same steps.
+      const d = `M${x0} ${vh * 1.6}V${tops[0]}H${x0 + stepW}V${tops[1]}H${x0 + 2 * stepW}V${tops[2]}H${x0 + 3 * stepW}V${tops[2] - rise}H${vw * 1.4}V${vh * 1.6}Z`;
+      body.setAttribute("d", d);
+      // The numeral III: three bars, each split into a lower and an upper half (lower half -> tread, upper -> riser).
+      const portrait = vw < vh;
+      const u = Math.min(vw, vh);
+      const barH = u * 0.42;
+      const barW = u * 0.034;
+      const gap = u * 0.07;
+      const xc = vw * (portrait ? 0.5 : 0.72);
+      const yc = vh * (portrait ? 0.62 : 0.47);
+      const from: Box[] = [];
+      [0, 1, 2].forEach((k) => {
+        const x = xc + (k - 1) * (barW + gap) - barW / 2;
+        from.push({ x, y: yc, w: barW, h: barH / 2 }); // lower half
+        from.push({ x, y: yc - barH / 2, w: barW, h: barH / 2 }); // upper half
+      });
+      const capW = 3 * barW + 2 * gap + u * 0.07;
+      const capH = barW * 0.55;
+      put(caps[0], { x: xc - capW / 2, y: yc - barH / 2 - capH, w: capW, h: capH });
+      put(caps[1], { x: xc - capW / 2, y: yc + barH / 2, w: capW, h: capH });
       svg.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
       cards.forEach((c, k) => {
         c.style.width = `${cw}px`;
@@ -177,7 +214,7 @@ export function ConnectJourney() {
         c.style.left = `${centres[k][0] - cw / 2}px`;
         c.style.top = `${centres[k][1] - ch / 2}px`;
       });
-      geo = { vw, vh, cw, centres };
+      geo = { vw, vh, cw, centres, from, to, lift: u * 0.05 };
     };
     layout();
 
@@ -236,10 +273,40 @@ export function ConnectJourney() {
       const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
       const c = `rgb(${mix(mix(SCENES[0].rgb, SCENES[1].rgb, t1), SCENES[2].rgb, t2).join(" ")})`;
       stops.forEach((st) => st.setAttribute("stop-color", c));
-      treads.forEach((t) => t.setAttribute("fill", c));
+      segs.forEach((t) => t.setAttribute("fill", c));
+      caps.forEach((t) => t.setAttribute("fill", c));
+
+      // The opening act. III's serif caps fade as its bars break in half (the halves part a little), then each
+      // half flies to its place: lower halves lie down as treads, upper halves stand as risers.
+      const sp = glide(span(q, FORM.split[0], FORM.split[1]));
+      caps.forEach((cp) => cp.setAttribute("opacity", (1 - sp).toFixed(3)));
+      segs.forEach((el, i) => {
+        const a = geo.from[i];
+        const b = geo.to[i];
+        if (!a || !b) return;
+        const lower = i % 2 === 0;
+        const parted = { ...a, y: a.y + (lower ? 1 : -1) * geo.lift * sp };
+        const t = glide(span(q, FORM.fly[0] + Math.floor(i / 2) * 0.008, FORM.fly[1] + Math.floor(i / 2) * 0.008));
+        // A tread tips over: it flattens first, then stretches along its step. A riser simply travels and resizes.
+        const th = lower ? glide(span(t, 0, 0.55)) : t;
+        const tw = lower ? glide(span(t, 0.35, 1)) : t;
+        put(el, {
+          x: parted.x + (b.x - parted.x) * t,
+          y: parted.y + (b.y - parted.y) * t,
+          w: parted.w + (b.w - parted.w) * tw,
+          h: parted.h + (b.h - parted.h) * th,
+        });
+      });
+      const formed = glide(span(q, FORM.fly[0] + 0.03, FORM.fly[1] + 0.02));
+      body.setAttribute("opacity", formed.toFixed(3));
+      cards.forEach((cd, k) => {
+        const t = glide(span(q, FORM.cards[0] + k * 0.012, FORM.cards[1] + k * 0.012));
+        cd.style.opacity = t.toFixed(3);
+        cd.style.transform = `translate3d(0, ${((1 - t) * 24).toFixed(1)}px, 0)`;
+      });
 
       // Before the first step: the title, which steps aside as the camera starts to climb.
-      const l = glide(span(q, 0.02, PAGES[0].inn[0] + 0.04));
+      const l = glide(span(q, FORM.fly[0], FORM.fly[1]));
       lead.style.opacity = (1 - l).toFixed(3);
       lead.style.transform = `translate3d(0, ${(-l * 30).toFixed(1)}px, 0)`;
 
@@ -298,7 +365,7 @@ export function ConnectJourney() {
   }
 
   return (
-    <section ref={sectionRef} aria-label="Three ways to connect" style={{ height: "640svh" }}>
+    <section ref={sectionRef} aria-label="Three ways to connect" style={{ height: "720svh" }}>
       <div ref={stageRef} className="sticky top-0 h-[100svh] overflow-hidden">
         {/* The scene behind the staircase. */}
         {SCENES.map((sc, i) => (
@@ -314,17 +381,21 @@ export function ConnectJourney() {
           <svg ref={svgRef} className="absolute inset-0 h-full w-full overflow-visible" preserveAspectRatio="none">
             <defs>
               <linearGradient id="stair-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="rgb(118 214 186)" stopOpacity="0.5" />
+                <stop offset="0" stopColor="rgb(118 214 186)" stopOpacity="0.3" />
                 <stop offset="0.55" stopColor="rgb(118 214 186)" stopOpacity="0" />
               </linearGradient>
             </defs>
-            <path data-stair-body fill="url(#stair-fill)" />
-            {[0, 1, 2].map((k) => (
-              <rect key={k} data-tread fill="rgb(118 214 186)" fillOpacity="0.9" />
+            <path data-stair-body fill="url(#stair-fill)" opacity="0" />
+            {/* Six pieces: tread, riser, tread, riser, tread, riser. They start as the halves of III's bars. */}
+            {[0, 1, 2, 3, 4, 5].map((k) => (
+              <rect key={k} data-seg fill="rgb(118 214 186)" fillOpacity="0.92" />
             ))}
+            {/* III's serif caps, top and bottom. */}
+            <rect data-cap fill="rgb(118 214 186)" fillOpacity="0.92" />
+            <rect data-cap fill="rgb(118 214 186)" fillOpacity="0.92" />
           </svg>
           {WAYS.map((w) => (
-            <div key={w.n} data-card className="absolute overflow-hidden rounded-[10px] shadow-[0_30px_60px_-30px_rgb(0_0_0/0.9)]">
+            <div key={w.n} data-card className="absolute overflow-hidden rounded-[10px] shadow-[0_30px_60px_-30px_rgb(0_0_0/0.9)]" style={{ opacity: 0 }}>
               {/* eslint-disable-next-line @next/next/no-img-element -- moved with the camera */}
               <img src={w.src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
               <span className="absolute inset-0" style={{ background: SHADE }} />
@@ -350,9 +421,9 @@ export function ConnectJourney() {
 
         {/* Before the first step. */}
         <div ref={leadRef} className="pointer-events-none absolute left-0 top-0 px-5 pt-24 md:px-[8vw] md:pt-28">
-          <p className="eyebrow">Three ways to connect</p>
-          <h2 className="mt-4 font-[family-name:var(--font-display)] text-[clamp(2.8rem,6vw,6rem)] leading-[0.92] text-[#f3efe6]">
-            Plug in, <em>your way</em>
+          <p className="eyebrow">Of connecting Corvane</p>
+          <h2 className="mt-4 max-w-[12ch] font-[family-name:var(--font-display)] text-[clamp(2.8rem,6vw,6rem)] leading-[0.92] text-[#f3efe6]">
+            Three means <em>of connection</em>
           </h2>
           <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f3efe6]/60">Scroll to climb ↓</p>
         </div>
