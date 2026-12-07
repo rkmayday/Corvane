@@ -71,12 +71,13 @@ const span = (q: number, a: number, b: number) => clamp01((q - a) / (b - a));
 const glide = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(t));
 
 // The timeline, in section progress.
-const MOLD = [0.03, 0.13] as const; // III's strokes bend into the skyline
-const FOCUS = [0.08, 0.2] as const; // the mountain sharpens
-const LINES_OUT = [0.14, 0.21] as const; // the white line gradually disappears
+const MOLD = [0.03, 0.13] as const; // III's strokes bend into the skyline (the last stroke lands at 0.13 + 2 x 0.012)
+// Only once the line lies along the whole ridge does the mountain begin to sharpen; the line fades as it does.
+const FOCUS = [0.165, 0.25] as const;
+const LINES_OUT = [0.18, 0.26] as const;
 const BLEND = [null, [0.36, 0.48], [0.62, 0.74]] as const; // pages two and three rise in
 const HOLD = [
-  [0.2, 0.36],
+  [0.26, 0.36],
   [0.48, 0.62],
   [0.74, 0.839],
 ] as const;
@@ -225,7 +226,7 @@ export function ConnectJourney() {
       lead.style.transform = `translate3d(0, ${(-tl * 30).toFixed(1)}px, 0)`;
 
       // Page one is the focused world itself: only its words come in.
-      const t1 = glide(span(q, LINES_OUT[0] + 0.02, HOLD[0][0] + 0.03));
+      const t1 = glide(span(q, LINES_OUT[0] + 0.04, HOLD[0][0] + 0.02));
       page1Title.style.opacity = t1.toFixed(3);
       page1Title.style.transform = `translate3d(0, ${((1 - t1) * 24).toFixed(1)}px, 0)`;
 
