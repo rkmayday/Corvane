@@ -367,7 +367,9 @@
 .step-nav li { opacity: 0.4; transition: opacity 0.4s ease; color: #f3efe6; }
 .step-nav li[data-active="true"] { opacity: 1; }
 
-/* Home: "One core. Nine minds." starts a screen early, rising over the steps' last screen as step three fades. */
+/* A section that follows a pinned journey starts a screen early, rising over the journey's last page as it fades
+   (home: "One core. Nine minds."; integrations: the index). */
 @media (prefers-reduced-motion: no-preference) {
-  .after-steps { margin-top: -100svh; }
+  .after-steps,
+  .after-pinned { margin-top: -100svh; }
 }

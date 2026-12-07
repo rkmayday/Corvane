@@ -52,6 +52,10 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   a quarter screen, fading in over it (CSS mask), so the backgrounds blend. Details are plain type: no borders, boxes,
   lines, coloured dots or teal accents (Rex). At the end, step three fades while "One core. Nine minds." (pulled up a screen,
   `.after-steps`) rises over it. No coloured dots beside AI names anywhere (Rex).
+- Integrations (`integrations/connect-journey.tsx`): "Sign in once" (greenland photo) arrives framed beside "Plug in,
+  your way", slides to the centre and opens out; the camera glides left to "Your keys" (wickersham), blends up to "Or
+  ours" (cabin); then the index (`.after-pinned`, heading "Every integration.") rises over it as it fades. Photos
+  overlap a quarter screen and fade into each other.
 - Design doc (Claude Docs): https://claude.ai/artifact/1qYox83EVVNWL9zd3hGY7S
 - Home flock: the "One core. Nine minds." list (`journey/exploded.tsx`) then By the numbers (`journey/numbers.tsx`).
   Rex tried wallet cards with a calligraphic font and asked to go back to this; don't reintroduce them.

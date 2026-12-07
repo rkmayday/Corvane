@@ -275,7 +275,8 @@ export function StepJourney() {
       const e = clamp01(1 - r.top / vh);
       const arriving = e > 0 && e < 1;
       layer.style.visibility = arriving ? "visible" : "hidden";
-      const out = glide(span(qs, T.out[0], T.out[1]));
+      // The fade-out follows the real scroll (not the smoothed one), so it keeps pace with the next section rising.
+      const out = glide(span(target, T.out[0], T.out[1]));
       scaler.style.opacity = e >= 1 ? (1 - out).toFixed(3) : "0";
       navRef.current!.style.opacity = (1 - out).toFixed(3);
       if (arriving) {
