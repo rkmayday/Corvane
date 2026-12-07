@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/site/page-header";
 import { ConnectJourney } from "./connect-journey";
 import { IntegrationsGrid } from "./integrations-grid";
 import { Marquee } from "@/components/motion/scroll";
+import { SmoothScroll } from "@/components/site/smooth-scroll";
 
 export const metadata: Metadata = { title: "Integrations" };
 
@@ -33,6 +34,7 @@ export default function IntegrationsPage() {
       <div aria-hidden className="py-10">
         <Marquee text="Claude Code · Lovable · Base44 · Figma · ChatGPT · Gemini · Cursor · Windsurf ·" speed={0.5} outline className="text-[clamp(3rem,8vw,7rem)]" />
       </div>
+      <SmoothScroll />
     </>
   );
 }

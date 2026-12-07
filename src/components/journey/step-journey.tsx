@@ -57,13 +57,14 @@ const span = (q: number, a: number, b: number) => clamp01((q - a) / (b - a));
 
 // The timeline, in section progress (0..1).
 const T = {
-  hold1: [0, 0.26],
-  pan1: [0.26, 0.43],
-  hold2: [0.43, 0.59],
-  pan2: [0.59, 0.74],
-  hold3: [0.74, 0.86],
+  hold1: [0, 0.17],
+  pan1: [0.17, 0.37],
+  hold2: [0.37, 0.5],
+  pan2: [0.5, 0.7],
+  hold3: [0.7, 0.815],
   // The last screen: "One core. Nine minds." (pulled up a screen, .after-steps) rises over step three as it fades.
-  out: [0.86, 0.98],
+  // Starts where that section's top reaches the bottom of the screen: (640 - 200) / (640 - 100) svh.
+  out: [0.815, 0.97],
 } as const;
 
 /** The checkerboard the plan page arrives through: tiles of its photo that drop in row by row, alternate squares first. */
@@ -74,8 +75,11 @@ const SHADE = "rgb(3 5 10 / 0.55)";
 const PANEL_SHADE = "radial-gradient(50% 50% at 50% 50%, rgb(3 5 10 / 0.38) 0%, rgb(3 5 10 / 0.18) 60%, transparent 100%)";
 /** Each step's photo reaches a quarter screen above and below its own square; the next one fades in over the overlap. */
 const BLEED = 0.25;
-/** A softer curve than cubic for the long camera moves: slow out, slow in, no lurch in the middle. */
+/** A soft ease for fades and arrivals. */
 const glide = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(t));
+/** The camera's travel between pages: mostly steady with the scroll, eased just at the ends, so it neither lags at the
+ *  start nor lurches in the middle. */
+const travel = (t: number) => 0.55 * glide(t) + 0.45 * clamp01(t);
 
 function Title({ step, className }: { step: Step; className?: string }) {
   return (
@@ -197,7 +201,6 @@ export function StepJourney() {
     const navItems = [...navRef.current!.querySelectorAll<HTMLElement>("[data-nav]")];
     let raf = 0;
     let visible = false;
-    let qs = -1;
 
     // The checkerboard: a fixed layer on <body> (outside the page's transformed wrapper) of tiles that each show
     // their piece of the plan page's photo, lined up exactly with the page as it will sit once pinned.
@@ -265,9 +268,9 @@ export function StepJourney() {
       const vh = window.innerHeight;
       const target = clamp01(-r.top / Math.max(1, r.height - vh));
       // Smooth the scroll position, so every move eases in and out however the wheel is spun.
-      qs = qs < 0 ? target : qs + (target - qs) * 0.085;
-      if (Math.abs(target - qs) < 0.0002) qs = target;
-      const q = qs;
+      // Tied straight to the scroll (which Lenis already smooths): no second layer of smoothing, so the pages move
+      // with your hand and stop when it stops.
+      const q = target;
 
       // Coming down into the steps: the plan page arrives as a checkerboard of its own photo, row by row from the
       // top, alternate squares first, scrubbed with the scroll (it runs backwards going up). Once the section is
@@ -295,12 +298,12 @@ export function StepJourney() {
       let cy = 0;
       if (q >= T.pan1[0] && q < T.pan2[0]) {
         const u = span(q, T.pan1[0], T.pan1[1]);
-        cx = -glide(u);
-        cy = glide(u);
+        cx = -travel(u);
+        cy = travel(u);
       } else if (q >= T.pan2[0]) {
         const u = span(q, T.pan2[0], T.pan2[1]);
-        cx = -1 + glide(u);
-        cy = 1 + glide(u);
+        cx = -1 + travel(u);
+        cy = 1 + travel(u);
       }
       world.style.transform = `translate3d(${(-cx * 100).toFixed(3)}%, ${(-cy * 100).toFixed(3)}%, 0)`;
 
@@ -313,13 +316,14 @@ export function StepJourney() {
       });
 
       // Step one's title fades in just after the checkerboard lands; then the details surface one by one.
-      const l = glide(span(q, 0, 0.05));
+      const l = glide(span(q, 0, 0.04));
       lead.style.opacity = l.toFixed(3);
       lead.style.transform = `translate3d(0, ${((1 - l) * 18).toFixed(1)}px, 0)`;
+      // Each page's details begin to surface as the camera settles on it, not after a dead stretch.
       const holds = [
-        [T.hold1[0] + 0.04, T.hold1[1] - 0.03],
-        [T.hold2[0], T.hold2[1] - 0.02],
-        [T.hold3[0], T.hold3[1] - 0.03],
+        [0.02, T.hold1[1] - 0.02],
+        [T.pan1[1] - 0.04, T.hold2[1] - 0.03],
+        [T.pan2[1] - 0.04, T.hold3[1] - 0.025],
       ];
       reveals.forEach((items, i) => {
         const rr = span(q, holds[i][0], holds[i][1]);
@@ -333,7 +337,7 @@ export function StepJourney() {
       const active = q < T.pan1[0] + 0.08 ? 0 : q < T.pan2[0] + 0.08 ? 1 : 2;
       navItems.forEach((n, i) => (n.dataset.active = String(i === active)));
 
-      if (visible || qs !== target) raf = requestAnimationFrame(frame);
+      if (visible) raf = requestAnimationFrame(frame);
     };
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(frame);
@@ -375,7 +379,7 @@ export function StepJourney() {
   }
 
   return (
-    <section ref={sectionRef} aria-label="How a build moves" data-cursor="Scroll" style={{ height: "820svh" }}>
+    <section ref={sectionRef} aria-label="How a build moves" data-cursor="Scroll" style={{ height: "640svh" }}>
       <div ref={stickyRef} className="sticky top-0 h-[100svh] overflow-hidden">
         <div ref={scalerRef} className="absolute inset-0" style={{ opacity: 0 }}>
           <div ref={worldRef} className="absolute inset-0 will-change-transform">

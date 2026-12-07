@@ -69,17 +69,20 @@ const WAYS: Way[] = [
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const span = (q: number, a: number, b: number) => clamp01((q - a) / (b - a));
 const glide = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(t));
+/** The camera's travel between pages: mostly steady with the scroll, eased just at the ends. */
+const travel = (t: number) => 0.55 * glide(t) + 0.45 * clamp01(t);
 
 const T = {
-  slide: [0, 0.12],
-  expand: [0.08, 0.24],
-  swap: [0.21, 0.25],
-  hold1: [0.25, 0.36],
-  left: [0.36, 0.5],
-  hold2: [0.5, 0.62],
-  up: [0.62, 0.76],
-  hold3: [0.76, 0.86],
-  out: [0.86, 0.98],
+  slide: [0, 0.1],
+  expand: [0.06, 0.2],
+  swap: [0.18, 0.21],
+  hold1: [0.21, 0.3],
+  left: [0.3, 0.47],
+  hold2: [0.47, 0.56],
+  up: [0.56, 0.72],
+  hold3: [0.72, 0.815],
+  // Starts where the index's top reaches the bottom of the screen: (640 - 200) / (640 - 100) svh.
+  out: [0.815, 0.97],
 } as const;
 
 const SHADE = "rgb(3 5 10 / 0.5)";
@@ -143,15 +146,14 @@ export function ConnectJourney() {
     cardReveals.forEach((el) => (el.style.opacity = "0"));
     let raf = 0;
     let visible = false;
-    let qs = -1;
 
     const frame = () => {
       raf = 0;
       const r = section.getBoundingClientRect();
       const target = clamp01(-r.top / Math.max(1, r.height - window.innerHeight));
-      qs = qs < 0 ? target : qs + (target - qs) * 0.085;
-      if (Math.abs(target - qs) < 0.0002) qs = target;
-      const q = qs;
+      // Tied straight to the scroll (which Lenis already smooths): no second layer of smoothing, so the pages move
+      // with your hand and stop when it stops.
+      const q = target;
       const vw = window.innerWidth;
 
       // The arrival: the title on the left, "Sign in once" framed on the right; it slides to the centre and opens out.
@@ -159,7 +161,7 @@ export function ConnectJourney() {
       const ex = glide(span(q, T.expand[0], T.expand[1]));
       card.style.transform = `translate3d(${((1 - sl) * vw * 0.26).toFixed(1)}px, 0, 0) scale(${(0.5 + 0.5 * ex).toFixed(4)})`;
       lead.style.transform = `translate3d(${(-sl * vw * 0.45).toFixed(1)}px, 0, 0)`;
-      lead.style.opacity = (1 - glide(span(q, 0.03, 0.12))).toFixed(3);
+      lead.style.opacity = (1 - glide(span(q, 0.02, 0.09))).toFixed(3);
       // Once it fills the screen, the board (identical underneath) takes over.
       const sw = glide(span(q, T.swap[0], T.swap[1]));
       // The fade-out follows the real scroll (not the smoothed one), so it keeps pace with the index rising over it.
@@ -170,8 +172,8 @@ export function ConnectJourney() {
       // The camera: hold on "Sign in once", glide left to "Your keys", hold, blend up to "Or ours", hold.
       let cx = 0;
       let cy = 0;
-      if (q >= T.left[0]) cx = -glide(span(q, T.left[0], T.left[1]));
-      if (q >= T.up[0]) cy = -glide(span(q, T.up[0], T.up[1]));
+      if (q >= T.left[0]) cx = -travel(span(q, T.left[0], T.left[1]));
+      if (q >= T.up[0]) cy = -travel(span(q, T.up[0], T.up[1]));
       world.style.transform = `translate3d(${(-cx * 100).toFixed(3)}%, ${(-cy * 100).toFixed(3)}%, 0)`;
       WAYS.forEach((w, i) => {
         const dx = w.pos[0] - cx;
@@ -179,10 +181,11 @@ export function ConnectJourney() {
         imgs[i].style.transform = `translate3d(${(-dx * 5).toFixed(2)}%, ${(-dy * 5).toFixed(2)}%, 0) scale(1.12)`;
       });
 
+      // Each page's details begin to surface as the camera settles on it, not after a dead stretch.
       const holds = [
-        [T.hold1[0], T.hold1[1] - 0.02],
-        [T.hold2[0], T.hold2[1] - 0.02],
-        [T.hold3[0], T.hold3[1] - 0.02],
+        [T.swap[0], T.hold1[1] - 0.01],
+        [T.left[1] - 0.04, T.hold2[1] - 0.01],
+        [T.up[1] - 0.04, T.hold3[1] - 0.02],
       ];
       reveals.forEach((items, i) => {
         const rr = span(q, holds[i][0], holds[i][1]);
@@ -193,7 +196,7 @@ export function ConnectJourney() {
         });
       });
 
-      if (visible || qs !== target) raf = requestAnimationFrame(frame);
+      if (visible) raf = requestAnimationFrame(frame);
     };
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(frame);
@@ -249,7 +252,7 @@ export function ConnectJourney() {
   ];
 
   return (
-    <section ref={sectionRef} aria-label="Three ways to connect" style={{ height: "820svh" }}>
+    <section ref={sectionRef} aria-label="Three ways to connect" style={{ height: "640svh" }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <div ref={boardRef} className="absolute inset-0" style={{ opacity: 0 }}>
           <div ref={worldRef} className="absolute inset-0 will-change-transform">

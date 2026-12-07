@@ -14,7 +14,7 @@ export function SmoothScroll() {
   const reduce = useReducedMotion();
   React.useEffect(() => {
     if (reduce) return;
-    const lenis = new Lenis({ autoRaf: true, lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.9 });
+    const lenis = new Lenis({ autoRaf: true, lerp: 0.1, smoothWheel: true, wheelMultiplier: 1 });
     return () => lenis.destroy();
   }, [reduce]);
   return null;

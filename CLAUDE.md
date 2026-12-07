@@ -56,6 +56,8 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   your way", slides to the centre and opens out; the camera glides left to "Your keys" (wickersham), blends up to "Or
   ours" (cabin); then the index (`.after-pinned`, heading "Every integration.") rises over it as it fades. Photos
   overlap a quarter screen and fade into each other.
+- Scroll feel: Lenis (lerp 0.1) on home and integrations; the pinned journeys read the scroll directly (no second
+  smoothing layer), with short holds and a mostly-linear camera ease, so pages move with the hand (Rex: "natural").
 - Design doc (Claude Docs): https://claude.ai/artifact/1qYox83EVVNWL9zd3hGY7S
 - Home flock: the "One core. Nine minds." list (`journey/exploded.tsx`) then By the numbers (`journey/numbers.tsx`).
   Rex tried wallet cards with a calligraphic font and asked to go back to this; don't reintroduce them.
