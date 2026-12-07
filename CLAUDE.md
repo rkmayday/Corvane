@@ -54,7 +54,8 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   `.after-steps`) rises over it. No coloured dots beside AI names anywhere (Rex).
 - Integrations (`integrations/connect-journey.tsx`): opens on "Three means of connection" beside a Roman numeral III;
   scrolling, III's caps fade, its bars break in half and the six halves become a connected _|_|_| staircase (lower
-  halves -> treads, upper -> risers) over Kirkjufell (kirkjufell.jpg, CC BY-SA 4.0), a card of each page on its step. Scroll: the camera dollies into step one's card until it is the page
+  halves -> treads, upper -> risers), drawn as light in the scene (own layer, screen blend, soft glow, fading into
+  the ground) over Kirkjufell (kirkjufell.jpg, CC BY-SA 4.0), a card of each page on its step. Scroll: the camera dollies into step one's card until it is the page
   ("Sign in once"), back out while the scene and stair colour change (teal → green → amber), into step two ("Your
   keys"), out, into step three ("Or ours"); then the index (`.after-pinned`) rises as it fades. Mobile menu starts
   with Home.

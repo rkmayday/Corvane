@@ -138,12 +138,14 @@ export function ConnectJourney() {
   const worldRef = React.useRef<HTMLDivElement>(null);
   const leadRef = React.useRef<HTMLDivElement>(null);
   const svgRef = React.useRef<SVGSVGElement>(null);
+  const stairRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     if (reduce) return;
     const section = sectionRef.current!;
     const stage = stageRef.current!;
     const world = worldRef.current!;
+    const stair = stairRef.current!;
     const lead = leadRef.current!;
     const svg = svgRef.current!;
     const scenes = [...stage.querySelectorAll<HTMLElement>("[data-scene]")];
@@ -252,7 +254,9 @@ export function ConnectJourney() {
       const [px, py] = centres[focus] ?? [vw / 2, vh / 2];
       const cx = px + (vw / 2 - px) * f;
       const cy = py + (vh / 2 - py) * f;
-      world.style.transform = `translate3d(${(cx - s * px).toFixed(2)}px, ${(cy - s * py).toFixed(2)}px, 0) scale(${s.toFixed(5)})`;
+      const cam = `translate3d(${(cx - s * px).toFixed(2)}px, ${(cy - s * py).toFixed(2)}px, 0) scale(${s.toFixed(5)})`;
+      world.style.transform = cam;
+      stair.style.transform = cam;
 
       // The card's small label gives way as you go in, so it never overlaps the page's own title.
       labels.forEach((lb, k) => (lb.style.opacity = (k === focus ? 1 - span(z, 0.2, 0.6) : 1).toFixed(3)));
@@ -376,24 +380,45 @@ export function ConnectJourney() {
           </div>
         ))}
 
-        {/* The staircase and the cards on it, moved as one by the camera. */}
-        <div ref={worldRef} aria-hidden className="absolute inset-0 origin-top-left will-change-transform">
-          <svg ref={svgRef} className="absolute inset-0 h-full w-full overflow-visible" preserveAspectRatio="none">
+        {/* The staircase (and III before it), drawn as light in the scene: its own layer, screen-blended onto the
+            photograph so the sky and land show through its colour, with a soft glow, fading into the ground. It moves
+            with the cards' layer below, by the same camera transform. */}
+        <div ref={stairRef} aria-hidden className="absolute inset-0 origin-top-left will-change-transform" style={{ mixBlendMode: "screen" }}>
+          <svg
+            ref={svgRef}
+            className="absolute inset-0 h-full w-full overflow-visible"
+            preserveAspectRatio="none"
+            style={{ maskImage: "linear-gradient(to bottom, #000 72%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, #000 72%, transparent 100%)" }}
+          >
             <defs>
               <linearGradient id="stair-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="rgb(118 214 186)" stopOpacity="0.3" />
-                <stop offset="0.55" stopColor="rgb(118 214 186)" stopOpacity="0" />
+                <stop offset="0" stopColor="rgb(118 214 186)" stopOpacity="0.22" />
+                <stop offset="0.5" stopColor="rgb(118 214 186)" stopOpacity="0" />
               </linearGradient>
+              <filter id="stair-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="soft" />
+                <feMerge>
+                  <feMergeNode in="soft" />
+                  <feMergeNode in="soft" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
             </defs>
             <path data-stair-body fill="url(#stair-fill)" opacity="0" />
-            {/* Six pieces: tread, riser, tread, riser, tread, riser. They start as the halves of III's bars. */}
-            {[0, 1, 2, 3, 4, 5].map((k) => (
-              <rect key={k} data-seg fill="rgb(118 214 186)" fillOpacity="0.92" />
-            ))}
-            {/* III's serif caps, top and bottom. */}
-            <rect data-cap fill="rgb(118 214 186)" fillOpacity="0.92" />
-            <rect data-cap fill="rgb(118 214 186)" fillOpacity="0.92" />
+            <g filter="url(#stair-glow)">
+              {/* Six pieces: tread, riser, tread, riser, tread, riser. They start as the halves of III's bars. */}
+              {[0, 1, 2, 3, 4, 5].map((k) => (
+                <rect key={k} data-seg fill="rgb(118 214 186)" fillOpacity="0.8" />
+              ))}
+              {/* III's serif caps, top and bottom. */}
+              <rect data-cap fill="rgb(118 214 186)" fillOpacity="0.8" />
+              <rect data-cap fill="rgb(118 214 186)" fillOpacity="0.8" />
+            </g>
           </svg>
+        </div>
+
+        {/* The cards on the steps, moved by the same camera. */}
+        <div ref={worldRef} aria-hidden className="absolute inset-0 origin-top-left will-change-transform">
           {WAYS.map((w) => (
             <div key={w.n} data-card className="absolute overflow-hidden rounded-[10px] shadow-[0_30px_60px_-30px_rgb(0_0_0/0.9)]" style={{ opacity: 0 }}>
               {/* eslint-disable-next-line @next/next/no-img-element -- moved with the camera */}
