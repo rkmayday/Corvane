@@ -52,11 +52,12 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   a quarter screen, fading in over it (CSS mask), so the backgrounds blend. Details are plain type: no borders, boxes,
   lines, coloured dots or teal accents (Rex). At the end, step three fades while "One core. Nine minds." (pulled up a screen,
   `.after-steps`) rises over it. No coloured dots beside AI names anywhere (Rex).
-- Integrations (`integrations/connect-journey.tsx`): "Three means of connection" with a Roman numeral III beside the
-  words, over Kirkjufell. Scrolling, III breaks into square blocks that fly out and assemble page one's world
-  (lagoon.jpg, Jökulsárlón, CC BY 2.0). Pages two and three arrive as block transitions sweeping upwards (bottom row
-  first, alternate squares). Blocks show exactly the page's slice of photo, so the hand-over is seamless. Then the
-  index (`.after-pinned`) rises as it fades. No staircase (Rex removed it). Mobile menu starts with Home.
+- Integrations (`integrations/connect-journey.tsx`): "Three means of connection" with a white Roman numeral III
+  beside the words, over a snowy mountain at night (snowpeak.jpg, CC BY-SA 2.0) that starts blurred (crossfade from
+  snowpeak-blur.jpg). Scrolling, III's strokes mold into the mountains' skyline (traced from the photo, `ridge.ts`),
+  the mountain comes into focus and the line fades: that world is page one. Pages two and three arrive as smooth
+  upward blends (soft leading edge; words hand over in turn). No blocks, no staircase (Rex). Then the index
+  (`.after-pinned`) rises as it fades. Mobile menu starts with Home.
 - Scroll feel: Lenis (lerp 0.1) on home and integrations; the pinned journeys read the scroll directly (no second
   smoothing layer), with short holds and a mostly-linear camera ease, so pages move with the hand (Rex: "natural").
 - Design doc (Claude Docs): https://claude.ai/artifact/1qYox83EVVNWL9zd3hGY7S

@@ -2,20 +2,21 @@
 
 import * as React from "react";
 import { useReducedMotion } from "motion/react";
+import { SNOWPEAK_RIDGE, SNOWPEAK_SIZE } from "./ridge";
 
 /**
- * Three ways to connect, built from blocks.
+ * Three ways to connect.
  *
- * It opens on the title "Three means of connection" with a Roman numeral III beside the words, over Kirkjufell.
- * Scrolling down, the III breaks up into small square blocks that fly out across the screen; each carries its own
- * piece of a photograph, and as they land they assemble a whole world (Jökulsárlón at night): page one, "Sign in
- * once". From there each page arrives the same way, in blocks, as a transition that sweeps upwards as you scroll
- * down: page two ("Your keys"), then page three ("Or ours"). The integrations index (`.after-pinned`) then rises
- * over the last page as it fades.
+ * It opens on the title "Three means of connection" with a white Roman numeral III beside the words, over a snowy
+ * mountain at night that is still out of focus. Scrolling down, the numeral's caps fall away and its three strokes
+ * bend and stretch into the edge of the mountains, each tracing a third of the skyline (traced from the photo, see
+ * ./ridge.ts). As the line settles, the mountain comes into focus and the white line gradually disappears: the sharp
+ * snowy world is page one, "Sign in once". Pages two ("Your keys") and three ("Or ours") then arrive as smooth
+ * upward blends: the next page rises into place, soft at its leading edge, while the current one drifts up and fades.
+ * The integrations index (`.after-pinned`) then rises over the last page as it fades.
  *
- * Scroll-scrubbed (it runs backwards going up), transform and opacity only, in one rAF while on screen. The blocks
- * show exactly the slice of the photo the page will show, so when the last one lands the page takes over with no
- * jump. Reduced motion: the pages stack.
+ * Scroll-scrubbed (it runs backwards going up), transform and opacity only, plus the line's SVG path, in one rAF
+ * while on screen. Reduced motion: the pages stack.
  */
 
 type Way = { n: string; kicker: string; title: [string, string]; line: string; src: string; points: [string, string][]; footLabel: string; foot: string };
@@ -26,7 +27,7 @@ const WAYS: Way[] = [
     kicker: "OAuth",
     title: ["Sign in", "once"],
     line: "Connect the accounts you already use. No keys to copy, nothing to configure.",
-    src: "/arctic/lagoon.jpg",
+    src: "/arctic/snowpeak.jpg",
     points: [
       ["One click", "Sign in with the account you already have."],
       ["Only what a build needs", "Corvane asks for the access a build uses, nothing more."],
@@ -65,20 +66,15 @@ const WAYS: Way[] = [
   },
 ];
 
-const INTRO_BG = "/arctic/kirkjufell.jpg";
-
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const span = (q: number, a: number, b: number) => clamp01((q - a) / (b - a));
 const glide = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(t));
-/** A steady pseudo-random number per block, so the scatter is the same every visit. */
-const rand = (i: number, k: number) => {
-  const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
-  return x - Math.floor(x);
-};
 
-// The timeline (section progress). The arrival of page k+1 is a block transition; between them each page holds.
-const FORM = [0.04, 0.2] as const; // III breaks into blocks that build page one
-const ARRIVE = [FORM, [0.36, 0.48], [0.62, 0.74]] as const;
+// The timeline, in section progress.
+const MOLD = [0.03, 0.13] as const; // III's strokes bend into the skyline
+const FOCUS = [0.08, 0.2] as const; // the mountain sharpens
+const LINES_OUT = [0.14, 0.21] as const; // the white line gradually disappears
+const BLEND = [null, [0.36, 0.48], [0.62, 0.74]] as const; // pages two and three rise in
 const HOLD = [
   [0.2, 0.36],
   [0.48, 0.62],
@@ -86,16 +82,20 @@ const HOLD = [
 ] as const;
 // Starts where the index's top reaches the bottom of the screen: (720 - 200) / (720 - 100) svh.
 const FADE = [0.839, 0.97] as const;
+/** Points along each stroke of the numeral (and each third of the skyline). */
+const K = 56;
 
-const SHADE = "rgb(3 5 10 / 0.5)";
-const PANEL_SHADE = "radial-gradient(50% 50% at 50% 50%, rgb(3 5 10 / 0.4) 0%, rgb(3 5 10 / 0.18) 60%, transparent 100%)";
+const SHADE = "rgb(3 5 10 / 0.42)";
+const PANEL_SHADE = "radial-gradient(50% 50% at 50% 50%, rgb(3 5 10 / 0.42) 0%, rgb(3 5 10 / 0.18) 60%, transparent 100%)";
+/** An arriving page reaches a little above the screen and is soft at that edge, so it blends in rather than wipes. */
+const LEAD = 0.18;
 
-function Page({ way }: { way: Way }) {
+function Page({ way, title = true }: { way: Way; title?: boolean }) {
   return (
     <>
       <span aria-hidden className="absolute inset-0" style={{ background: PANEL_SHADE }} />
       <div className="relative mx-auto grid h-full max-w-6xl grid-rows-[auto_1fr] gap-6 px-5 pb-20 pt-24 md:grid-cols-[1fr_minmax(0,26rem)] md:grid-rows-1 md:items-center md:gap-12 md:px-6 md:pb-16 md:pt-20">
-        <div>
+        <div data-title style={title ? undefined : { opacity: 0 }}>
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#f3efe6]/65">
             {way.n} · {way.kicker}
           </p>
@@ -128,154 +128,129 @@ export function ConnectJourney() {
   const reduce = useReducedMotion();
   const sectionRef = React.useRef<HTMLElement>(null);
   const stageRef = React.useRef<HTMLDivElement>(null);
+  const blurRef = React.useRef<HTMLImageElement>(null);
   const leadRef = React.useRef<HTMLDivElement>(null);
   const numeralRef = React.useRef<HTMLDivElement>(null);
-  const poolRefs = React.useRef<(HTMLDivElement | null)[]>([]);
+  const svgRef = React.useRef<SVGSVGElement>(null);
 
   React.useEffect(() => {
     if (reduce) return;
     const section = sectionRef.current!;
     const stage = stageRef.current!;
+    const blur = blurRef.current!;
     const lead = leadRef.current!;
     const numeral = numeralRef.current!;
-    const bars = [...numeral.querySelectorAll<HTMLElement>("[data-bar]")];
-    const pools = poolRefs.current.filter(Boolean) as HTMLDivElement[];
+    const svg = svgRef.current!;
+    const strokes = [...svg.querySelectorAll<SVGPathElement>("[data-stroke]")];
+    const caps = [...svg.querySelectorAll<SVGPathElement>("[data-cap]")];
     const pages = [...stage.querySelectorAll<HTMLElement>("[data-page]")];
+    const page1Title = pages[0].querySelector<HTMLElement>("[data-title]")!;
     const reveals = pages.map((p) => [...p.querySelectorAll<HTMLElement>("[data-reveal]")]);
     let raf = 0;
     let visible = false;
 
-    // The photographs' own sizes, for lining each block's slice up with the page underneath.
-    const sizes: ({ w: number; h: number } | null)[] = WAYS.map(() => null);
-    WAYS.forEach((w, k) => {
-      const im = new Image();
-      im.onload = () => {
-        sizes[k] = { w: im.naturalWidth, h: im.naturalHeight };
-        layout();
-      };
-      im.src = w.src;
-    });
-
-    type Tile = { el: HTMLDivElement; c: number; r: number; x: number; y: number; sx: number; sy: number; ox: number; oy: number; delay: number };
-    let grid = { cols: 10, rows: 6, tw: 1, th: 1 };
-    let tiles: Tile[][] = [[], [], []];
+    type Pt = [number, number];
+    let geo = { bars: [] as Pt[][], ridge: [] as Pt[][], barW: 20, caps: [] as [Pt, Pt][], capW: 10 };
 
     const layout = () => {
       const vw = stage.clientWidth;
       const vh = stage.clientHeight;
-      const cols = vw >= vh ? 10 : 6;
-      const rows = vw >= vh ? 6 : 10;
-      const tw = Math.ceil(vw / cols);
-      const th = Math.ceil(vh / rows);
-      grid = { cols, rows, tw, th };
+      svg.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
       const sr = stage.getBoundingClientRect();
-      const barRects = bars.map((b) => {
-        const r = b.getBoundingClientRect();
+      const rel = (el: Element) => {
+        const r = el.getBoundingClientRect();
         return { x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height };
-      });
-      tiles = pools.map((pool, k) => {
-        pool.replaceChildren();
-        const sz = sizes[k];
-        // object-cover geometry of this page's photo on the stage.
-        let W = vw;
-        let H = vh;
-        if (sz) {
-          const cs = Math.max(vw / sz.w, vh / sz.h);
-          W = sz.w * cs;
-          H = sz.h * cs;
-        }
-        const L = (vw - W) / 2;
-        const T = (vh - H) / 2;
-        const out: Tile[] = [];
-        for (let i = 0; i < cols * rows; i++) {
-          const c = i % cols;
-          const r = Math.floor(i / cols);
-          const x = c * tw;
-          const y = r * th;
-          const el = document.createElement("div");
-          el.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${tw + 1}px;height:${th + 1}px;transform-origin:0 0;opacity:0;will-change:transform,opacity;background-repeat:no-repeat`;
-          el.style.backgroundImage = `${PANEL_SHADE}, linear-gradient(${SHADE}, ${SHADE}), url(${WAYS[k].src})`;
-          el.style.backgroundSize = `${vw}px ${vh}px, 100% 100%, ${W.toFixed(1)}px ${H.toFixed(1)}px`;
-          el.style.backgroundPosition = `${-x}px ${-y}px, 0 0, ${(L - x).toFixed(1)}px ${(T - y).toFixed(1)}px`;
-          pool.appendChild(el);
-          // Page one's blocks start as small squares inside the bars of III.
-          let sx = 1;
-          let sy = 1;
-          let ox = 0;
-          let oy = 0;
-          if (k === 0 && barRects.length) {
-            const b = barRects[i % barRects.length];
-            const sq = Math.max(6, b.w * 0.9);
-            const px = b.x + (b.w - sq) * rand(i, 1);
-            const py = b.y + (b.h - sq) * rand(i, 2);
-            sx = sq / tw;
-            sy = sq / th;
-            ox = px - x;
-            oy = py - y;
-          }
-          out.push({ el, c, r, x, y, sx, sy, ox, oy, delay: rand(i, 3) });
-        }
-        return out;
-      });
+      };
+      // The numeral's strokes, measured from the (invisible) layout copy beside the title.
+      const barEls = [...numeral.querySelectorAll("[data-bar]")].map(rel);
+      const capEls = [...numeral.querySelectorAll("[data-capbox]")].map(rel);
+      const bars = barEls.map((b) => Array.from({ length: K }, (_, i) => [b.x + b.w / 2, b.y + (b.h * i) / (K - 1)] as Pt));
+      // The skyline on screen: the photo is object-cover, so map its fractions through the same crop.
+      const cs = Math.max(vw / SNOWPEAK_SIZE.w, vh / SNOWPEAK_SIZE.h);
+      const W = SNOWPEAK_SIZE.w * cs;
+      const H = SNOWPEAK_SIZE.h * cs;
+      const L = (vw - W) / 2;
+      const T = (vh - H) / 2;
+      const line: Pt[] = SNOWPEAK_RIDGE.map(([x, y]) => [L + x * W, T + y * H]);
+      // Keep only the part of the skyline that is on screen, then cut it into three joined thirds.
+      const onScreen = line.filter(([x]) => x >= -2 && x <= vw + 2);
+      const n = onScreen.length;
+      const at = (t: number): Pt => {
+        const f = t * (n - 1);
+        const i = Math.min(n - 2, Math.floor(f));
+        const u = f - i;
+        return [onScreen[i][0] + (onScreen[i + 1][0] - onScreen[i][0]) * u, onScreen[i][1] + (onScreen[i + 1][1] - onScreen[i][1]) * u];
+      };
+      const ridge = [0, 1, 2].map((k) => Array.from({ length: K }, (_, i) => at((k + i / (K - 1)) / 3)));
+      geo = {
+        bars,
+        ridge,
+        barW: barEls[0]?.w ?? 20,
+        caps: capEls.map((c) => [[c.x, c.y + c.h / 2], [c.x + c.w, c.y + c.h / 2]] as [Pt, Pt]),
+        capW: capEls[0]?.h ?? 10,
+      };
       kick();
     };
+
+    const path = (pts: Pt[]) => pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
 
     const frame = () => {
       raf = 0;
       const r = section.getBoundingClientRect();
       const q = clamp01(-r.top / Math.max(1, r.height - window.innerHeight));
-      const { cols, rows } = grid;
 
-      // III and the title, before the world.
-      const br = glide(span(q, FORM[0], FORM[0] + 0.035));
-      numeral.style.opacity = (1 - br).toFixed(3);
-      numeral.style.transform = `scale(${(1 + br * 0.06).toFixed(4)})`;
-      const tl = glide(span(q, FORM[0] + 0.02, FORM[0] + 0.08));
+      // III molds into the edge of the mountains: each stroke bends into its third of the skyline, thinning as it goes.
+      strokes.forEach((el, k) => {
+        const a = geo.bars[k];
+        const b = geo.ridge[k];
+        if (!a || !b) return;
+        const t = glide(span(q, MOLD[0] + k * 0.012, MOLD[1] + k * 0.012));
+        el.setAttribute("d", path(a.map(([x, y], i) => [x + (b[i][0] - x) * t, y + (b[i][1] - y) * t])));
+        el.setAttribute("stroke-width", (geo.barW + (2.2 - geo.barW) * t).toFixed(2));
+      });
+      const capT = glide(span(q, MOLD[0], MOLD[0] + 0.03));
+      caps.forEach((el, i) => {
+        const c = geo.caps[i];
+        if (!c) return;
+        el.setAttribute("d", path(c));
+        el.setAttribute("stroke-width", geo.capW.toFixed(2));
+        el.setAttribute("opacity", (1 - capT).toFixed(3));
+      });
+      // The mountain comes into focus; the white line gradually disappears as it does.
+      blur.style.opacity = (1 - glide(span(q, FOCUS[0], FOCUS[1]))).toFixed(3);
+      svg.style.opacity = (1 - glide(span(q, LINES_OUT[0], LINES_OUT[1]))).toFixed(3);
+      // The title steps aside as the numeral leaves it.
+      const tl = glide(span(q, MOLD[0] + 0.01, MOLD[0] + 0.07));
       lead.style.opacity = (1 - tl).toFixed(3);
       lead.style.transform = `translate3d(0, ${(-tl * 30).toFixed(1)}px, 0)`;
 
-      // Page one: III's blocks fly out from the numeral and land in place, assembling the world.
-      const f = span(q, FORM[0], FORM[1]);
-      const formOn = f > 0 && f < 1;
-      pools[0].style.visibility = formOn ? "visible" : "hidden";
-      if (formOn) {
-        tiles[0].forEach((t) => {
-          const p = glide((f - t.delay * 0.5) / 0.5);
-          const sx = t.sx + (1 - t.sx) * p;
-          const sy = t.sy + (1 - t.sy) * p;
-          t.el.style.opacity = clamp01(p * 5).toFixed(3);
-          t.el.style.transform = `translate3d(${(t.ox * (1 - p)).toFixed(1)}px, ${(t.oy * (1 - p)).toFixed(1)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
-        });
-      }
+      // Page one is the focused world itself: only its words come in.
+      const t1 = glide(span(q, LINES_OUT[0] + 0.02, HOLD[0][0] + 0.03));
+      page1Title.style.opacity = t1.toFixed(3);
+      page1Title.style.transform = `translate3d(0, ${((1 - t1) * 24).toFixed(1)}px, 0)`;
 
-      // Pages two and three: blocks of the next page sweep up from the bottom of the screen, row by row, alternate
-      // squares first.
+      // Pages two and three rise in, soft at the leading edge, while the page before drifts up and fades. The photos
+      // blend through the whole move; the words hand over in turn (the old ones gone by halfway, the new after), so
+      // two titles never sit on top of each other.
+      const arrive = [0, ...[1, 2].map((k) => glide(span(q, BLEND[k]![0], BLEND[k]![1])))];
       [1, 2].forEach((k) => {
-        const [a, b] = ARRIVE[k];
-        const e = span(q, a, b);
-        const on = e > 0 && e < 1;
-        pools[k].style.visibility = on ? "visible" : "hidden";
-        if (!on) return;
-        tiles[k].forEach((t) => {
-          const start = ((rows - 1 - t.r) / rows) * 0.55 + ((t.c + t.r) % 2) * 0.2;
-          const p = glide((e - start) / 0.24);
-          t.el.style.opacity = p.toFixed(3);
-          t.el.style.transform = `translate3d(0, ${((1 - p) * 26).toFixed(1)}px, 0)`;
-        });
+        const e = arrive[k];
+        const el = pages[k];
+        el.style.opacity = e.toFixed(3);
+        el.style.visibility = e > 0 ? "visible" : "hidden";
+        el.style.transform = `translate3d(0, ${((1 - e) * 16).toFixed(2)}svh, 0)`;
       });
-      void cols;
-
-      // Each page takes over once its last block lands (the blocks showed exactly the same picture).
       pages.forEach((p, k) => {
-        const end = ARRIVE[k][1];
-        const o = span(q, end - 0.004, end);
-        p.style.opacity = o.toFixed(3);
-        p.style.visibility = o > 0 ? "visible" : "hidden";
+        const inn = k === 0 ? 1 : span(arrive[k], 0.45, 1);
+        const out = k < 2 ? span(arrive[k + 1], 0, 0.5) : 0;
+        const content = p.querySelector<HTMLElement>("[data-content]")!;
+        content.style.opacity = (inn * (1 - out)).toFixed(3);
+        content.style.transform = `translate3d(0, ${(-out * 8).toFixed(2)}svh, 0)`;
       });
 
       // Each page's details surface while it holds.
       reveals.forEach((items, k) => {
-        const rr = span(q, HOLD[k][0], HOLD[k][1] - 0.03);
+        const rr = span(q, HOLD[k][0] - 0.02, HOLD[k][1] - 0.03);
         items.forEach((el, j) => {
           const t = glide(clamp01((rr - (j / items.length) * 0.75) / 0.25));
           el.style.opacity = t.toFixed(3);
@@ -300,7 +275,7 @@ export function ConnectJourney() {
     );
     io.observe(section);
     layout();
-    // The numeral's position depends on the heading's font; measure again once the fonts are in.
+    // The numeral sits beside the heading, so measure again once the fonts are in.
     void document.fonts?.ready.then(layout);
     window.addEventListener("resize", layout);
     return () => {
@@ -325,38 +300,48 @@ export function ConnectJourney() {
     );
   }
 
+  const leadMask = `linear-gradient(to bottom, transparent 0%, #000 ${((LEAD / (1 + LEAD)) * 100).toFixed(1)}%)`;
+
   return (
     <section ref={sectionRef} aria-label="Three ways to connect" style={{ height: "720svh" }}>
       <div ref={stageRef} className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* The opening scene. */}
-        {/* eslint-disable-next-line @next/next/no-img-element -- static backdrop */}
-        <img src={INTRO_BG} alt="" aria-hidden loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-        <span aria-hidden className="absolute inset-0" style={{ background: "rgb(3 5 10 / 0.45)" }} />
+        {/* Page one's world: the snowy mountain, sharp underneath and blurred on top until it comes into focus. */}
+        <div data-page className="absolute inset-0" aria-label={`${WAYS[0].n} ${WAYS[0].kicker}: ${WAYS[0].title.join(" ")}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- static, the world itself */}
+          <img src={WAYS[0].src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- faded out as the mountain comes into focus */}
+          <img ref={blurRef} src="/arctic/snowpeak-blur.jpg" alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full scale-[1.04] object-cover" />
+          <span aria-hidden className="absolute inset-0" style={{ background: SHADE }} />
+          <div data-content className="absolute inset-0">
+            <Page way={WAYS[0]} title={false} />
+          </div>
+        </div>
 
-        {/* The pages, full screen; each takes over once its blocks have landed. */}
-        {WAYS.map((w) => (
-          <div key={w.n} data-page className="absolute inset-0" style={{ opacity: 0, visibility: "hidden" }} aria-label={`${w.n} ${w.kicker}: ${w.title.join(" ")}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- static under its page */}
-            <img src={w.src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-            <span aria-hidden className="absolute inset-0" style={{ background: SHADE }} />
-            <Page way={w} />
+        {/* Pages two and three: each reaches a little above the screen, soft at that edge, and rises into place. */}
+        {WAYS.slice(1).map((w) => (
+          <div key={w.n} data-page className="absolute inset-0 will-change-transform" style={{ opacity: 0, visibility: "hidden" }} aria-label={`${w.n} ${w.kicker}: ${w.title.join(" ")}`}>
+            <div className="absolute inset-x-0 bottom-0" style={{ top: `${-LEAD * 100}%`, maskImage: leadMask, WebkitMaskImage: leadMask }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- moved with its page */}
+              <img src={w.src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+              <span aria-hidden className="absolute inset-0" style={{ background: SHADE }} />
+            </div>
+            <div data-content className="absolute inset-0">
+              <Page way={w} />
+            </div>
           </div>
         ))}
 
-        {/* The blocks: one set per page (page one's start inside the numeral). */}
-        {WAYS.map((w, k) => (
-          <div
-            key={w.n}
-            ref={(el) => {
-              poolRefs.current[k] = el;
-            }}
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{ visibility: "hidden" }}
-          />
-        ))}
+        {/* The white line: III's caps and strokes, which mold into the skyline. */}
+        <svg ref={svgRef} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" preserveAspectRatio="none">
+          {[0, 1].map((k) => (
+            <path key={`c${k}`} data-cap fill="none" stroke="#f3efe6" strokeLinecap="butt" />
+          ))}
+          {[0, 1, 2].map((k) => (
+            <path key={`s${k}`} data-stroke fill="none" stroke="#f3efe6" strokeLinecap="butt" strokeLinejoin="round" />
+          ))}
+        </svg>
 
-        {/* The title, and III beside the words. */}
+        {/* The title, and III beside the words (an invisible layout copy: the white strokes above are drawn on it). */}
         <div className="pointer-events-none absolute inset-0 flex items-center">
           <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-8 px-5 md:px-6">
             <div ref={leadRef}>
@@ -366,14 +351,14 @@ export function ConnectJourney() {
               </h2>
               <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f3efe6]/60">Scroll ↓</p>
             </div>
-            <div ref={numeralRef} aria-label="III" role="img" className="flex h-[clamp(9rem,22vw,17rem)] flex-col items-center will-change-transform">
-              <span className="h-[clamp(8px,0.9vw,14px)] w-full bg-[#f3efe6]" />
+            <div ref={numeralRef} aria-label="III" role="img" className="invisible flex h-[clamp(9rem,22vw,17rem)] flex-col items-center">
+              <span data-capbox className="h-[clamp(8px,0.9vw,14px)] w-full" />
               <span className="flex flex-1 gap-[clamp(12px,1.8vw,28px)] px-[clamp(8px,1vw,16px)]">
                 {[0, 1, 2].map((k) => (
-                  <span key={k} data-bar className="block h-full w-[clamp(14px,1.6vw,26px)] bg-[#f3efe6]" />
+                  <span key={k} data-bar className="block h-full w-[clamp(14px,1.6vw,26px)]" />
                 ))}
               </span>
-              <span className="h-[clamp(8px,0.9vw,14px)] w-full bg-[#f3efe6]" />
+              <span data-capbox className="h-[clamp(8px,0.9vw,14px)] w-full" />
             </div>
           </div>
         </div>
