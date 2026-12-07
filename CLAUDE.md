@@ -52,10 +52,11 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   a quarter screen, fading in over it (CSS mask), so the backgrounds blend. Details are plain type: no borders, boxes,
   lines, coloured dots or teal accents (Rex). At the end, step three fades while "One core. Nine minds." (pulled up a screen,
   `.after-steps`) rises over it. No coloured dots beside AI names anywhere (Rex).
-- Integrations (`integrations/connect-journey.tsx`): "Sign in once" (greenland photo) arrives framed beside "Plug in,
-  your way", slides to the centre and opens out; the camera glides left to "Your keys" (wickersham), blends up to "Or
-  ours" (cabin); then the index (`.after-pinned`, heading "Every integration.") rises over it as it fades. Photos
-  overlap a quarter screen and fade into each other.
+- Integrations (`integrations/connect-journey.tsx`): a flat three-step staircase over Kirkjufell (kirkjufell.jpg,
+  CC BY-SA 4.0), a card of each page on its step. Scroll: the camera dollies into step one's card until it is the page
+  ("Sign in once"), back out while the scene and stair colour change (teal → green → amber), into step two ("Your
+  keys"), out, into step three ("Or ours"); then the index (`.after-pinned`) rises as it fades. Mobile menu starts
+  with Home.
 - Scroll feel: Lenis (lerp 0.1) on home and integrations; the pinned journeys read the scroll directly (no second
   smoothing layer), with short holds and a mostly-linear camera ease, so pages move with the hand (Rex: "natural").
 - Design doc (Claude Docs): https://claude.ai/artifact/1qYox83EVVNWL9zd3hGY7S

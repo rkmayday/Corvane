@@ -55,7 +55,7 @@ export function SiteHeader() {
       </div>
       {open && (
         <nav className="border-t border-border px-4 py-3 md:hidden" aria-label="Site">
-          {[...SITE_NAV, { href: "/login", label: "Log in" }, { href: "/projects", label: "Open app" }].map((item) => (
+          {[{ href: "/", label: "Home" }, ...SITE_NAV, { href: "/login", label: "Log in" }, { href: "/projects", label: "Open app" }].map((item) => (
             <Link key={item.href} href={item.href} className="block rounded-md px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
               {item.label}
             </Link>
