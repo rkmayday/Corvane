@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils";
  *               │ down and to the right
  *         step three
  *
- * It opens like the old gallery: the title on the left and step one's photo on the right, sliding sideways until the
- * photo is centred; then the photo slowly opens out until it fills the screen, and its details surface. Scrolling on, the camera glides down-left into step two (the AIs talking
+ * The moment the section reaches the top of the screen the screen flashes black, and step one comes back full screen
+ * as the end of a checkerboard transition (tiles clearing in a sweep, alternate squares first); its details surface. Scrolling on, the camera glides down-left into step two (the AIs talking
  * to each other, not to you), then down-right into step three (the checks, and the one message that does come to
  * you: it's done). Every square the camera crosses is a photograph, and the site's film shows around the card at the
  * start, so there is never a black screen. Scroll-scrubbed with a smoothed progress (transform and opacity only) on one rAF that runs only
@@ -68,14 +68,17 @@ const span = (q: number, a: number, b: number) => clamp01((q - a) / (b - a));
 
 // The timeline, in section progress (0..1).
 const T = {
-  slide: [0, 0.12],
-  expand: [0.1, 0.25],
-  hold1: [0.25, 0.39],
-  pan1: [0.39, 0.56],
-  hold2: [0.56, 0.71],
-  pan2: [0.71, 0.88],
-  hold3: [0.88, 1],
+  hold1: [0, 0.3],
+  pan1: [0.3, 0.5],
+  hold2: [0.5, 0.68],
+  pan2: [0.68, 0.86],
+  hold3: [0.86, 1],
 } as const;
+
+/** The checkerboard the flash resolves through: tiles that clear in a sweep, alternate squares first. */
+const COLS = 8;
+const ROWS = 5;
+const TILES = Array.from({ length: COLS * ROWS }, (_, i) => ({ c: i % COLS, r: Math.floor(i / COLS) }));
 /** A softer curve than cubic for the long camera moves: slow out, slow in, no lurch in the middle. */
 const glide = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(t));
 
@@ -165,10 +168,9 @@ function Details({ index }: { index: number }) {
 function PanelBody({ step, index }: { step: Step; index: number }) {
   return (
     <>
-      {/* Step one's frame bleeds 24px past the screen, so its shade does too (else the bare photo rims the card). */}
       <span
         aria-hidden
-        className={cn("absolute", index === 0 ? "-inset-6" : "inset-0")}
+        className="absolute inset-0"
         style={{ background: "linear-gradient(90deg, rgb(3 5 10 / 0.82) 0%, rgb(3 5 10 / 0.45) 45%, rgb(3 5 10 / 0.7) 100%), linear-gradient(180deg, transparent 50%, rgb(3 5 10 / 0.6) 100%)" }}
       />
       <div className="relative mx-auto grid h-full max-w-6xl grid-rows-[auto_1fr] gap-6 px-5 pb-20 pt-24 md:grid-cols-[1fr_minmax(0,26rem)] md:grid-rows-1 md:items-center md:gap-12 md:px-6 md:pb-16 md:pt-20">
@@ -192,16 +194,15 @@ export function StepJourney() {
   const sectionRef = React.useRef<HTMLElement>(null);
   const scalerRef = React.useRef<HTMLDivElement>(null);
   const worldRef = React.useRef<HTMLDivElement>(null);
-  const firstRef = React.useRef<HTMLDivElement>(null);
-  const leadRef = React.useRef<HTMLDivElement>(null);
+  const tilesRef = React.useRef<HTMLDivElement>(null);
   const navRef = React.useRef<HTMLOListElement>(null);
 
   React.useEffect(() => {
     if (reduce) return;
     const section = sectionRef.current!;
     const world = worldRef.current!;
-    const first = firstRef.current!;
-    const lead = leadRef.current!;
+    const scaler = scalerRef.current!;
+    const tiles = [...tilesRef.current!.children] as HTMLElement[];
     const panels = [...world.querySelectorAll<HTMLElement>("[data-panel]")];
     const imgs = panels.map((p) => p.querySelector<HTMLElement>("[data-img]")!);
     const fillerImgs = [...world.querySelectorAll<HTMLElement>("[data-filler-img]")];
@@ -210,6 +211,42 @@ export function StepJourney() {
     let raf = 0;
     let visible = false;
     let qs = -1;
+    let played = false;
+    let anims: Animation[] = [];
+    let timer = 0;
+
+    // Until the flash, the board is hidden and the site's film shows through (never a black block rising up).
+    scaler.style.opacity = "0";
+    const flash = () => {
+      played = true;
+      anims.forEach((a) => a.cancel());
+      tiles.forEach((t) => (t.style.opacity = "1"));
+      scaler.style.opacity = "1";
+      window.clearTimeout(timer);
+      // Hold the black for a beat, then clear the tiles: a sweep left to right, alternate squares first.
+      timer = window.setTimeout(() => {
+        anims = tiles.map((t, i) => {
+          const c = i % COLS;
+          const rr = Math.floor(i / COLS);
+          const delay = (c / COLS) * 420 + ((c + rr) % 2) * 190 + rr * 18;
+          return t.animate(
+            [
+              { opacity: 1, transform: "scale(1)" },
+              { opacity: 0, transform: "scale(0.86)" },
+            ],
+            { duration: 340, delay, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" },
+          );
+        });
+      }, 150);
+    };
+    const unflash = () => {
+      played = false;
+      window.clearTimeout(timer);
+      anims.forEach((a) => a.cancel());
+      anims = [];
+      tiles.forEach((t) => (t.style.opacity = "0"));
+      scaler.style.opacity = "0";
+    };
 
     const frame = () => {
       raf = 0;
@@ -220,14 +257,10 @@ export function StepJourney() {
       if (Math.abs(target - qs) < 0.0002) qs = target;
       const q = qs;
 
-      // First the old sideways slide: the title on the left, step one's photo coming in from the right until it
-      // is centred. Then the photo slowly opens out to full screen.
-      const sl = glide(span(q, T.slide[0], T.slide[1]));
-      const e = glide(span(q, T.expand[0], T.expand[1]));
-      const vw = window.innerWidth;
-      first.style.transform = `translate3d(${((1 - sl) * vw * 0.26).toFixed(1)}px, 0, 0) scale(${(0.5 + 0.5 * e).toFixed(4)})`;
-      lead.style.transform = `translate3d(${(-sl * vw * 0.45).toFixed(1)}px, 0, 0)`;
-      lead.style.opacity = (1 - glide(span(q, 0.03, 0.12))).toFixed(3);
+      // The moment the steps reach the top of the screen: flash black, then cut in through the checkerboard.
+      // Scrolled back above them: reset, so it plays again next time.
+      if (r.top <= 1 && !played) flash();
+      else if (r.top > 2 && played) unflash();
 
       // The camera: hold, glide down-left, hold, glide down-right, hold. No pull-back: it never sees past the board.
       let cx = 0;
@@ -257,7 +290,7 @@ export function StepJourney() {
 
       // Details surface one by one during each hold, each fading in gently.
       const holds = [
-        [T.expand[1] - 0.02, T.hold1[1] - 0.02],
+        [T.hold1[0] + 0.03, T.hold1[1] - 0.03],
         [T.hold2[0], T.hold2[1] - 0.02],
         [T.hold3[0], T.hold3[1] - 0.03],
       ];
@@ -289,6 +322,8 @@ export function StepJourney() {
     frame();
     window.addEventListener("resize", kick);
     return () => {
+      window.clearTimeout(timer);
+      anims.forEach((a) => a.cancel());
       io.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", kick);
@@ -310,7 +345,7 @@ export function StepJourney() {
   }
 
   return (
-    <section ref={sectionRef} aria-label="How a build moves" data-cursor="Scroll" style={{ height: "760svh" }}>
+    <section ref={sectionRef} aria-label="How a build moves" data-cursor="Scroll" style={{ height: "680svh" }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <div ref={scalerRef} className="absolute inset-0 will-change-transform">
           <div ref={worldRef} className="absolute inset-0 will-change-transform">
@@ -336,9 +371,7 @@ export function StepJourney() {
                 {/* Step one's frame is a little larger than the screen with rounded corners, so once it has opened
                     out the corners sit off screen and the photo is full bleed. */}
                 <div
-                  ref={i === 0 ? firstRef : undefined}
-                  className={cn("absolute overflow-hidden", i === 0 ? "-inset-6 rounded-[24px] will-change-transform" : "inset-0")}
-                  style={i === 0 ? { transform: "translate3d(26vw,0,0) scale(0.5)" } : undefined}
+                  className="absolute inset-0 overflow-hidden"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- transformed every frame */}
                   <img data-img src={s.src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover will-change-transform" style={{ transform: "scale(1.18)" }} />
@@ -351,14 +384,11 @@ export function StepJourney() {
           </div>
         </div>
 
-        <div ref={leadRef} className="pointer-events-none absolute inset-y-0 left-0 flex w-full items-center will-change-transform md:w-[42vw]">
-          <div className="px-5 md:pl-[8vw] md:pr-0">
-            <p className="eyebrow">How a build moves</p>
-            <h2 className="mt-5 font-[family-name:var(--font-display)] text-[clamp(3rem,6.5vw,6.4rem)] leading-[0.92] text-[#f3efe6]">
-              Into the <em>machine</em>
-            </h2>
-            <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f3efe6]/60">Keep scrolling →</p>
-          </div>
+        {/* The flash: black tiles over the board that clear in a checkerboard sweep onto step one. */}
+        <div ref={tilesRef} aria-hidden className="pointer-events-none absolute inset-0 z-20 grid" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)`, gridTemplateRows: `repeat(${ROWS}, 1fr)` }}>
+          {TILES.map((t) => (
+            <span key={`${t.c}-${t.r}`} className="-m-px bg-black" style={{ opacity: 0 }} />
+          ))}
         </div>
 
         <ol ref={navRef} aria-hidden className="step-nav pointer-events-none absolute inset-x-0 bottom-6 mx-auto max-md:hidden flex max-w-6xl items-center gap-5 px-5 font-mono text-[10px] uppercase tracking-[0.16em] md:px-6">
