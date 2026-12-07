@@ -57,11 +57,13 @@ const span = (q: number, a: number, b: number) => clamp01((q - a) / (b - a));
 
 // The timeline, in section progress (0..1).
 const T = {
-  hold1: [0, 0.3],
-  pan1: [0.3, 0.5],
-  hold2: [0.5, 0.68],
-  pan2: [0.68, 0.86],
-  hold3: [0.86, 1],
+  hold1: [0, 0.26],
+  pan1: [0.26, 0.43],
+  hold2: [0.43, 0.59],
+  pan2: [0.59, 0.74],
+  hold3: [0.74, 0.86],
+  // The last screen: "One core. Nine minds." (pulled up a screen, .after-steps) rises over step three as it fades.
+  out: [0.86, 0.98],
 } as const;
 
 /** The checkerboard the plan page arrives through: tiles of its photo that drop in row by row, alternate squares first. */
@@ -273,7 +275,9 @@ export function StepJourney() {
       const e = clamp01(1 - r.top / vh);
       const arriving = e > 0 && e < 1;
       layer.style.visibility = arriving ? "visible" : "hidden";
-      scaler.style.opacity = e >= 1 ? "1" : "0";
+      const out = glide(span(qs, T.out[0], T.out[1]));
+      scaler.style.opacity = e >= 1 ? (1 - out).toFixed(3) : "0";
+      navRef.current!.style.opacity = (1 - out).toFixed(3);
       if (arriving) {
         tiles.forEach((t, i) => {
           const c = i % COLS;
@@ -370,7 +374,7 @@ export function StepJourney() {
   }
 
   return (
-    <section ref={sectionRef} aria-label="How a build moves" data-cursor="Scroll" style={{ height: "680svh" }}>
+    <section ref={sectionRef} aria-label="How a build moves" data-cursor="Scroll" style={{ height: "820svh" }}>
       <div ref={stickyRef} className="sticky top-0 h-[100svh] overflow-hidden">
         <div ref={scalerRef} className="absolute inset-0" style={{ opacity: 0 }}>
           <div ref={worldRef} className="absolute inset-0 will-change-transform">

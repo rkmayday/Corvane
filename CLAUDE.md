@@ -50,7 +50,8 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   Then one smoothed camera move: down-left to step two (the AIs talk to each other; Corvane only talks to you when you
   ask or when it's finished), down-right to step three. Each step's photo is two squares wide and overlaps the next by
   a quarter screen, fading in over it (CSS mask), so the backgrounds blend. Details are plain type: no borders, boxes,
-  lines, coloured dots or teal accents (Rex).
+  lines, coloured dots or teal accents (Rex). At the end, step three fades while "One core. Nine minds." (pulled up a screen,
+  `.after-steps`) rises over it. No coloured dots beside AI names anywhere (Rex).
 - Design doc (Claude Docs): https://claude.ai/artifact/1qYox83EVVNWL9zd3hGY7S
 - Home flock: the "One core. Nine minds." list (`journey/exploded.tsx`) then By the numbers (`journey/numbers.tsx`).
   Rex tried wallet cards with a calligraphic font and asked to go back to this; don't reintroduce them.

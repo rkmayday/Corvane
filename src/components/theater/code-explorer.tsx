@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Check, FileCode2, Folder, Globe, History, RotateCw, SquareTerminal } from "lucide-react";
 import type { DiffLine, RunEvent } from "@/lib/events";
 import type { DiffView, FileView, RunState } from "@/lib/run-state";
-import { TOOLS, toolColor } from "@/lib/tools";
+import { TOOLS } from "@/lib/tools";
 import { cn } from "@/lib/utils";
 import { Timeline } from "./timeline";
 
@@ -208,8 +208,7 @@ function FilesTab({ files, scan }: { files: FileView[]; scan: RunState["scan"] }
               animate={{ opacity: 1, x: 0 }}
               className={cn("flex items-center gap-2 px-4 py-1", f.seq === newest && "bg-accent-soft")}
             >
-              <span className="size-1.5 shrink-0 rounded-full" style={{ background: toolColor(f.tool) }} title={TOOLS[f.tool].label} />
-              <span className="min-w-0 flex-1 truncate">
+              <span className="min-w-0 flex-1 truncate" title={`Changed by ${TOOLS[f.tool].label}`}>
                 <span className="text-muted-foreground">{f.path.split("/").slice(0, -1).join("/")}/</span>
                 {f.path.split("/").pop()}
               </span>
@@ -240,7 +239,6 @@ function DiffTab({ diffs }: { diffs: DiffView[] }) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-2 border-b border-border px-4 py-2 text-xs">
-        <span className="size-1.5 rounded-full" style={{ background: toolColor(current.tool) }} />
         <span className="min-w-0 flex-1 truncate font-mono">{current.path}</span>
         <span className="text-muted-foreground">{TOOLS[current.tool].label}</span>
         <select
