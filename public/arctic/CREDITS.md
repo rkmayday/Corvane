@@ -26,8 +26,8 @@ Real night photographs from Wikimedia Commons, resized to 2560px; graded live in
 - `frost-b.jpg`: Hoar frost ice crystals in Tuntorp 14.jpg by W.carter, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Hoar_frost_ice_crystals_in_Tuntorp_14.jpg
 - `frost-c.jpg`: Hoar frost ice crystals in Tuntorp 19.jpg by W.carter, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Hoar_frost_ice_crystals_in_Tuntorp_19.jpg
 - `corona.jpg`: Red and green Aurora borealis corona through cloud gap in Skibotndalen Storfjord Norway by Alshemal Norway.jpg by Alshemal Norway, CC BY 4.0. https://commons.wikimedia.org/wiki/File:Red_and_green_Aurora_borealis_corona_through_cloud_gap_in_Skibotndalen_Storfjord_Norway_by_Alshemal_Norway.jpg
-- `cabin.jpg`: Aurora - Fairbanks.jpg by Deepti Hari, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Aurora_-_Fairbanks.jpg
 - `wickersham.jpg`: Aurora Borealis - Wickersham Dome - Alaska - 16 March 2013.jpg by FairbanksMike, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Aurora_Borealis_-_Wickersham_Dome_-_Alaska_-_16_March_2013.jpg
 - `swirl.jpg`: GPTempDownload Copy.jpg by Yuo7si, CC BY 4.0. https://commons.wikimedia.org/wiki/File:GPTempDownload_Copy.jpg
 - `snowpeak.jpg` (and two versions made from it: `snowpeak-blur.jpg`, blurred, and `snowpeak-sky.jpg`, the same sky with the mountains replaced by reflected sky): Orion Setting Over Snowy Mountain, by Eric Kilby, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File:Orion_Setting_Over_Snowy_Mountain.jpg
 - `boat.jpg` (mirrored left to right, and `boat-blur.jpg`, a blurred copy): Moon and the sailboat, by Jose Ignacio Martinez Navarro, CC BY-SA 3.0 es. https://commons.wikimedia.org/wiki/File:Moon_and_the_sailboat.jpg
+- `chrysler.jpg` (graded blue, and `chrysler-blur.jpg`, a blurred copy): Chrysler building by night, by Kligon5, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Chrysler_building_by_night.JPG

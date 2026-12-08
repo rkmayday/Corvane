@@ -58,7 +58,9 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   once traced, the mountain comes into focus and the line fades: that world is page one. Then page one's words
   and mountains fade to the sky alone (snowpeak-sky.jpg); the line returns along the vanished ridge, gathers into III
   again and draws a sailboat (`BOAT_LINES` in ridge.ts); page two, a moonlit sailboat (boat.jpg, mirrored, anchored
-  right), fades in blurred around it, focuses as the line fades, and "Your keys" comes up; page three rises in as a smooth upward blend. No blocks, no staircase (Rex). Then the index
+  right), fades in blurred around it, focuses as the line fades, and "Your keys" comes up; then the same again: the words go,
+  the boat blurs, the line returns into III and draws the Chrysler Building (`CHRYSLER_LINES`), and the city at night
+  (chrysler.jpg, graded blue) fades in blurred, focuses, and "Or ours" comes up (section 1080svh). No blocks, no staircase (Rex). Then the index
   (`.after-pinned`) rises as it fades. Mobile menu starts with Home.
 - Scroll feel: Lenis (lerp 0.1) on home and integrations; the pinned journeys read the scroll directly (no second
   smoothing layer), with short holds and a mostly-linear camera ease, so pages move with the hand (Rex: "natural").
