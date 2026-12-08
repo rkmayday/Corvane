@@ -198,7 +198,8 @@ export function StepJourney() {
     const lead = panels[0].querySelector<HTMLElement>("[data-lead]")!;
     const imgs = [...world.querySelectorAll<HTMLElement>("[data-img]")];
     const reveals = panels.map((p) => [...p.querySelectorAll<HTMLElement>("[data-reveal]")]);
-    const navItems = [...navRef.current!.querySelectorAll<HTMLElement>("[data-nav]")];
+    const nav = navRef.current!;
+    const navItems = [...nav.querySelectorAll<HTMLElement>("[data-nav]")];
     let raf = 0;
     let visible = false;
 
@@ -281,7 +282,7 @@ export function StepJourney() {
       // The fade-out follows the real scroll (not the smoothed one), so it keeps pace with the next section rising.
       const out = glide(span(target, T.out[0], T.out[1]));
       scaler.style.opacity = e >= 1 ? (1 - out).toFixed(3) : "0";
-      navRef.current!.style.opacity = (1 - out).toFixed(3);
+      nav.style.opacity = (1 - out).toFixed(3);
       if (arriving) {
         tiles.forEach((t, i) => {
           const c = i % COLS;

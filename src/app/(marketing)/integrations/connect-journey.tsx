@@ -42,8 +42,9 @@ const WAYS: Way[] = [
     kicker: "Bring your own keys",
     title: ["Your", "keys"],
     line: "Use your Anthropic, OpenAI and Google keys, and pay the providers directly at their prices.",
-    // The same night as page one with the mountains taken away (made from that photograph), so the sky stays put.
-    src: "/arctic/snowpeak-sky.jpg",
+    // The same night as page one, a new version of it: the sky unchanged and the range mirrored beneath it (made
+    // from that photograph). It arrives over the sky alone (snowpeak-sky.jpg), so the sky never moves.
+    src: "/arctic/snowpeak-alt.jpg",
     points: [
       ["Encrypted at rest", "Keys are stored sealed and never reach the browser."],
       ["Only the last four shown", "Enough to recognise a key, never enough to use it."],
@@ -148,6 +149,7 @@ export function ConnectJourney() {
     const caps = [...svg.querySelectorAll<SVGPathElement>("[data-cap]")];
     const pages = [...stage.querySelectorAll<HTMLElement>("[data-page]")];
     const page1Title = pages[0].querySelector<HTMLElement>("[data-title]")!;
+    const alt = stage.querySelector<HTMLElement>("[data-alt]")!;
     const reveals = pages.map((p) => [...p.querySelectorAll<HTMLElement>("[data-reveal]")]);
     let raf = 0;
     let visible = false;
@@ -241,13 +243,15 @@ export function ConnectJourney() {
         const el = pages[k];
         el.style.opacity = e.toFixed(3);
         el.style.visibility = e > 0 ? "visible" : "hidden";
-        // Page two is the same sky without the mountains: it fades in exactly in place, so only the mountains go.
-        // Page three rises in from below.
+        // Page two starts as the same sky without the mountains: it fades in exactly in place, so only the mountains
+        // go. Page three rises in from below.
         el.style.transform = k === 1 ? "none" : `translate3d(0, ${((1 - e) * 16).toFixed(2)}svh, 0)`;
       });
+      // Then, under the same sky, the new range fades in with page two's words.
+      alt.style.opacity = glide(span(arrive[1], 0.55, 0.92)).toFixed(3);
       pages.forEach((p, k) => {
-        // Page two's words pop up once the mountains have gone; page three's come in through the second half.
-        const inn = k === 0 ? 1 : k === 1 ? span(arrive[1], 0.62, 0.92) : span(arrive[2], 0.45, 1);
+        // Page one's words go first; page two's come back with the new mountains; page three's in its second half.
+        const inn = k === 0 ? 1 : k === 1 ? span(arrive[1], 0.62, 0.95) : span(arrive[2], 0.45, 1);
         const out = k === 0 ? span(arrive[1], 0, 0.35) : k === 1 ? span(arrive[2], 0, 0.5) : 0;
         const content = p.querySelector<HTMLElement>("[data-content]")!;
         content.style.opacity = (inn * (1 - out)).toFixed(3);
@@ -327,7 +331,7 @@ export function ConnectJourney() {
           </div>
         </div>
 
-        {/* Page two (the same sky, no mountains) fades in in place; page three reaches a little above the screen, soft
+        {/* Page two (the same sky, no mountains, then a mirrored range) fades in in place; page three reaches a little above the screen, soft
             at that edge, and rises into place. */}
         {WAYS.slice(1).map((w, i) => (
           <div key={w.n} data-page className="absolute inset-0 will-change-transform" style={{ opacity: 0, visibility: "hidden" }} aria-label={`${w.n} ${w.kicker}: ${w.title.join(" ")}`}>
@@ -335,8 +339,12 @@ export function ConnectJourney() {
               className="absolute inset-x-0 bottom-0"
               style={i === 0 ? { top: 0 } : { top: `${-LEAD * 100}%`, maskImage: leadMask, WebkitMaskImage: leadMask }}
             >
+              {i === 0 && (
+                // eslint-disable-next-line @next/next/no-img-element -- the sky alone, held while the range changes
+                <img src="/arctic/snowpeak-sky.jpg" alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+              )}
               {/* eslint-disable-next-line @next/next/no-img-element -- moved with its page */}
-              <img src={w.src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={w.src} alt="" data-alt={i === 0 ? "" : undefined} loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" style={i === 0 ? { opacity: 0 } : undefined} />
               <span aria-hidden className="absolute inset-0" style={{ background: SHADE }} />
             </div>
             <div data-content className="absolute inset-0">
