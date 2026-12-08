@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useReducedMotion } from "motion/react";
-import { SNOWPEAK_RIDGE, SNOWPEAK_SIZE } from "./ridge";
+import { BOAT_LINES, BOAT_SIZE, SNOWPEAK_RIDGE, SNOWPEAK_SIZE } from "./ridge";
 
 /**
  * Three ways to connect.
@@ -11,16 +11,17 @@ import { SNOWPEAK_RIDGE, SNOWPEAK_SIZE } from "./ridge";
  * mountain at night that is still out of focus. Scrolling down, the numeral's caps fall away and its three strokes
  * bend and stretch into the edge of the mountains, each tracing a third of the skyline (traced from the photo, see
  * ./ridge.ts). As the line settles, the mountain comes into focus and the white line gradually disappears: the sharp
- * snowy world is page one, "Sign in once". Then the mountains fade away while the sky stays exactly where it is (page
- * two's background is the same photograph with the mountains removed) and "Your keys" pops up. Page three ("Or
- * ours") rises in as a smooth upward blend.
+ * snowy world is page one, "Sign in once". Then the words go and the mountains fade away while the sky stays where it
+ * is (the same photograph with the mountains removed); the line comes back along the vanished ridge, gathers into III
+ * again, and then draws a sailboat. A peaceful night on the water fades in, blurred, around that outline, comes into
+ * focus as the line fades, and "Your keys" comes up. Page three ("Or ours") rises in as a smooth upward blend.
  * The integrations index (`.after-pinned`) then rises over the last page as it fades.
  *
  * Scroll-scrubbed (it runs backwards going up), transform and opacity only, plus the line's SVG path, in one rAF
  * while on screen. Reduced motion: the pages stack.
  */
 
-type Way = { n: string; kicker: string; title: [string, string]; line: string; src: string; points: [string, string][]; footLabel: string; foot: string };
+type Way = { n: string; kicker: string; title: [string, string]; line: string; src: string; pos?: string; points: [string, string][]; footLabel: string; foot: string };
 
 const WAYS: Way[] = [
   {
@@ -42,9 +43,10 @@ const WAYS: Way[] = [
     kicker: "Bring your own keys",
     title: ["Your", "keys"],
     line: "Use your Anthropic, OpenAI and Google keys, and pay the providers directly at their prices.",
-    // The same night as page one, a new version of it: the sky unchanged and the range mirrored beneath it (made
-    // from that photograph). It arrives over the sky alone (snowpeak-sky.jpg), so the sky never moves.
-    src: "/arctic/snowpeak-alt.jpg",
+    // A lone sailboat under the moon (mirrored, and anchored right so the boat stays clear of the words). It arrives
+    // over page one's sky alone (snowpeak-sky.jpg), around the outline the line has drawn.
+    src: "/arctic/boat.jpg",
+    pos: "100% 50%",
     points: [
       ["Encrypted at rest", "Keys are stored sealed and never reach the browser."],
       ["Only the last four shown", "Enough to recognise a key, never enough to use it."],
@@ -73,19 +75,32 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const span = (q: number, a: number, b: number) => clamp01((q - a) / (b - a));
 const glide = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(t));
 
-// The timeline, in section progress.
-const MOLD = [0.03, 0.13] as const; // III's strokes bend into the skyline (the last stroke lands at 0.13 + 2 x 0.012)
+// The timeline, in section progress (900svh).
+const MOLD = [0.024, 0.104] as const; // III's strokes bend into the skyline, each a little after the one before
+const STAGGER = 0.01;
 // Only once the line lies along the whole ridge does the mountain begin to sharpen; the line fades as it does.
-const FOCUS = [0.165, 0.25] as const;
-const LINES_OUT = [0.18, 0.26] as const;
-const BLEND = [null, [0.36, 0.48], [0.62, 0.74]] as const; // pages two and three rise in
+const FOCUS = [0.132, 0.2] as const;
+const LINES_OUT = [0.144, 0.208] as const;
+// Page one to two: the words go, the mountains fade to bare sky, the line returns along the ridge, gathers into III,
+// then draws the boat; the boat's night fades in blurred around it and comes into focus as the line fades.
+const WORDS1_OUT = [0.29, 0.32] as const;
+const SKY = [0.3, 0.37] as const;
+const LINES_BACK = [0.31, 0.34] as const;
+const RETURN = [0.33, 0.4] as const;
+const CAPS_BACK = [0.385, 0.41] as const;
+const BOAT_IN = [0.41, 0.48] as const;
+const SHAPE = [0.43, 0.51] as const;
+const BOAT_FOCUS = [0.5, 0.56] as const;
+const LINES_OUT2 = [0.51, 0.57] as const;
+const WORDS2_IN = [0.55, 0.6] as const;
+const BLEND3 = [0.7, 0.8] as const; // page three rises in
 const HOLD = [
-  [0.26, 0.36],
-  [0.48, 0.62],
-  [0.74, 0.839],
+  [0.21, 0.29],
+  [0.58, 0.7],
+  [0.8, 0.875],
 ] as const;
-// Starts where the index's top reaches the bottom of the screen: (720 - 200) / (720 - 100) svh.
-const FADE = [0.839, 0.97] as const;
+// Starts where the index's top reaches the bottom of the screen: (900 - 200) / (900 - 100) svh.
+const FADE = [0.875, 0.98] as const;
 /** Points along each stroke of the numeral (and each third of the skyline). */
 const K = 56;
 
@@ -149,13 +164,14 @@ export function ConnectJourney() {
     const caps = [...svg.querySelectorAll<SVGPathElement>("[data-cap]")];
     const pages = [...stage.querySelectorAll<HTMLElement>("[data-page]")];
     const page1Title = pages[0].querySelector<HTMLElement>("[data-title]")!;
-    const alt = stage.querySelector<HTMLElement>("[data-alt]")!;
+    const boat = stage.querySelector<HTMLElement>("[data-boat]")!;
+    const boatBlur = stage.querySelector<HTMLElement>("[data-boatblur]")!;
     const reveals = pages.map((p) => [...p.querySelectorAll<HTMLElement>("[data-reveal]")]);
     let raf = 0;
     let visible = false;
 
     type Pt = [number, number];
-    let geo = { bars: [] as Pt[][], ridge: [] as Pt[][], barW: 20, caps: [] as [Pt, Pt][], capW: 10 };
+    let geo = { bars: [] as Pt[][], ridge: [] as Pt[][], boat: [] as Pt[][], barW: 20, caps: [] as [Pt, Pt][], capW: 10 };
 
     const layout = () => {
       const vw = stage.clientWidth;
@@ -187,9 +203,28 @@ export function ConnectJourney() {
         return [onScreen[i][0] + (onScreen[i + 1][0] - onScreen[i][0]) * u, onScreen[i][1] + (onScreen[i + 1][1] - onScreen[i][1]) * u];
       };
       const ridge = [0, 1, 2].map((k) => Array.from({ length: K }, (_, i) => at((k + i / (K - 1)) / 3)));
+      // The boat's three lines, through the boat photo's crop (cover, anchored right), each resampled to K points.
+      const bs = Math.max(vw / BOAT_SIZE.w, vh / BOAT_SIZE.h);
+      const BW = BOAT_SIZE.w * bs;
+      const BH = BOAT_SIZE.h * bs;
+      const BL = vw - BW;
+      const BT = (vh - BH) / 2;
+      const boat = BOAT_LINES.map((ln) => {
+        const pts: Pt[] = ln.map(([x, y]) => [BL + x * BW, BT + y * BH]);
+        const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+        const total = seg.reduce((s, v) => s + v, 0) || 1;
+        return Array.from({ length: K }, (_, i) => {
+          let d = (total * i) / (K - 1);
+          let j = 0;
+          while (j < seg.length - 1 && d > seg[j]) d -= seg[j++];
+          const u = seg[j] ? Math.min(1, d / seg[j]) : 0;
+          return [pts[j][0] + (pts[j + 1][0] - pts[j][0]) * u, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * u] as Pt;
+        });
+      });
       geo = {
         bars,
         ridge,
+        boat,
         barW: barEls[0]?.w ?? 20,
         caps: capEls.map((c) => [[c.x, c.y + c.h / 2], [c.x + c.w, c.y + c.h / 2]] as [Pt, Pt]),
         capW: capEls[0]?.h ?? 10,
@@ -205,25 +240,33 @@ export function ConnectJourney() {
       const q = clamp01(-r.top / Math.max(1, r.height - window.innerHeight));
 
       // III molds into the edge of the mountains: each stroke bends into its third of the skyline, thinning as it goes.
+      // Later it comes back off the ridge into III, then bends again into the boat.
+      const mix = (a: Pt[], b: Pt[], t: number): Pt[] => a.map(([x, y], i) => [x + (b[i][0] - x) * t, y + (b[i][1] - y) * t]);
       strokes.forEach((el, k) => {
-        const a = geo.bars[k];
-        const b = geo.ridge[k];
-        if (!a || !b) return;
-        const t = glide(span(q, MOLD[0] + k * 0.012, MOLD[1] + k * 0.012));
-        el.setAttribute("d", path(a.map(([x, y], i) => [x + (b[i][0] - x) * t, y + (b[i][1] - y) * t])));
-        el.setAttribute("stroke-width", (geo.barW + (2.2 - geo.barW) * t).toFixed(2));
+        const bar = geo.bars[k];
+        const ridge = geo.ridge[k];
+        const boatLine = geo.boat[k];
+        if (!bar || !ridge || !boatLine) return;
+        const d = k * STAGGER;
+        const t = glide(span(q, MOLD[0] + d, MOLD[1] + d));
+        const back = glide(span(q, RETURN[0] + d, RETURN[1] + d));
+        const shape = glide(span(q, SHAPE[0] + d, SHAPE[1] + d));
+        el.setAttribute("d", path(mix(mix(mix(bar, ridge, t), bar, back), boatLine, shape)));
+        const thin = t * (1 - back) + shape;
+        el.setAttribute("stroke-width", (geo.barW + (2.2 - geo.barW) * thin).toFixed(2));
       });
-      const capT = glide(span(q, MOLD[0], MOLD[0] + 0.03));
+      const capOff = Math.max(glide(span(q, MOLD[0], MOLD[0] + 0.03)) * (1 - glide(span(q, CAPS_BACK[0], CAPS_BACK[1]))), glide(span(q, SHAPE[0], SHAPE[0] + 0.025)));
       caps.forEach((el, i) => {
         const c = geo.caps[i];
         if (!c) return;
         el.setAttribute("d", path(c));
         el.setAttribute("stroke-width", geo.capW.toFixed(2));
-        el.setAttribute("opacity", (1 - capT).toFixed(3));
+        el.setAttribute("opacity", (1 - capOff).toFixed(3));
       });
-      // The mountain comes into focus; the white line gradually disappears as it does.
+      // The mountain comes into focus; the white line gradually disappears as it does, and returns for the boat.
       blur.style.opacity = (1 - glide(span(q, FOCUS[0], FOCUS[1]))).toFixed(3);
-      svg.style.opacity = (1 - glide(span(q, LINES_OUT[0], LINES_OUT[1]))).toFixed(3);
+      const lineOn = Math.max(1 - glide(span(q, LINES_OUT[0], LINES_OUT[1])), glide(span(q, LINES_BACK[0], LINES_BACK[1])));
+      svg.style.opacity = (lineOn * (1 - glide(span(q, LINES_OUT2[0], LINES_OUT2[1])))).toFixed(3);
       // The title steps aside as the numeral leaves it.
       const tl = glide(span(q, MOLD[0] + 0.01, MOLD[0] + 0.07));
       lead.style.opacity = (1 - tl).toFixed(3);
@@ -234,25 +277,21 @@ export function ConnectJourney() {
       page1Title.style.opacity = t1.toFixed(3);
       page1Title.style.transform = `translate3d(0, ${((1 - t1) * 24).toFixed(1)}px, 0)`;
 
-      // Pages two and three rise in, soft at the leading edge, while the page before drifts up and fades. The photos
-      // blend through the whole move; the words hand over in turn (the old ones gone by halfway, the new after), so
-      // two titles never sit on top of each other.
-      const arrive = [0, ...[1, 2].map((k) => glide(span(q, BLEND[k]![0], BLEND[k]![1])))];
-      [1, 2].forEach((k) => {
-        const e = arrive[k];
-        const el = pages[k];
-        el.style.opacity = e.toFixed(3);
-        el.style.visibility = e > 0 ? "visible" : "hidden";
-        // Page two starts as the same sky without the mountains: it fades in exactly in place, so only the mountains
-        // go. Page three rises in from below.
-        el.style.transform = k === 1 ? "none" : `translate3d(0, ${((1 - e) * 16).toFixed(2)}svh, 0)`;
-      });
-      // Then, under the same sky, the new range fades in with page two's words.
-      alt.style.opacity = glide(span(arrive[1], 0.55, 0.92)).toFixed(3);
+      // Page two: the sky alone fades in over page one exactly in place (so only the mountains go), then the boat's
+      // night fades in around the outline, blurred, and sharpens as the line fades. Page three rises in from below.
+      const sky = glide(span(q, SKY[0], SKY[1]));
+      pages[1].style.opacity = sky.toFixed(3);
+      pages[1].style.visibility = sky > 0 ? "visible" : "hidden";
+      boat.style.opacity = glide(span(q, BOAT_IN[0], BOAT_IN[1])).toFixed(3);
+      boatBlur.style.opacity = (1 - glide(span(q, BOAT_FOCUS[0], BOAT_FOCUS[1]))).toFixed(3);
+      const a3 = glide(span(q, BLEND3[0], BLEND3[1]));
+      pages[2].style.opacity = a3.toFixed(3);
+      pages[2].style.visibility = a3 > 0 ? "visible" : "hidden";
+      pages[2].style.transform = `translate3d(0, ${((1 - a3) * 16).toFixed(2)}svh, 0)`;
+      // The words hand over in turn, so two titles never sit on top of each other.
       pages.forEach((p, k) => {
-        // Page one's words go first; page two's come back with the new mountains; page three's in its second half.
-        const inn = k === 0 ? 1 : k === 1 ? span(arrive[1], 0.62, 0.95) : span(arrive[2], 0.45, 1);
-        const out = k === 0 ? span(arrive[1], 0, 0.35) : k === 1 ? span(arrive[2], 0, 0.5) : 0;
+        const inn = k === 0 ? 1 : k === 1 ? span(q, WORDS2_IN[0], WORDS2_IN[1]) : span(a3, 0.45, 1);
+        const out = k === 0 ? span(q, WORDS1_OUT[0], WORDS1_OUT[1]) : k === 1 ? span(a3, 0, 0.5) : 0;
         const content = p.querySelector<HTMLElement>("[data-content]")!;
         content.style.opacity = (inn * (1 - out)).toFixed(3);
         const pop = k === 1 ? 1 - Math.pow(1 - inn, 3) : 1;
@@ -305,7 +344,7 @@ export function ConnectJourney() {
         {WAYS.map((w) => (
           <div key={w.n} className="relative min-h-[100svh] overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element -- static fallback */}
-            <img src={w.src} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={w.src} alt="" className="absolute inset-0 h-full w-full object-cover" style={w.pos ? { objectPosition: w.pos } : undefined} />
             <span aria-hidden className="absolute inset-0" style={{ background: SHADE }} />
             <Page way={w} />
           </div>
@@ -317,7 +356,7 @@ export function ConnectJourney() {
   const leadMask = `linear-gradient(to bottom, transparent 0%, #000 ${((LEAD / (1 + LEAD)) * 100).toFixed(1)}%)`;
 
   return (
-    <section ref={sectionRef} aria-label="Three ways to connect" style={{ height: "720svh" }}>
+    <section ref={sectionRef} aria-label="Three ways to connect" style={{ height: "900svh" }}>
       <div ref={stageRef} className="sticky top-0 h-[100svh] overflow-hidden">
         {/* Page one's world: the snowy mountain, sharp underneath and blurred on top until it comes into focus. */}
         <div data-page className="absolute inset-0" aria-label={`${WAYS[0].n} ${WAYS[0].kicker}: ${WAYS[0].title.join(" ")}`}>
@@ -331,7 +370,7 @@ export function ConnectJourney() {
           </div>
         </div>
 
-        {/* Page two (the same sky, no mountains, then a mirrored range) fades in in place; page three reaches a little above the screen, soft
+        {/* Page two (the same sky, no mountains, then the boat's night) fades in in place; page three reaches a little above the screen, soft
             at that edge, and rises into place. */}
         {WAYS.slice(1).map((w, i) => (
           <div key={w.n} data-page className="absolute inset-0 will-change-transform" style={{ opacity: 0, visibility: "hidden" }} aria-label={`${w.n} ${w.kicker}: ${w.title.join(" ")}`}>
@@ -339,12 +378,21 @@ export function ConnectJourney() {
               className="absolute inset-x-0 bottom-0"
               style={i === 0 ? { top: 0 } : { top: `${-LEAD * 100}%`, maskImage: leadMask, WebkitMaskImage: leadMask }}
             >
-              {i === 0 && (
-                // eslint-disable-next-line @next/next/no-img-element -- the sky alone, held while the range changes
-                <img src="/arctic/snowpeak-sky.jpg" alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+              {i === 0 ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- page one's sky alone, held while the boat arrives */}
+                  <img src="/arctic/snowpeak-sky.jpg" alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+                  <div data-boat className="absolute inset-0" style={{ opacity: 0 }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- the boat's night, sharp underneath */}
+                    <img src={w.src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: w.pos }} />
+                    {/* eslint-disable-next-line @next/next/no-img-element -- blurred on top until it comes into focus */}
+                    <img data-boatblur src="/arctic/boat-blur.jpg" alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full scale-[1.04] object-cover" style={{ objectPosition: w.pos }} />
+                  </div>
+                </>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element -- moved with its page
+                <img src={w.src} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
               )}
-              {/* eslint-disable-next-line @next/next/no-img-element -- moved with its page */}
-              <img src={w.src} alt="" data-alt={i === 0 ? "" : undefined} loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" style={i === 0 ? { opacity: 0 } : undefined} />
               <span aria-hidden className="absolute inset-0" style={{ background: SHADE }} />
             </div>
             <div data-content className="absolute inset-0">
@@ -353,7 +401,7 @@ export function ConnectJourney() {
           </div>
         ))}
 
-        {/* The white line: III's caps and strokes, which mold into the skyline. */}
+        {/* The white line: III's caps and strokes, which mold into the skyline and later into the boat. */}
         <svg ref={svgRef} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" preserveAspectRatio="none">
           {[0, 1].map((k) => (
             <path key={`c${k}`} data-cap fill="none" stroke="#f3efe6" strokeLinecap="butt" />
