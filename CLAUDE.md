@@ -80,3 +80,7 @@ Next.js 15 App Router, React 19, TypeScript strict, Tailwind v4, Motion, three.j
 - `npm run dev` on :3000
 - `npm run typecheck`
 - `npm run build` (stop the dev server first, or delete `.next` after; both share the folder)
+- `scripts/deploy-pages.sh`: publishes the shareable copy, https://rkmayday.github.io/Corvane/ (a static export
+  under /Corvane, force-pushed to the gh-pages branch). It doesn't update itself: rerun it after pushing changes.
+  Static-copy rules: link workspaces with `workspaceHref()` (`src/lib/paths.ts`); photos as plain "/arctic/..."
+  strings are fine (the script points them under /Corvane); no server features.
