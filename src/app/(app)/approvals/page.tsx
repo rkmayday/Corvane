@@ -8,6 +8,7 @@ import { CircuitBreakerCard, PaymentGateCard } from "@/components/theater/gates"
 import type { ApprovalView } from "@/lib/run-state";
 import { answerApproval } from "@/lib/use-run-stream";
 import { usePendingApprovals } from "@/data/runs";
+import { workspaceHref } from "@/lib/paths";
 
 type Pending = ApprovalView & { runId: string; goal: string };
 
@@ -48,7 +49,7 @@ export default function ApprovalsPage() {
           <li key={a.id} className="grid gap-4 md:grid-cols-[3rem_minmax(0,1fr)]">
             <span className="font-mono text-[11px] text-[#f3efe6]/40">{String(i + 1).padStart(2, "0")}</span>
             <div className="min-w-0">
-            <Link href={`/workspace/${a.runId}`} className="mb-4 block truncate font-[family-name:var(--font-display)] text-2xl italic text-[#f3efe6]/80 hover:text-[#f3efe6]">
+            <Link href={workspaceHref(a.runId)} className="mb-4 block truncate font-[family-name:var(--font-display)] text-2xl italic text-[#f3efe6]/80 hover:text-[#f3efe6]">
               {a.goal}
             </Link>
             {a.kind === "live_payments" ? (

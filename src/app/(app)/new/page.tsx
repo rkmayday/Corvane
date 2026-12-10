@@ -6,6 +6,7 @@ import { AppBanner, AppSection } from "@/components/app-banner";
 import { PromptBar } from "@/components/site/prompt-bar";
 import { startRun } from "@/data/runs";
 import type { RunRequest } from "@/lib/run-request";
+import { workspaceHref } from "@/lib/paths";
 
 const NEXT = [
   ["01", "Plan", "Your goal becomes a spec, a data model and a map of small, checkable tasks."],
@@ -24,7 +25,7 @@ export default function NewBuildPage() {
   function launch(req: RunRequest) {
     setLaunching(true);
     const runId = startRun(req);
-    router.push(`/workspace/${runId}`);
+    router.push(workspaceHref(runId));
   }
 
   return (

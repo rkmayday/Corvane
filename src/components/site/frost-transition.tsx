@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { BASE_PATH } from "@/lib/paths";
 
 /**
  * Page transitions as a WebGL freeze-and-thaw, after the shader cuts on atlasmotion.com and Lusion's sites.
@@ -230,12 +231,14 @@ export function FrostTransition() {
       e.preventDefault();
       if (s.phase !== "idle") return;
       s.origin = [e.clientX / window.innerWidth || 0.5, 1 - (e.clientY / window.innerHeight || 0.5)];
-      s.target = url.pathname + url.search + url.hash;
+      // Link hrefs carry the base path (the GitHub Pages copy); the router adds it back itself.
+      const path = BASE_PATH && url.pathname.startsWith(BASE_PATH) ? url.pathname.slice(BASE_PATH.length) || "/" : url.pathname;
+      s.target = path + url.search + url.hash;
       s.from = location.pathname;
       s.phase = "cover";
       s.t0 = performance.now();
       window.dispatchEvent(new Event("corvane:frost"));
-      setLabel(NAMES[url.pathname] ?? (a.textContent?.trim().slice(0, 32) || ""));
+      setLabel(NAMES[path] ?? (a.textContent?.trim().slice(0, 32) || ""));
       const canvas = canvasRef.current!;
       canvas.style.visibility = "visible";
       canvas.parentElement!.style.pointerEvents = "auto";

@@ -11,6 +11,7 @@ import { MODES } from "@/lib/run-request";
 import type { RunSummary } from "@/lib/run-summary";
 import { useRuns } from "@/data/runs";
 import { formatUsd } from "@/lib/utils";
+import { workspaceHref } from "@/lib/paths";
 
 const ENDED = ["succeeded", "failed", "cancelled"];
 
@@ -74,7 +75,7 @@ export default function ProjectsPage() {
             return (
               <motion.li key={r.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04, duration: 0.4 }}>
                 <Link
-                  href={`/workspace/${r.id}`}
+                  href={workspaceHref(r.id)}
                   className="group relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 border-b border-white/[0.08] py-7 md:grid-cols-[3rem_minmax(0,1.4fr)_minmax(0,1fr)_2rem] md:gap-x-8"
                 >
                   <span className="pt-1 font-mono text-[11px] text-[#f3efe6]/40">{String(i + 1).padStart(2, "0")}</span>
