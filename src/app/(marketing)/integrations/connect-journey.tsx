@@ -133,6 +133,7 @@ export function ConnectJourney() {
   const leadRef = React.useRef<HTMLDivElement>(null);
   const numeralRef = React.useRef<HTMLDivElement>(null);
   const svgRef = React.useRef<SVGSVGElement>(null);
+  const entryRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     if (reduce) return;
@@ -142,6 +143,7 @@ export function ConnectJourney() {
     const lead = leadRef.current!;
     const numeral = numeralRef.current!;
     const svg = svgRef.current!;
+    const entry = entryRef.current!;
     const strokes = [...svg.querySelectorAll<SVGPathElement>("[data-stroke]")];
     const caps = [...svg.querySelectorAll<SVGPathElement>("[data-cap]")];
     const pages = [...stage.querySelectorAll<HTMLElement>("[data-page]")];
@@ -224,6 +226,10 @@ export function ConnectJourney() {
       raf = 0;
       const r = section.getBoundingClientRect();
       const q = clamp01(-r.top / Math.max(1, r.height - window.innerHeight));
+      // Coming in from the header: the stage's top is shaded from the page's black, so the night above blends into the
+      // blue rather than meeting it at an edge. The shade holds while that edge is on screen and lifts once the stage
+      // has filled it.
+      entry.style.opacity = (r.top > 0 ? 1 : 1 - glide(span(q, 0, 0.05))).toFixed(3);
 
       // II molds into the edge of the mountains: each stroke bends into its half of the skyline, thinning as it goes.
       // Later it comes back off the ridge into II, then bends into the boat.
@@ -371,6 +377,9 @@ export function ConnectJourney() {
             </div>
           </div>
         ))}
+
+        {/* The blend from the header above (see frame). */}
+        <div ref={entryRef} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[75%]" style={{ background: "linear-gradient(to bottom, rgb(1 2 4) 0%, rgb(1 2 4) 12%, rgb(1 2 4 / 0.75) 40%, rgb(1 2 4 / 0.3) 70%, transparent 100%)" }} />
 
         {/* The white line: II's caps and strokes, which mold into the skyline and then the boat. */}
         <svg ref={svgRef} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" preserveAspectRatio="none">
