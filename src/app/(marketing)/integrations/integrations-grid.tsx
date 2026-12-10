@@ -7,7 +7,7 @@ import { INTEGRATIONS, type Category, type Connection } from "@/lib/integrations
 import { cn } from "@/lib/utils";
 
 const CATEGORIES: ("All" | Category)[] = ["All", "App builders", "Design", "Coding agents", "Models"];
-const CONNECTIONS: ("Any" | Connection)[] = ["Any", "OAuth", "BYOK", "Platform credits"];
+const CONNECTIONS: ("Any" | Connection)[] = ["Any", "OAuth", "BYOK"];
 
 /**
  * The integrations as an editorial index, after the project lists on atlasmotion.com: one large row per tool,

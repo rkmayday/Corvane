@@ -12,7 +12,7 @@ export default function IntegrationsPage() {
     <>
       <PageHeader eyebrow="Integrations" title="Every AI that's best at something, *in one loop.*">
         What each tool is good at, how you connect it, and whether it has a free tier. Connect your own accounts with
-        OAuth, bring your own API keys, or use platform credits.
+        OAuth, or bring your own API keys.
       </PageHeader>
 
       <ConnectJourney />

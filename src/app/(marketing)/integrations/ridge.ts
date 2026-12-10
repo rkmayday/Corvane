@@ -21,18 +21,3 @@ export const BOAT_LINES: readonly (readonly (readonly [number, number])[])[] = [
   flip([[150, 752], [138, 762], [124, 779], [240, 780], [358, 778], [372, 766], [383, 752]]),
   flip([[150, 752], [260, 754], [383, 752]]),
 ];
-
-/** The Chrysler Building at night (public/arctic/chrysler.jpg, graded blue), in pixels. */
-export const CHRYSLER_SIZE = { w: 2560, h: 1440 } as const;
-
-/**
- * Its outline as three lines, hand-measured on a gridded zoom: the left side from the needle down the crown's
- * terraces, the shaft and the setbacks; the right side the same way; and the ledge where the lit shaft meets the
- * floors below.
- */
-const norm = (pts: [number, number][]) => pts.map(([x, y]) => [x / CHRYSLER_SIZE.w, y / CHRYSLER_SIZE.h] as const);
-export const CHRYSLER_LINES: readonly (readonly (readonly [number, number])[])[] = [
-  norm([[1345, 110], [1346, 360], [1333, 370], [1322, 450], [1307, 520], [1285, 590], [1265, 660], [1250, 720], [1243, 800], [1242, 820], [1242, 1060], [1215, 1065], [1215, 1125], [1192, 1132], [1192, 1420]]),
-  norm([[1345, 110], [1348, 360], [1372, 370], [1382, 450], [1394, 520], [1416, 590], [1440, 660], [1456, 720], [1475, 800], [1481, 820], [1484, 1040], [1510, 1045], [1510, 1125], [1535, 1132], [1535, 1420]]),
-  norm([[1242, 1060], [1484, 1040]]),
-];
