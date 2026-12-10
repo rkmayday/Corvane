@@ -7,12 +7,12 @@ import { BOAT_LINES, BOAT_SIZE, SNOWPEAK_RIDGE, SNOWPEAK_SIZE } from "./ridge";
 /**
  * Ways to connect: OAuth, or your own keys. (Corvane doesn't sell its own compute, so there is no third page.)
  *
- * It opens on the title "Three means of connection" with a white Roman numeral III beside the words, over a snowy
- * mountain at night that is still out of focus. Scrolling down, the numeral's caps fall away and its three strokes
- * bend and stretch into the edge of the mountains, each tracing a third of the skyline (traced from the photo, see
+ * It opens on the title "Two means of connection" with a white Roman numeral II beside the words, over a snowy
+ * mountain at night that is still out of focus. Scrolling down, the numeral's caps fall away and its two strokes
+ * bend and stretch into the edge of the mountains, each tracing half of the skyline (traced from the photo, see
  * ./ridge.ts). As the line settles, the mountain comes into focus and the white line gradually disappears: the sharp
  * snowy world is page one, "Sign in once". Then the words go and the mountains fade away while the sky stays where it
- * is (the same photograph with the mountains removed); the line comes back along the vanished ridge, gathers into III
+ * is (the same photograph with the mountains removed); the line comes back along the vanished ridge, gathers into II
  * again, and then draws a sailboat. A peaceful night on the water fades in, blurred, around that outline, comes into
  * focus as the line fades, and "Your keys" comes up.
  * The integrations index (`.after-pinned`) then rises over the last page as it fades.
@@ -65,12 +65,12 @@ const glide = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(t));
 // the section's 810svh (710svh of scroll).
 const U = (900 / 1080) * (980 / 710);
 const at = (a: number, b: number) => [a * U, b * U] as const;
-const MOLD = at(0.024, 0.104); // III's strokes bend into the skyline, each a little after the one before
+const MOLD = at(0.024, 0.104); // II's strokes bend into the skyline, each a little after the one before
 const STAGGER = 0.01 * U;
 // Only once the line lies along the whole ridge does the mountain begin to sharpen; the line fades as it does.
 const FOCUS = at(0.132, 0.2);
 const LINES_OUT = at(0.144, 0.208);
-// Page one to two: the words go, the mountains fade to bare sky, the line returns along the ridge, gathers into III,
+// Page one to two: the words go, the mountains fade to bare sky, the line returns along the ridge, gathers into II,
 // then draws the boat; the boat's night fades in blurred around it and comes into focus as the line fades.
 const WORDS1_OUT = at(0.29, 0.32);
 const SKY = at(0.3, 0.37);
@@ -85,7 +85,7 @@ const WORDS2_IN = at(0.55, 0.6);
 const HOLD = [at(0.21, 0.29), at(0.58, 0.745)] as const;
 // Starts where the index's top reaches the bottom of the screen: (810 - 200) / (810 - 100) svh.
 const FADE = [0.859, 0.98] as const;
-/** Points along each stroke of the numeral (and each third of the skyline). */
+/** Points along each stroke of the numeral (and each half of the skyline). */
 const K = 56;
 
 const SHADE = "rgb(3 5 10 / 0.42)";
@@ -175,7 +175,7 @@ export function ConnectJourney() {
       const L = (vw - W) / 2;
       const T = (vh - H) / 2;
       const line: Pt[] = SNOWPEAK_RIDGE.map(([x, y]) => [L + x * W, T + y * H]);
-      // Keep only the part of the skyline that is on screen, then cut it into three joined thirds.
+      // Keep only the part of the skyline that is on screen, then cut it into two joined halves.
       const onScreen = line.filter(([x]) => x >= -2 && x <= vw + 2);
       const n = onScreen.length;
       const at = (t: number): Pt => {
@@ -184,8 +184,8 @@ export function ConnectJourney() {
         const u = f - i;
         return [onScreen[i][0] + (onScreen[i + 1][0] - onScreen[i][0]) * u, onScreen[i][1] + (onScreen[i + 1][1] - onScreen[i][1]) * u];
       };
-      const ridge = [0, 1, 2].map((k) => Array.from({ length: K }, (_, i) => at((k + i / (K - 1)) / 3)));
-      // The boat's three lines, through its photo's crop (object-cover, anchored at ax across),
+      const ridge = [0, 1].map((k) => Array.from({ length: K }, (_, i) => at((k + i / (K - 1)) / 2)));
+      // The boat's two lines, through its photo's crop (object-cover, anchored at ax across),
       // each resampled to K points.
       const onCover = (lines: typeof BOAT_LINES, size: { w: number; h: number }, ax: number) => {
         const cs2 = Math.max(vw / size.w, vh / size.h);
@@ -225,8 +225,8 @@ export function ConnectJourney() {
       const r = section.getBoundingClientRect();
       const q = clamp01(-r.top / Math.max(1, r.height - window.innerHeight));
 
-      // III molds into the edge of the mountains: each stroke bends into its third of the skyline, thinning as it goes.
-      // Later it comes back off the ridge into III, then bends into the boat.
+      // II molds into the edge of the mountains: each stroke bends into its half of the skyline, thinning as it goes.
+      // Later it comes back off the ridge into II, then bends into the boat.
       const mix = (a: Pt[], b: Pt[], t: number): Pt[] => a.map(([x, y], i) => [x + (b[i][0] - x) * t, y + (b[i][1] - y) * t]);
       const g = (r: readonly [number, number], d = 0) => glide(span(q, r[0] + d, r[1] + d));
       strokes.forEach((el, k) => {
@@ -372,30 +372,30 @@ export function ConnectJourney() {
           </div>
         ))}
 
-        {/* The white line: III's caps and strokes, which mold into the skyline and then the boat. */}
+        {/* The white line: II's caps and strokes, which mold into the skyline and then the boat. */}
         <svg ref={svgRef} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" preserveAspectRatio="none">
           {[0, 1].map((k) => (
             <path key={`c${k}`} data-cap fill="none" stroke="#f3efe6" strokeLinecap="butt" />
           ))}
-          {[0, 1, 2].map((k) => (
+          {[0, 1].map((k) => (
             <path key={`s${k}`} data-stroke fill="none" stroke="#f3efe6" strokeLinecap="butt" strokeLinejoin="round" />
           ))}
         </svg>
 
-        {/* The title, and III beside the words (an invisible layout copy: the white strokes above are drawn on it). */}
+        {/* The title, and II beside the words (an invisible layout copy: the white strokes above are drawn on it). */}
         <div className="pointer-events-none absolute inset-0 flex items-center">
           <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-8 px-5 md:px-6">
             <div ref={leadRef}>
               <p className="eyebrow">Of connecting Corvane</p>
               <h2 className="mt-4 max-w-[11ch] font-[family-name:var(--font-display)] text-[clamp(3rem,6.5vw,6.4rem)] leading-[0.92] text-[#f3efe6]">
-                Three means <em>of connection</em>
+                Two means <em>of connection</em>
               </h2>
               <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f3efe6]/60">Scroll ↓</p>
             </div>
-            <div ref={numeralRef} aria-label="III" role="img" className="invisible flex h-[clamp(9rem,22vw,17rem)] flex-col items-center">
+            <div ref={numeralRef} aria-label="II" role="img" className="invisible flex h-[clamp(9rem,22vw,17rem)] flex-col items-center">
               <span data-capbox className="h-[clamp(8px,0.9vw,14px)] w-full" />
               <span className="flex flex-1 gap-[clamp(12px,1.8vw,28px)] px-[clamp(8px,1vw,16px)]">
-                {[0, 1, 2].map((k) => (
+                {[0, 1].map((k) => (
                   <span key={k} data-bar className="block h-full w-[clamp(14px,1.6vw,26px)]" />
                 ))}
               </span>

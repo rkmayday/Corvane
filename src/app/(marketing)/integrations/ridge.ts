@@ -2,7 +2,7 @@
  * The skyline of `public/arctic/snowpeak.jpg`, misty far peaks included: about a hundred points placed by eye on
  * gridded zooms of the photograph, each snapped to the sharpest sky-to-land edge within a few pixels where there is
  * one, then joined with a Catmull-Rom curve and lifted ~2px so it outlines the mountain. 589 points, x and y as fractions of the image (2560 x 1707).
- * The III on the Integrations page molds into this line.
+ * The II on the Integrations page molds into this line.
  */
 export const SNOWPEAK_SIZE = { w: 2560, h: 1707 } as const;
 
@@ -12,12 +12,12 @@ export const SNOWPEAK_RIDGE: readonly (readonly [number, number])[] = [[0.0,0.65
 export const BOAT_SIZE = { w: 2560, h: 1706 } as const;
 
 /**
- * The boat's outline as three lines, one for each stroke of III, hand-measured on a gridded zoom of the unmirrored
- * photo (x is flipped below): the mast and forestay, the hull from stern round the keel to the bow, and the deck.
+ * The boat's outline as two lines, one for each stroke of II, hand-measured on a gridded zoom of the unmirrored
+ * photo (x is flipped below): the mast and forestay, and the hull all the way round (deck from stern to bow, then
+ * back along the keel).
  */
 const flip = (pts: [number, number][]) => pts.map(([x, y]) => [(BOAT_SIZE.w - x) / BOAT_SIZE.w, y / BOAT_SIZE.h] as const);
 export const BOAT_LINES: readonly (readonly (readonly [number, number])[])[] = [
   flip([[273, 750], [271, 433], [379, 749]]),
-  flip([[150, 752], [138, 762], [124, 779], [240, 780], [358, 778], [372, 766], [383, 752]]),
-  flip([[150, 752], [260, 754], [383, 752]]),
+  flip([[150, 752], [260, 754], [383, 752], [372, 766], [358, 778], [240, 780], [124, 779], [138, 762], [150, 752]]),
 ];

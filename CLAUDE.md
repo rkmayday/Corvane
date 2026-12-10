@@ -52,11 +52,11 @@ database.** Rex's partner integrates the real engine. Product source: `docs/blue
   a quarter screen, fading in over it (CSS mask), so the backgrounds blend. Details are plain type: no borders, boxes,
   lines, coloured dots or teal accents (Rex). At the end, step three fades while "One core. Nine minds." (pulled up a screen,
   `.after-steps`) rises over it. No coloured dots beside AI names anywhere (Rex).
-- Integrations (`integrations/connect-journey.tsx`): "Three means of connection" with a white Roman numeral III
+- Integrations (`integrations/connect-journey.tsx`): "Two means of connection" with a white Roman numeral II
   beside the words, over a snowy mountain at night (snowpeak.jpg, CC BY-SA 2.0) that starts blurred (crossfade from
-  snowpeak-blur.jpg). Scrolling, III's strokes mold into the mountains' skyline (traced from the photo, `ridge.ts`),
+  snowpeak-blur.jpg). Scrolling, II's two strokes mold into the mountains' skyline (traced from the photo, `ridge.ts`),
   once traced, the mountain comes into focus and the line fades: that world is page one. Then page one's words
-  and mountains fade to the sky alone (snowpeak-sky.jpg); the line returns along the vanished ridge, gathers into III
+  and mountains fade to the sky alone (snowpeak-sky.jpg); the line returns along the vanished ridge, gathers into II
   again and draws a sailboat (`BOAT_LINES` in ridge.ts); page two, a moonlit sailboat (boat.jpg, mirrored, anchored
   right), fades in blurred around it, focuses as the line fades, and "Your keys" comes up (section 810svh). There is no
   third page: Corvane won't provide its own compute, so no "platform credits" anywhere (Rex). No blocks, no staircase (Rex). Then the index
